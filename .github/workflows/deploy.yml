@@ -33,6 +33,8 @@ jobs:
         run: npm ci
 
       - name: Generate and validate Prisma schema
+        env:
+          DATABASE_URL: postgresql://user:pass@localhost:5432/codehost
         run: |
           npx prisma generate --schema=database/prisma/schema.prisma
           npx prisma validate --schema=database/prisma/schema.prisma
