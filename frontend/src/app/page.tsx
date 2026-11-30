@@ -30,6 +30,7 @@ import { useHasAuthToken } from '@/lib/client-hooks';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { LogoWithText } from '@/components/Logo';
 import { MobileFloatingIsland } from '@/components/MobileFloatingIsland';
+import { HeroDemoMockup, DeployFlowMockup, CodeEditorMockup } from '@/components/HeroDemoMockup';
 import {
   NextjsIcon,
   ReactIcon,
@@ -627,6 +628,11 @@ export default function Home() {
              See how it works
           </Link>
         </div>
+
+        {/* Interactive Product Demo Mockup */}
+        <div className="hero-demo w-full px-1 sm:px-2">
+          <HeroDemoMockup />
+        </div>
       </header>
 
       {/* Metrics & Highlights Bar - Modern Elevated Glassmorphic Card Strip */}
@@ -720,34 +726,113 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-lg mb-6 group-hover:scale-110 transition-transform">
-              1
+          <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group flex flex-col justify-between">
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-lg mb-6 group-hover:scale-110 transition-transform">
+                1
+              </div>
+              <h3 className="text-xl font-black text-slate-900 mb-3">Connect or Upload</h3>
+              <p className="text-sm text-slate-500 font-medium leading-relaxed">
+                Link your GitHub repository with one click, or simply drag and drop a project <code className="text-blue-600 font-mono bg-blue-50 px-1.5 py-0.5 rounded text-xs">.zip</code> archive directly from your desktop.
+              </p>
             </div>
-            <h3 className="text-xl font-black text-slate-900 mb-3">Connect or Upload</h3>
-            <p className="text-sm text-slate-500 font-medium leading-relaxed">
-              Link your GitHub repository with one click, or simply drag and drop a project <code className="text-blue-600 font-mono bg-blue-50 px-1.5 py-0.5 rounded text-xs">.zip</code> archive directly from your desktop.
-            </p>
+            <div className="mt-6 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-200/70">
+                <span className="inline-flex items-center space-x-1.5 truncate"><GitBranch size={12} className="text-blue-600 shrink-0" /><span className="truncate">github.com/student/app</span></span>
+                <span className="text-[9px] font-sans font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">main</span>
+              </div>
+              <div className="border border-dashed border-slate-300 rounded-xl py-2 text-center text-[10px] font-semibold text-slate-400">
+                or drop project.zip here
+              </div>
+            </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black text-lg mb-6 group-hover:scale-110 transition-transform">
-              2
+          <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group flex flex-col justify-between">
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black text-lg mb-6 group-hover:scale-110 transition-transform">
+                2
+              </div>
+              <h3 className="text-xl font-black text-slate-900 mb-3">Auto-Detect & Build</h3>
+              <p className="text-sm text-slate-500 font-medium leading-relaxed">
+                Our intelligent builder automatically detects whether you&apos;re using Next.js, Python, Go, or a custom Dockerfile, installs dependencies, and compiles the container.
+              </p>
             </div>
-            <h3 className="text-xl font-black text-slate-900 mb-3">Auto-Detect & Build</h3>
-            <p className="text-sm text-slate-500 font-medium leading-relaxed">
-              Our intelligent builder automatically detects whether you&apos;re using Next.js, Python, Go, or a custom Dockerfile, installs dependencies, and compiles the container.
-            </p>
+            <div className="mt-6 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5">
+              <div className="flex flex-wrap gap-1.5">
+                {["Next.js", "Python", "Go", "Dockerfile"].map((fw, idx) => (
+                  <span key={fw} className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border ${idx === 0 ? "bg-blue-600 text-white border-blue-600" : "bg-white text-slate-500 border-slate-200"}`}>
+                    {fw}
+                  </span>
+                ))}
+              </div>
+              <div className="space-y-1">
+                <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                  <span>Building image...</span>
+                  <span className="text-emerald-600 font-bold">100%</span>
+                </div>
+                <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div className="h-full w-full bg-emerald-500 rounded-full" />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-lg mb-6 group-hover:scale-110 transition-transform">
-              3
+          <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group flex flex-col justify-between">
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-lg mb-6 group-hover:scale-110 transition-transform">
+                3
+              </div>
+              <h3 className="text-xl font-black text-slate-900 mb-3">Live with Free SSL</h3>
+              <p className="text-sm text-slate-500 font-medium leading-relaxed">
+                Your container boots inside an isolated sandbox, automatically wired to our reverse proxy with an instant, secure <code className="text-emerald-600 font-mono bg-emerald-50 px-1.5 py-0.5 rounded text-xs">*.code-host.online</code> domain.
+              </p>
             </div>
-            <h3 className="text-xl font-black text-slate-900 mb-3">Live with Free SSL</h3>
-            <p className="text-sm text-slate-500 font-medium leading-relaxed">
-              Your container boots inside an isolated sandbox, automatically wired to our reverse proxy with an instant, secure <code className="text-emerald-600 font-mono bg-emerald-50 px-1.5 py-0.5 rounded text-xs">*.code-host.online</code> domain.
-            </p>
+            <div className="mt-6 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2">
+              <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-emerald-200">
+                <span className="inline-flex items-center space-x-1.5 text-[11px] font-mono text-slate-800 truncate">
+                  <Globe size={12} className="text-emerald-600 shrink-0" />
+                  <span className="truncate">https://app.code-host.online</span>
+                </span>
+                <span className="text-[9px] font-mono font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">200 OK</span>
+              </div>
+              <div className="flex items-center justify-between text-[10px] text-slate-500 px-1">
+                <span>Let&apos;s Encrypt TLS 1.3</span>
+                <span className="text-emerald-600 font-bold">Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Antigravity-style Side-by-Side Visual Showcase */}
+        <div className="mt-20 sm:mt-28 space-y-16 sm:space-y-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <span className="text-[11px] font-black uppercase tracking-widest text-blue-600">Zero Terminal Needed</span>
+              <h3 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Instant Cloud Builds
+              </h3>
+              <p className="text-sm sm:text-base text-slate-500 font-medium leading-relaxed">
+                Push to GitHub or upload a ZIP from your browser. CodeHost detects your runtime, builds an isolated container, and swaps traffic with zero downtime.
+              </p>
+            </div>
+            <div className="lg:col-span-7">
+              <DeployFlowMockup />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-7 order-2 lg:order-1">
+              <CodeEditorMockup />
+            </div>
+            <div className="lg:col-span-5 space-y-4 order-1 lg:order-2">
+              <span className="text-[11px] font-black uppercase tracking-widest text-blue-600">Built for Students</span>
+              <h3 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Write Code, Not Config
+              </h3>
+              <p className="text-sm sm:text-base text-slate-500 font-medium leading-relaxed">
+                Focus on your hackathon project or college assignment. No Nginx configs, no SSH keys, and no surprise cloud bills—ever.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -1630,33 +1715,32 @@ export default function Home() {
           </div>
 
           {/* Weekend Hackathon Pass Banner */}
-          <div id="hackathon" className="mt-8 sm:mt-10 max-w-6xl mx-auto rounded-2xl sm:rounded-[2.5rem] bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 p-6 sm:p-8 md:p-10 border border-blue-500/30 shadow-2xl text-white flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 relative overflow-hidden group scroll-mt-16">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div id="hackathon" className="mt-8 sm:mt-10 max-w-6xl mx-auto rounded-2xl sm:rounded-3xl bg-white p-6 sm:p-8 md:p-10 border border-slate-200 shadow-sm text-slate-900 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 relative overflow-hidden group scroll-mt-16">
             <div className="space-y-3 max-w-2xl relative z-10">
-              <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-[10px] font-black uppercase tracking-widest">
-                <Flame size={12} className="text-amber-400" />
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-black uppercase tracking-widest">
+                <Flame size={12} className="text-amber-500" />
                 <span>Hackathon Special</span>
               </div>
-              <h3 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight">
+              <h3 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-slate-900">
                 Weekend Hackathon Pass — Just ₹49 for 72 Hours
               </h3>
-              <p className="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">
+              <p className="text-slate-600 text-xs sm:text-sm font-medium leading-relaxed">
                 Competing in a college hackathon or presenting an MVP to investors? Get instant Pro power (2 vCPUs, 512MB RAM, 5GB NVMe, up to 5 projects, +50 bonus credits, unlimited fast builds) for 3 full days with zero recurring commitments.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {['2 vCPUs Dedicated', '512MB High-Speed RAM', 'Priority Build Sandboxes', 'Instant Let\'s Encrypt SSL', 'Zero Monthly Lock-In'].map((tag, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-lg bg-white/10 text-white font-mono text-[10px] font-bold border border-white/10">
+                  <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 font-mono text-[10px] font-bold border border-slate-200">
                     ✓ {tag}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="shrink-0 text-center md:text-right relative z-10 w-full md:w-auto">
-              <p className="text-3xl sm:text-4xl font-black text-white mb-1">₹49</p>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4">3 Days (72h) Pro Access</p>
+            <div className="shrink-0 text-center md:text-right relative z-10 w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-slate-200">
+              <p className="text-3xl sm:text-4xl font-black text-slate-900 mb-1">₹49</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4">3 Days (72h) Pro Access</p>
               <Link
                 href="/signup"
-                className="inline-flex w-full md:w-auto px-8 py-3.5 sm:py-4 bg-blue-500 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-400 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95 shadow-xl shadow-blue-500/30 items-center justify-center space-x-2 cursor-pointer"
+                className="inline-flex w-full md:w-auto px-8 py-3.5 sm:py-4 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95 shadow-sm items-center justify-center space-x-2 cursor-pointer"
               >
                 <span>Claim Pass Now</span>
                 <ArrowRight size={14} />

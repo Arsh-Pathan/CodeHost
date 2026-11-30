@@ -965,32 +965,32 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 Designed specifically for collegiate hackathons (e.g. Smart India Hackathon, MLH, internal college project showcases) and 48-hour sprints, the <strong>Hackathon Pass</strong> delivers full Pro tier specs (up to 5 projects, +50 bonus compute credits included) without needing monthly subscriptions.
               </p>
 
-              <div className="p-6 rounded-2xl bg-gradient-to-br from-blue-900 via-slate-900 to-indigo-950 text-white mb-6 border border-blue-500/20 shadow-xl">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 pb-4 border-b border-slate-800">
+              <div className="p-6 rounded-2xl bg-slate-50 text-slate-900 mb-6 border border-slate-200">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 pb-4 border-b border-slate-200">
                   <div>
-                    <h3 className="text-xl font-black">₹49 for 72 Hours (3 Days)</h3>
-                    <p className="text-xs text-slate-400">One-time payment &middot; +50 bonus credits &middot; Zero recurring auto-renew</p>
+                    <h3 className="text-xl font-black text-slate-900">₹49 for 72 Hours (3 Days)</h3>
+                    <p className="text-xs text-slate-500">One-time payment &middot; +50 bonus credits &middot; Zero recurring auto-renew</p>
                   </div>
-                  <span className="px-3 py-1 bg-amber-500/20 text-amber-400 font-mono text-xs font-bold rounded-lg border border-amber-500/30">
+                  <span className="px-3 py-1 bg-amber-50 text-amber-700 font-mono text-xs font-bold rounded-lg border border-amber-200">
                     Pro Specs (5 Projects)
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-                  <div className="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                  <div className="p-3 bg-white rounded-xl border border-slate-200">
                     <span className="text-slate-400 block text-[10px]">CPU</span>
-                    <span className="font-bold text-white">2.0 vCPUs</span>
+                    <span className="font-bold text-slate-900">2.0 vCPUs</span>
                   </div>
-                  <div className="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                  <div className="p-3 bg-white rounded-xl border border-slate-200">
                     <span className="text-slate-400 block text-[10px]">RAM</span>
-                    <span className="font-bold text-white">512MB Dedicated</span>
+                    <span className="font-bold text-slate-900">512MB Dedicated</span>
                   </div>
-                  <div className="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                  <div className="p-3 bg-white rounded-xl border border-slate-200">
                     <span className="text-slate-400 block text-[10px]">Storage</span>
-                    <span className="font-bold text-white">5GB NVMe</span>
+                    <span className="font-bold text-slate-900">5GB NVMe</span>
                   </div>
-                  <div className="p-3 bg-slate-800/60 rounded-xl border border-slate-700/60">
+                  <div className="p-3 bg-white rounded-xl border border-slate-200">
                     <span className="text-slate-400 block text-[10px]">Auto-Sleep</span>
-                    <span className="font-bold text-emerald-400">Disabled (24/7)</span>
+                    <span className="font-bold text-emerald-600">Disabled (24/7)</span>
                   </div>
                 </div>
               </div>

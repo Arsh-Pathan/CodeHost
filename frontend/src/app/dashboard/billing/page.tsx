@@ -463,37 +463,37 @@ function BillingContent() {
         </div>
 
         {/* WEEKEND HACKATHON PASS SPECIAL CARD */}
-        <div className={`rounded-3xl p-7 sm:p-8 border-2 transition-all text-white relative overflow-hidden ${isHackathonParam ? 'bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 border-blue-400 shadow-2xl shadow-blue-500/20 ring-4 ring-blue-500/20' : 'bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-slate-800 shadow-xl'}`}>
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
+        <div className={`rounded-3xl p-7 sm:p-8 bg-white transition-all text-slate-900 ${isHackathonParam ? 'border-2 border-blue-600 ring-4 ring-blue-500/10 shadow-md' : 'border border-slate-200 shadow-sm'}`}>
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-[10px] font-black uppercase tracking-widest">
-                <Flame size={13} className="text-amber-400" />
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-black uppercase tracking-widest">
+                <Flame size={13} className="text-amber-500" />
                 <span>High-Velocity Hackathon Pass</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-white">Weekend Hackathon Pass &mdash; ₹49 for 72 Hours</h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium">
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900">Weekend Hackathon Pass &mdash; ₹49 for 72 Hours</h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
                 Building at a hackathon this weekend? Unlock instant Pro compute: 2 vCPUs, 512MB RAM, up to 5 projects, +50 bonus credits, and free SSL subdomains with zero recurring commitment.
               </p>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300 pt-1">
-                <span className="flex items-center space-x-1"><CheckCircle2 size={13} className="text-emerald-400" /><span>2 vCPUs Turbo</span></span>
-                <span className="flex items-center space-x-1"><CheckCircle2 size={13} className="text-emerald-400" /><span>512MB RAM &amp; Up to 5 Projects</span></span>
-                <span className="flex items-center space-x-1"><CheckCircle2 size={13} className="text-emerald-400" /><span>+50 Bonus Credits Included</span></span>
-                <span className="flex items-center space-x-1"><CheckCircle2 size={13} className="text-emerald-400" /><span>Expires Cleanly (₹0 Surprise)</span></span>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700 pt-1">
+                <span className="flex items-center space-x-1"><CheckCircle2 size={13} className="text-emerald-600" /><span>2 vCPUs Turbo</span></span>
+                <span className="flex items-center space-x-1"><CheckCircle2 size={13} className="text-emerald-600" /><span>512MB RAM &amp; Up to 5 Projects</span></span>
+                <span className="flex items-center space-x-1"><CheckCircle2 size={13} className="text-emerald-600" /><span>+50 Bonus Credits Included</span></span>
+                <span className="flex items-center space-x-1"><CheckCircle2 size={13} className="text-emerald-600" /><span>Expires Cleanly (₹0 Surprise)</span></span>
               </div>
             </div>
 
-            <div className="flex sm:flex-col items-center sm:items-end justify-between w-full lg:w-auto gap-4 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-800">
+            <div className="flex sm:flex-col items-center sm:items-end justify-between w-full lg:w-auto gap-4 shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-200">
               <div className="text-left sm:text-right">
                 <div className="flex items-baseline space-x-1">
-                  <span className="text-4xl font-black text-white font-mono">₹49</span>
-                  <span className="text-xs font-bold text-slate-400 uppercase">/ 72h</span>
+                  <span className="text-4xl font-black text-slate-900 font-mono">₹49</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase">/ 72h</span>
                 </div>
-                <span className="block text-[10px] font-bold text-amber-400 uppercase tracking-wider">One-time payment</span>
+                <span className="block text-[10px] font-bold text-amber-600 uppercase tracking-wider">One-time payment</span>
               </div>
               <button
                 onClick={handlePurchaseHackathon}
                 disabled={purchasing !== null}
-                className="px-7 py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-all shadow-xl shadow-blue-600/30 disabled:opacity-50 flex items-center space-x-2 cursor-pointer active:scale-95"
+                className="px-7 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-colors disabled:opacity-50 flex items-center space-x-2 cursor-pointer"
               >
                 {purchasing === -1 ? (
                   <Loader2 size={16} className="animate-spin" />
