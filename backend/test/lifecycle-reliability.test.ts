@@ -5,6 +5,7 @@ import fs from 'fs-extra';
 import { getSocketServer, setSocketServer } from '../src/lib/socket-registry.js';
 import { evaluateFreeTierExpiry } from '../src/services/lifecycle.js';
 import { RunnerService } from '../src/services/runner.js';
+import { canAccessProject, isAdminRequest } from '../src/middleware/auth.js';
 
 test('socket-registry getSocketServer and setSocketServer manage server instance', () => {
   const previous = getSocketServer();
@@ -112,4 +113,35 @@ test('RunnerService avoids circular index.js import and guards pruned-image/fail
   assert.ok(runnerSrc.includes('getSocketServer'), 'runner.ts must use getSocketServer() from socket-registry');
   assert.ok(runnerSrc.includes('IMAGE_MISSING'), 'runner.ts must throw/handle IMAGE_MISSING before corrupting status');
   assert.ok(runnerSrc.includes('!options?.skipStatusEmail'), 'runner.ts must respect skipStatusEmail on both running and failed notifications');
+});
+
+test('canAccessProject and isAdminRequest enforce verified-admin cross-project access only', async () => {
+  const regularUserReq: any = {
+    user: { id: 'user-1', email: 'u1@example.com', role: 'USER', emailVerified: true },
+  };
+  const unverifiedAdminReq: any = {
+    user: { id: 'admin-unv', email: 'a0@example.com', role: 'ADMIN', emailVerified: false },
+  };
+  const verifiedAdminReq: any = {
+    user: { id: 'admin-1', email: 'admin@example.com', role: 'ADMIN', emailVerified: true },
+  };
+
+  const ownProject = { userId: 'user-1' };
+  const otherProject = { userId: 'user-2' };
+
+  assert.equal(isAdminRequest(regularUserReq), false);
+  assert.equal(isAdminRequest(unverifiedAdminReq), false);
+  assert.equal(isAdminRequest(verifiedAdminReq), true);
+
+  assert.equal(canAccessProject(regularUserReq, ownProject), true);
+  assert.equal(canAccessProject(regularUserReq, otherProject), false);
+  assert.equal(canAccessProject(unverifiedAdminReq, otherProject), false);
+  assert.equal(canAccessProject(verifiedAdminReq, otherProject), true);
+  assert.equal(canAccessProject(verifiedAdminReq, null), false);
+
+  const projectsRouteSrc = await fs.readFile(path.resolve(process.cwd(), 'src/routes/projects.ts'), 'utf8');
+  assert.ok(
+    projectsRouteSrc.includes("req.query.scope === 'all' && isAdminRequest(req)"),
+    'GET /projects must gate scope=all strictly behind isAdminRequest(req)'
+  );
 });

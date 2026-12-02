@@ -18,6 +18,7 @@ interface ServerToolbarProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
   searchInputRef: React.RefObject<HTMLInputElement | null>;
+  searchPlaceholder?: string;
   sortBy: SortOption;
   onSortChange: (sort: SortOption) => void;
   viewMode: DashboardViewMode;
@@ -34,6 +35,7 @@ export default function ServerToolbar({
   searchQuery,
   onSearchChange,
   searchInputRef,
+  searchPlaceholder = 'Search servers or URLs...',
   sortBy,
   onSortChange,
   viewMode,
@@ -101,7 +103,7 @@ export default function ServerToolbar({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search servers or URLs..."
+            placeholder={searchPlaceholder}
             className="w-full h-9 pl-8.5 pr-8 bg-white border border-slate-200/90 rounded-lg text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/10 transition-all"
           />
           {searchQuery ? (

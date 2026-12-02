@@ -36,6 +36,7 @@ interface ServerListViewProps {
   onCopyUrl: (projectId: string, domain: string) => void;
   cardActionLoading: Record<string, boolean>;
   onQuickAction: (projectId: string, projectName: string, action: 'restart' | 'stop') => void;
+  showOwner?: boolean;
 }
 
 export default function ServerListView({
@@ -45,6 +46,7 @@ export default function ServerListView({
   onCopyUrl,
   cardActionLoading,
   onQuickAction,
+  showOwner = false,
 }: ServerListViewProps) {
   return (
     <div className="space-y-3">
@@ -103,6 +105,15 @@ export default function ServerListView({
                     {project.customDomain && (
                       <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-[#2563EB] border border-blue-200/70">
                         Custom Domain
+                      </span>
+                    )}
+
+                    {showOwner && project.user && (
+                      <span
+                        title={project.user.email}
+                        className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80"
+                      >
+                        @{project.user.username}
                       </span>
                     )}
 

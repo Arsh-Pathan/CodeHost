@@ -37,6 +37,12 @@ export interface DashboardProject {
   customDomain?: string | null;
   repoUrl?: string | null;
   repoBranch?: string | null;
+  userId?: string;
+  user?: {
+    id?: string;
+    username: string;
+    email: string;
+  } | null;
   createdAt: string;
   updatedAt?: string;
 }

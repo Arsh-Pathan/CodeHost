@@ -813,6 +813,14 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                   <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border ${tierMeta.badgeClass}`}>
                     {tierMeta.label}
                   </span>
+                  {user?.role === 'ADMIN' && project.user && project.user.email !== user.email && (
+                    <span
+                      title={project.user.email}
+                      className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200/80"
+                    >
+                      Owner: @{project.user.username}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">

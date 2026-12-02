@@ -34,6 +34,7 @@ interface ServerGridViewProps {
   onCopyUrl: (projectId: string, domain: string) => void;
   cardActionLoading: Record<string, boolean>;
   onQuickAction: (projectId: string, projectName: string, action: 'restart' | 'stop') => void;
+  showOwner?: boolean;
 }
 
 export default function ServerGridView({
@@ -43,6 +44,7 @@ export default function ServerGridView({
   onCopyUrl,
   cardActionLoading,
   onQuickAction,
+  showOwner = false,
 }: ServerGridViewProps) {
   const gridColsClass =
     projects.length === 1
@@ -91,13 +93,21 @@ export default function ServerGridView({
                       >
                         {project.name}
                       </Link>
-                      <div className="flex items-center space-x-1.5 mt-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                         {project.customDomain ? (
                           <span className="text-[10px] font-mono font-semibold text-[#2563EB]">
                             Custom domain
                           </span>
                         ) : (
                           <span className="text-[11px] font-mono text-slate-400">code-host.online</span>
+                        )}
+                        {showOwner && project.user && (
+                          <span
+                            title={project.user.email}
+                            className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200/80"
+                          >
+                            @{project.user.username}
+                          </span>
                         )}
                         {renewSoon && (
                           <Link

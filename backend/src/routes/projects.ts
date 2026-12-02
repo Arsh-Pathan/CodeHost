@@ -4,7 +4,7 @@ import path from 'path';
 import { prisma } from '@codehost/database';
 import { docker, demuxDockerLogBuffer } from '@codehost/docker';
 import { redis } from '@codehost/redis';
-import { requireAuth, AuthRequest } from '../middleware/auth.js';
+import { requireAuth, AuthRequest, isAdminRequest, canAccessProject } from '../middleware/auth.js';
 import { logger } from '@codehost/logger';
 import { z } from 'zod';
 import { BuilderService } from '../services/builder.js';
@@ -151,10 +151,16 @@ router.post('/', async (req: AuthRequest, res) => {
 
 router.get('/', async (req: AuthRequest, res) => {
   try {
-    const projects = await prisma.project.findMany({
-      where: { userId: req.user!.id },
-      orderBy: { createdAt: 'desc' }
-    });
+    const includeAll = req.query.scope === 'all' && isAdminRequest(req);
+    const projects = includeAll
+      ? await prisma.project.findMany({
+          include: { user: { select: { id: true, email: true, username: true } } },
+          orderBy: { updatedAt: 'desc' },
+        })
+      : await prisma.project.findMany({
+          where: { userId: req.user!.id },
+          orderBy: { createdAt: 'desc' },
+        });
 
     res.json({ projects });
   } catch (error) {
@@ -174,7 +180,7 @@ router.get('/:id', async (req: AuthRequest, res) => {
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    if (project.userId !== req.user!.id) {
+    if (!canAccessProject(req, project)) {
       return res.status(403).json({ error: 'Forbidden' });
     }
 
@@ -196,7 +202,7 @@ router.delete('/:id', async (req: AuthRequest, res) => {
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    if (project.userId !== req.user!.id) {
+    if (!canAccessProject(req, project)) {
       return res.status(403).json({ error: 'Forbidden' });
     }
 
@@ -261,7 +267,7 @@ router.post('/:id/restart', async (req: AuthRequest, res) => {
       }
     });
 
-    if (!project || project.userId !== req.user!.id) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
 
@@ -275,9 +281,12 @@ router.post('/:id/restart', async (req: AuthRequest, res) => {
       return res.status(400).json({ error: 'No successful deployment to restart' });
     }
 
-    const billingCheck = await ensureProjectBillingCurrent(project.id, req.user!.id);
-    if (!billingCheck.ok) {
-      return res.status(billingCheck.status).json({ error: billingCheck.error });
+    const isAdminOverride = isAdminRequest(req) && project.userId !== req.user!.id;
+    if (!isAdminOverride) {
+      const billingCheck = await ensureProjectBillingCurrent(project.id, project.userId);
+      if (!billingCheck.ok) {
+        return res.status(billingCheck.status).json({ error: billingCheck.error });
+      }
     }
 
     const imageName = `codehost-project-${project.id.toLowerCase()}:${lastDeployment.id}`;
@@ -316,7 +325,7 @@ router.post('/:id/stop', async (req: AuthRequest, res) => {
       include: { user: { select: { email: true, username: true } } }
     });
 
-    if (!project || project.userId !== req.user!.id) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
 
@@ -355,7 +364,7 @@ router.post('/:id/renew', async (req: AuthRequest, res) => {
       }
     });
 
-    if (!project || project.userId !== req.user!.id) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
 
@@ -370,12 +379,15 @@ router.post('/:id/renew', async (req: AuthRequest, res) => {
     });
     await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
 
+    const isAdminOverride = isAdminRequest(req) && project.userId !== req.user!.id;
     let started = false;
     let needsRedeploy = false;
     if (project.status !== 'running' && project.deployments[0]) {
-      const billingCheck = await ensureProjectBillingCurrent(project.id, req.user!.id);
-      if (!billingCheck.ok) {
-        return res.status(billingCheck.status).json({ error: billingCheck.error });
+      if (!isAdminOverride) {
+        const billingCheck = await ensureProjectBillingCurrent(project.id, project.userId);
+        if (!billingCheck.ok) {
+          return res.status(billingCheck.status).json({ error: billingCheck.error });
+        }
       }
       const lastDeployment = project.deployments[0];
       const imageName = `codehost-project-${project.id.toLowerCase()}:${lastDeployment.id}`;
@@ -425,16 +437,19 @@ router.post('/:id/redeploy', async (req: AuthRequest, res) => {
       where: { id: req.params.id }
     });
 
-    if (!project || project.userId !== req.user!.id) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    const billingCheck = await ensureProjectBillingCurrent(project.id, req.user!.id);
-    if (!billingCheck.ok) {
-      return res.status(billingCheck.status).json({ error: billingCheck.error });
+    const isAdminOverride = isAdminRequest(req) && project.userId !== req.user!.id;
+    if (!isAdminOverride) {
+      const billingCheck = await ensureProjectBillingCurrent(project.id, project.userId);
+      if (!billingCheck.ok) {
+        return res.status(billingCheck.status).json({ error: billingCheck.error });
+      }
     }
 
-    const slot = await acquireDeploySlot(project.id, project.tier || 'free', req.user!.id);
+    const slot = await acquireDeploySlot(project.id, project.tier || 'free', project.userId);
     if (!slot.ok) {
       return res.status(slot.status).json({ error: slot.error });
     }
@@ -491,7 +506,7 @@ router.get('/:id/logs', async (req: AuthRequest, res) => {
       where: { id: req.params.id }
     });
 
-    if (!project || project.userId !== req.user!.id) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
 
@@ -538,9 +553,11 @@ router.put('/:id', async (req: AuthRequest, res) => {
       where: { id: req.params.id }
     });
 
-    if (!project || project.userId !== req.user!.id) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
+
+    const isAdminOverride = isAdminRequest(req) && project.userId !== req.user!.id;
 
     const { name, buildCommand, startCommand, dockerfileOverride, envVars, tier, customDomain } = req.body;
 
@@ -611,8 +628,8 @@ router.put('/:id', async (req: AuthRequest, res) => {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     let creditsCharged = 0;
     const updated = await prisma.$transaction(async (tx) => {
-      if (isUpgradingPaid) {
-        const wallet = await tx.wallet.findUnique({ where: { userId: req.user!.id } });
+      if (isUpgradingPaid && !isAdminOverride) {
+        const wallet = await tx.wallet.findUnique({ where: { userId: project.userId } });
         let chargeCredits = newTierConfig.creditsPerMonth - oldTierConfig.creditsPerMonth;
 
         // If upgrading from a paid tier whose 30-day cycle already expired, charge the full new tier cycle
@@ -665,7 +682,7 @@ router.put('/:id', async (req: AuthRequest, res) => {
       });
 
       if (newTier !== project.tier) {
-        await recalculateUserServerLimit(tx, req.user!.id);
+        await recalculateUserServerLimit(tx, project.userId);
       }
 
       return nextProject;
@@ -678,7 +695,7 @@ router.put('/:id', async (req: AuthRequest, res) => {
     let restarting = false;
 
     if (tierChanged) {
-      prisma.user.findUnique({ where: { id: req.user!.id }, select: { email: true, username: true } })
+      prisma.user.findUnique({ where: { id: project.userId }, select: { email: true, username: true } })
         .then((u) => {
           if (u?.email) {
             sendTierChangedEmail(u.email, {

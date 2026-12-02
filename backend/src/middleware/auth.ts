@@ -18,6 +18,18 @@ export interface AuthRequest extends Request {
   file?: any;
 }
 
+export function isAdminRequest(req: AuthRequest): boolean {
+  return Boolean(req.user && req.user.role === 'ADMIN' && req.user.emailVerified !== false);
+}
+
+export function canAccessProject(
+  req: AuthRequest,
+  project: { userId: string } | null | undefined
+): boolean {
+  if (!project || !req.user) return false;
+  return project.userId === req.user.id || isAdminRequest(req);
+}
+
 interface CachedUserAuthState {
   id: string;
   email: string;

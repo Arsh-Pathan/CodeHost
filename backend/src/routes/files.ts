@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { prisma } from '@codehost/database';
 import { redis } from '@codehost/redis';
 import { RESOURCE_TIERS } from '@codehost/config';
-import { requireAuth, AuthRequest } from '../middleware/auth.js';
+import { requireAuth, AuthRequest, isAdminRequest, canAccessProject } from '../middleware/auth.js';
 import { logger } from '@codehost/logger';
 import path from 'path';
 import fs from 'fs-extra';
@@ -60,7 +60,7 @@ router.get('/:projectId', async (req: AuthRequest, res) => {
   try {
     const { projectId } = req.params;
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== req.user!.id) return res.status(404).json({ error: 'Project not found' });
+    if (!project || !canAccessProject(req, project)) return res.status(404).json({ error: 'Project not found' });
 
     const sourceDir = getSourceDir(projectId);
     if (!await fs.pathExists(sourceDir)) {
@@ -121,7 +121,7 @@ router.get('/:projectId/content', async (req: AuthRequest, res) => {
     if (!filePath || typeof filePath !== 'string') return res.status(400).json({ error: 'filePath is required' });
 
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== req.user!.id) return res.status(404).json({ error: 'Project not found' });
+    if (!project || !canAccessProject(req, project)) return res.status(404).json({ error: 'Project not found' });
 
     let fullPath: string;
     try {
@@ -169,7 +169,7 @@ router.post('/:projectId', async (req: AuthRequest, res) => {
     }
 
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== req.user!.id) return res.status(404).json({ error: 'Project not found' });
+    if (!project || !canAccessProject(req, project)) return res.status(404).json({ error: 'Project not found' });
 
     const locked = await redis.exists(`deploy-lock:${projectId}`).catch(() => 0);
     if (locked === 1) {
@@ -219,7 +219,7 @@ router.delete('/:projectId', async (req: AuthRequest, res) => {
     if (!filePath || typeof filePath !== 'string') return res.status(400).json({ error: 'filePath is required' });
 
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== req.user!.id) return res.status(404).json({ error: 'Project not found' });
+    if (!project || !canAccessProject(req, project)) return res.status(404).json({ error: 'Project not found' });
 
     const locked = await redis.exists(`deploy-lock:${projectId}`).catch(() => 0);
     if (locked === 1) {
@@ -248,7 +248,7 @@ router.post('/:projectId/deploy', async (req: AuthRequest, res) => {
     const userId = req.user!.id;
 
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== userId) return res.status(404).json({ error: 'Project not found' });
+    if (!project || !canAccessProject(req, project)) return res.status(404).json({ error: 'Project not found' });
 
     const sourceDir = getSourceDir(projectId);
     const hasSource = (await fs.pathExists(sourceDir)) && (await fs.readdir(sourceDir)).length > 0;
@@ -256,12 +256,15 @@ router.post('/:projectId/deploy', async (req: AuthRequest, res) => {
       return res.status(400).json({ error: 'Workspace contains no source files to deploy.' });
     }
 
-    const billingCheck = await ensureProjectBillingCurrent(projectId, userId);
-    if (!billingCheck.ok) {
-      return res.status(billingCheck.status).json({ error: billingCheck.error });
+    const isAdminOverride = isAdminRequest(req) && project.userId !== userId;
+    if (!isAdminOverride) {
+      const billingCheck = await ensureProjectBillingCurrent(projectId, project.userId);
+      if (!billingCheck.ok) {
+        return res.status(billingCheck.status).json({ error: billingCheck.error });
+      }
     }
 
-    const slot = await acquireDeploySlot(projectId, project.tier || 'free', userId);
+    const slot = await acquireDeploySlot(projectId, project.tier || 'free', project.userId);
     if (!slot.ok) {
       return res.status(slot.status).json({ error: slot.error });
     }

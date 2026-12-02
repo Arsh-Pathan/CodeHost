@@ -1363,6 +1363,7 @@ export default function AdminPage() {
                       filteredProjects.map((p) => {
                         const isRunning = p.status.toLowerCase() === 'running';
                         const currentTier = (p.tier || 'free').toLowerCase();
+                        const liveDomain = p.customDomain || `${p.name.toLowerCase()}.code-host.online`;
 
                         return (
                           <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
@@ -1373,19 +1374,22 @@ export default function AdminPage() {
                                 </div>
                                 <div>
                                   <div className="font-bold text-[#0F172A] flex items-center space-x-1.5">
-                                    <span>{p.name}</span>
-                                    {p.customDomain && (
-                                      <a
-                                        href={`https://${p.customDomain}`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="text-blue-600 hover:text-blue-500"
-                                      >
-                                        <ExternalLink size={12} />
-                                      </a>
-                                    )}
+                                    <Link href={`/dashboard/project/${p.id}`} className="hover:text-blue-600 transition-colors">
+                                      {p.name}
+                                    </Link>
+                                    <a
+                                      href={`https://${liveDomain}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      title={`Open https://${liveDomain}`}
+                                      className="text-blue-600 hover:text-blue-500"
+                                    >
+                                      <ExternalLink size={12} />
+                                    </a>
                                   </div>
-                                  <span className="text-[10px] text-slate-400 font-mono">ID: {p.id.slice(0, 8)}...</span>
+                                  <span className="text-[10px] text-slate-400 font-mono">
+                                    {liveDomain} · ID: {p.id.slice(0, 8)}...
+                                  </span>
                                 </div>
                               </div>
                             </td>
@@ -1438,7 +1442,27 @@ export default function AdminPage() {
 
                             <td className="px-5 py-4 text-right">
                               <div className="flex items-center justify-end space-x-2">
-                                
+
+                                {/* Open Live App in Browser */}
+                                <a
+                                  href={`https://${liveDomain}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={`Open Live App (${liveDomain})`}
+                                  className="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 transition-all"
+                                >
+                                  <ExternalLink size={14} />
+                                </a>
+
+                                {/* Open Full Project Dashboard Console */}
+                                <Link
+                                  href={`/dashboard/project/${p.id}`}
+                                  title="Manage in Dashboard Console"
+                                  className="p-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-600 border border-slate-200 transition-all"
+                                >
+                                  <Sliders size={14} />
+                                </Link>
+
                                 {/* Start Container */}
                                 {!isRunning && (
                                   <button

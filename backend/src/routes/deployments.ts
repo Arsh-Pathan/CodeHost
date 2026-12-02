@@ -5,7 +5,7 @@ import path from 'path';
 import fs from 'fs-extra';
 import { prisma } from '@codehost/database';
 import { redis } from '@codehost/redis';
-import { requireAuth, AuthRequest } from '../middleware/auth.js';
+import { requireAuth, AuthRequest, isAdminRequest, canAccessProject } from '../middleware/auth.js';
 import { logger } from '@codehost/logger';
 import { z } from 'zod';
 import { BuilderService } from '../services/builder.js';
@@ -59,16 +59,19 @@ const preUploadDeployGuard = async (req: AuthRequest, res: any, next: any) => {
     const projectId = req.params.projectId;
     const userId = req.user!.id;
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== userId) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
     const locked = await redis.exists(`deploy-lock:${projectId}`).catch(() => 0);
     if (locked === 1) {
       return res.status(409).json({ error: 'A deployment is already in progress for this project.' });
     }
-    const billingCheck = await ensureProjectBillingCurrent(projectId, userId);
-    if (!billingCheck.ok) {
-      return res.status(billingCheck.status).json({ error: billingCheck.error });
+    const isAdminOverride = isAdminRequest(req) && project.userId !== userId;
+    if (!isAdminOverride) {
+      const billingCheck = await ensureProjectBillingCurrent(projectId, project.userId);
+      if (!billingCheck.ok) {
+        return res.status(billingCheck.status).json({ error: billingCheck.error });
+      }
     }
     (req as any)._guardedProject = project;
     next();
@@ -89,12 +92,12 @@ router.post('/:projectId', deployLimiter, preUploadDeployGuard, upload.single('c
     }
 
     const project = (req as any)._guardedProject || await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== userId) {
+    if (!project || !canAccessProject(req, project)) {
       await fs.remove(req.file.path).catch(() => {});
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    const slot = await acquireDeploySlot(projectId, project.tier || 'free', userId);
+    const slot = await acquireDeploySlot(projectId, project.tier || 'free', project.userId);
     if (!slot.ok) {
       await fs.remove(req.file.path).catch(() => {});
       return res.status(slot.status).json({ error: slot.error });
@@ -169,16 +172,19 @@ router.post('/:projectId/github', deployLimiter, async (req: AuthRequest, res) =
     const { repoUrl, branch, subdir } = repoValidation;
 
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== userId) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    const billingCheck = await ensureProjectBillingCurrent(projectId, userId);
-    if (!billingCheck.ok) {
-      return res.status(billingCheck.status).json({ error: billingCheck.error });
+    const isAdminOverride = isAdminRequest(req) && project.userId !== userId;
+    if (!isAdminOverride) {
+      const billingCheck = await ensureProjectBillingCurrent(projectId, project.userId);
+      if (!billingCheck.ok) {
+        return res.status(billingCheck.status).json({ error: billingCheck.error });
+      }
     }
 
-    const slot = await acquireDeploySlot(projectId, project.tier || 'free', userId);
+    const slot = await acquireDeploySlot(projectId, project.tier || 'free', project.userId);
     if (!slot.ok) {
       return res.status(slot.status).json({ error: slot.error });
     }
@@ -241,7 +247,7 @@ router.get('/:projectId/:deploymentId', async (req: AuthRequest, res) => {
   try {
     const { projectId, deploymentId } = req.params;
     const project = await prisma.project.findUnique({ where: { id: projectId } });
-    if (!project || project.userId !== req.user!.id) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
     const deployment = await prisma.deployment.findFirst({
@@ -262,7 +268,7 @@ router.get('/:projectId', async (req: AuthRequest, res) => {
     const projectId = req.params.projectId;
     
     const project = await prisma.project.findUnique({ where: { id: projectId }});
-    if (!project || project.userId !== req.user!.id) {
+    if (!project || !canAccessProject(req, project)) {
       return res.status(404).json({ error: 'Project not found' });
     }
 

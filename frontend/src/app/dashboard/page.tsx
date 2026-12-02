@@ -53,6 +53,7 @@ export default function Dashboard() {
   const [topUpInitialPlanType, setTopUpInitialPlanType] = useState<'hackathon' | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [adminScope, setAdminScope] = useState<'mine' | 'all'>('mine');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('updated');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -82,12 +83,16 @@ export default function Dashboard() {
     };
   }, []);
 
+  const isAdmin = user?.role === 'ADMIN';
+  const effectiveScope: 'mine' | 'all' = isAdmin ? adminScope : 'mine';
+
   const fetchDashboardData = useCallback(async (isManual = false) => {
     if (isManual) setRefreshing(true);
     try {
+      const projectsPath = effectiveScope === 'all' ? '/projects?scope=all' : '/projects';
       const [meData, projData, walletData] = await Promise.all([
         fetchApi('/auth/me'),
-        fetchApi('/projects'),
+        fetchApi(projectsPath),
         fetchApi('/billing/wallet').catch(() => null),
       ]);
 
@@ -99,7 +104,9 @@ export default function Dashboard() {
 
       if (typeof window !== 'undefined') {
         localStorage.setItem('codehost_user_cache', JSON.stringify(meData.user));
-        localStorage.setItem('codehost_projects_cache', JSON.stringify(projData.projects));
+        if (effectiveScope === 'mine') {
+          localStorage.setItem('codehost_projects_cache', JSON.stringify(projData.projects));
+        }
         if (walletData?.wallet) {
           localStorage.setItem('codehost_wallet_cache', JSON.stringify(walletData.wallet));
         }
@@ -114,9 +121,9 @@ export default function Dashboard() {
       }
     } finally {
       setLoading(false);
-      if (isManual) setRefreshing(false);
+      setRefreshing(false);
     }
-  }, [router]);
+  }, [router, effectiveScope]);
 
   useEffect(() => {
     if (isMounted && !hasAuthToken) {
@@ -304,7 +311,15 @@ export default function Dashboard() {
       if (q) {
         const domain = (p.customDomain || `${p.name}.code-host.online`).toLowerCase();
         const repo = (p.repoUrl || '').toLowerCase();
-        if (!p.name.toLowerCase().includes(q) && !domain.includes(q) && !repo.includes(q)) {
+        const ownerName = (p.user?.username || '').toLowerCase();
+        const ownerEmail = (p.user?.email || '').toLowerCase();
+        if (
+          !p.name.toLowerCase().includes(q) &&
+          !domain.includes(q) &&
+          !repo.includes(q) &&
+          !ownerName.includes(q) &&
+          !ownerEmail.includes(q)
+        ) {
           return false;
         }
       }
@@ -333,7 +348,11 @@ export default function Dashboard() {
 
   const isUnverified = Boolean(user && user.emailVerified === false);
   const serverLimit = user?.serverLimit || 1;
-  const isLimitReached = projects.length >= serverLimit;
+  const ownProjectsCount =
+    effectiveScope === 'all'
+      ? projects.filter((p) => !p.user?.email || p.user.email === user?.email).length
+      : projects.length;
+  const isLimitReached = ownProjectsCount >= serverLimit;
 
   return (
     <PanelLayout
@@ -419,11 +438,55 @@ export default function Dashboard() {
               Servers
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Deploy, monitor, and control your cloud containers from one control surface.
+              {effectiveScope === 'all'
+                ? 'Viewing and managing all user servers across CodeHost.'
+                : 'Deploy, monitor, and control your cloud containers from one control surface.'}
             </p>
           </div>
 
-          <div className="flex items-center space-x-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {isAdmin && (
+              <div
+                role="group"
+                aria-label="Server scope"
+                className="bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 inline-flex items-center gap-0.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (adminScope !== 'mine') {
+                      setRefreshing(true);
+                      setAdminScope('mine');
+                    }
+                  }}
+                  aria-pressed={effectiveScope === 'mine'}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    effectiveScope === 'mine'
+                      ? 'bg-white text-[#0F172A] shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  My Servers
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (adminScope !== 'all') {
+                      setRefreshing(true);
+                      setAdminScope('all');
+                    }
+                  }}
+                  aria-pressed={effectiveScope === 'all'}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    effectiveScope === 'all'
+                      ? 'bg-white text-[#2563EB] shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  All Users
+                </button>
+              </div>
+            )}
             {isUnverified ? (
               <span
                 title="Verify your email to create servers"
@@ -510,6 +573,7 @@ export default function Dashboard() {
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
                   searchInputRef={searchInputRef}
+                  searchPlaceholder={effectiveScope === 'all' ? 'Search servers, URLs, or owners...' : 'Search servers or URLs...'}
                   sortBy={sortBy}
                   onSortChange={setSortBy}
                   viewMode={viewMode}
@@ -549,6 +613,7 @@ export default function Dashboard() {
                     onCopyUrl={handleCopyUrl}
                     cardActionLoading={cardActionLoading}
                     onQuickAction={(id, name, action) => void handleCardQuickAction(id, name, action)}
+                    showOwner={effectiveScope === 'all'}
                   />
                 ) : (
                   <ServerGridView
@@ -558,6 +623,7 @@ export default function Dashboard() {
                     onCopyUrl={handleCopyUrl}
                     cardActionLoading={cardActionLoading}
                     onQuickAction={(id, name, action) => void handleCardQuickAction(id, name, action)}
+                    showOwner={effectiveScope === 'all'}
                   />
                 )}
               </div>
