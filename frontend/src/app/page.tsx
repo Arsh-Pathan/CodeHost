@@ -30,7 +30,7 @@ import { useHasAuthToken } from '@/lib/client-hooks';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { LogoWithText } from '@/components/Logo';
 import { MobileFloatingIsland } from '@/components/MobileFloatingIsland';
-import { HeroDemoMockup, DeployFlowMockup, CodeEditorMockup } from '@/components/HeroDemoMockup';
+import { DeployFlowMockup, CodeEditorMockup } from '@/components/HeroDemoMockup';
 import {
   NextjsIcon,
   ReactIcon,
@@ -608,7 +608,7 @@ export default function Home() {
 
 
       {/* Hero Section */}
-      <header id="hero" ref={heroRef} className="relative pt-28 sm:pt-36 md:pt-56 pb-12 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
+      <header id="hero" ref={heroRef} className="relative pt-28 sm:pt-36 md:pt-56 pb-16 sm:pb-24 px-4 sm:px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
 
           <h1 className="hero-title text-4xl sm:text-6xl md:text-8xl font-black tracking-tightest leading-[1.05] sm:leading-[0.95] max-w-4xl mb-6 sm:mb-10 text-[#0F172A]">
               <span className="block"><SplitText text="Cloud, Made" /></span>
@@ -629,14 +629,10 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Interactive Product Demo Mockup */}
-        <div className="hero-demo w-full px-1 sm:px-2">
-          <HeroDemoMockup />
-        </div>
       </header>
 
-      {/* Metrics & Highlights Bar - Modern Elevated Glassmorphic Card Strip */}
-      <section className="py-8 sm:py-12 px-4 sm:px-6 max-w-7xl mx-auto -mt-6 sm:-mt-10 relative z-20">
+      {/* Metrics & Highlights Bar */}
+      <section className="py-8 sm:py-12 px-4 sm:px-6 max-w-7xl mx-auto mt-0 relative z-20">
         <div className="bg-white/90 backdrop-blur-xl rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 p-6 sm:p-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
             {/* Metric 1 */}
@@ -1836,33 +1832,40 @@ export default function Home() {
         </div>
       </section>
 
-      {/* High-Impact CTA Section */}
-      <section className="py-20 px-6 max-w-7xl mx-auto">
-        <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 rounded-[3rem] p-10 md:p-16 text-white text-center relative overflow-hidden shadow-2xl">
-          <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-blue-400 bg-blue-500/10 px-3.5 py-1.5 rounded-full border border-blue-400/20">
+      {/* Clean Architectural CTA Section */}
+      <section className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 md:p-16 text-center shadow-xs">
+          <div className="max-w-2xl mx-auto space-y-5">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[11px] font-mono font-bold uppercase tracking-widest text-[#2563EB]">
               Launch Today
             </span>
-            <h2 className="text-3xl md:text-5xl font-black tracking-tight leading-tight">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#0F172A] leading-tight">
               Ready to deploy your next project in 30 seconds?
             </h2>
-            <p className="text-slate-400 font-medium text-base">
-              Join students and developers who build and ship faster on CodeHost. Free tier available forever with zero credit card required.
+            <p className="text-slate-500 font-medium text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+              Join students and developers shipping faster on CodeHost. Free tier forever with automatic HTTPS and zero credit card required.
             </p>
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
               <Link
                 href="/signup"
-                className="w-full sm:w-auto px-8 py-4 bg-blue-600 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-blue-500 transition-all shadow-lg shadow-blue-600/30 flex items-center justify-center space-x-2"
+                className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-xs"
               >
                 <span>Start Hosting Free</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </Link>
               <Link
                 href="/docs"
-                className="w-full sm:w-auto px-8 py-4 bg-white/10 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-white/20 transition-all flex items-center justify-center"
+                className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center"
               >
                 Read Documentation
               </Link>
+            </div>
+            <div className="pt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-mono text-slate-400">
+              <span>Free tier forever</span>
+              <span aria-hidden="true">·</span>
+              <span>Auto HTTPS</span>
+              <span aria-hidden="true">·</span>
+              <span>Zero DevOps</span>
             </div>
           </div>
         </div>

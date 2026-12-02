@@ -65,3 +65,35 @@ export function useSidebarCollapsed(): boolean {
     () => false
   );
 }
+
+export type DashboardViewMode = 'list' | 'grid';
+
+const DASHBOARD_VIEW_STORAGE_KEY = 'codehost_dashboard_view';
+
+function subscribeDashboardView(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('storage', callback);
+  window.addEventListener('codehost-dashboard-view-change', callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('codehost-dashboard-view-change', callback);
+  };
+}
+
+export function setDashboardViewMode(mode: DashboardViewMode) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(DASHBOARD_VIEW_STORAGE_KEY, mode);
+    window.dispatchEvent(new Event('codehost-dashboard-view-change'));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function useDashboardViewMode(): DashboardViewMode {
+  return useSyncExternalStore(
+    subscribeDashboardView,
+    () => (typeof window !== 'undefined' && localStorage.getItem(DASHBOARD_VIEW_STORAGE_KEY) === 'grid' ? 'grid' : 'list'),
+    () => 'list'
+  );
+}

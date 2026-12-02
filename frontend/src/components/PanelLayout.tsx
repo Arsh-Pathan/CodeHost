@@ -4,13 +4,15 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from './Logo';
-import { 
-  LayoutDashboard, 
-  Settings, 
-  LogOut, 
+import {
+  Server,
+  Settings,
+  LogOut,
   ChevronRight,
   Menu,
+  PanelLeft,
   X,
+  BookOpen,
   Compass,
   CreditCard,
   LifeBuoy,
@@ -18,7 +20,7 @@ import {
   Coins,
   Plus,
   ExternalLink,
-  type LucideIcon
+  type LucideIcon,
 } from 'lucide-react';
 import UserAvatar from './UserAvatar';
 import CreditTopUpModal from './CreditTopUpModal';
@@ -41,12 +43,19 @@ interface PanelLayoutProps {
   onBalanceUpdate?: (newBalance: number) => void;
 }
 
-export default function PanelLayout({ 
-  children, 
-  user, 
-  projectName, 
-  walletBalance, 
-  onBalanceUpdate 
+interface NavItem {
+  name: string;
+  icon: LucideIcon;
+  href: string;
+  badge?: string;
+}
+
+export default function PanelLayout({
+  children,
+  user,
+  projectName,
+  walletBalance,
+  onBalanceUpdate,
 }: PanelLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -110,11 +119,15 @@ export default function PanelLayout({
     router.push('/');
   };
 
-  const navItems: Array<{ name: string; icon: LucideIcon; href: string; badge?: string; disabled?: boolean }> = [
-    { name: 'Projects', icon: LayoutDashboard, href: '/dashboard' },
-    { name: 'New Project', icon: Plus, href: '/dashboard/new' },
+  const workspaceNavItems: NavItem[] = [
+    { name: 'Servers', icon: Server, href: '/dashboard' },
+    { name: 'New Server', icon: Plus, href: '/dashboard/new' },
+  ];
+
+  const accountNavItems: NavItem[] = [
     { name: 'Billing', icon: CreditCard, href: '/dashboard/billing' },
-    { name: 'Refer & Earn', icon: Gift, href: '/dashboard/referrals', badge: 'Bonus' },
+    { name: 'Refer & Earn', icon: Gift, href: '/dashboard/referrals', badge: '+50' },
+    { name: 'Docs & MCP', icon: BookOpen, href: '/docs' },
   ];
 
   const isNavActive = (href: string) => {
@@ -127,255 +140,322 @@ export default function PanelLayout({
     return pathname === href;
   };
 
+  const renderNavLink = (item: NavItem) => {
+    const isActive = isNavActive(item.href);
+    const Icon = item.icon;
+
+    return (
+      <Link
+        key={item.name}
+        href={item.href}
+        title={!isSidebarOpen ? item.name : undefined}
+        onClick={() => setIsMobileOpen(false)}
+        className={`relative flex items-center px-3 py-2 rounded-lg text-[13px] transition-colors group ${
+          isSidebarOpen ? 'space-x-2.5' : 'md:justify-center md:space-x-0 space-x-2.5'
+        } ${
+          isActive
+            ? 'bg-blue-50/80 text-slate-900 font-semibold border border-blue-200/60'
+            : 'text-slate-600 font-medium hover:bg-slate-100/75 hover:text-slate-900 border border-transparent'
+        }`}
+      >
+        {isActive && (
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#2563EB]"
+          />
+        )}
+        <Icon
+          size={16}
+          className={`shrink-0 transition-colors ${
+            isActive ? 'text-[#2563EB]' : 'text-slate-400 group-hover:text-slate-600'
+          }`}
+        />
+        <span className={`truncate ${!isSidebarOpen && 'md:hidden'}`}>{item.name}</span>
+        {item.badge && isSidebarOpen && (
+          <span
+            className={`ml-auto text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
+              isActive ? 'bg-blue-100 text-[#2563EB]' : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            {item.badge}
+          </span>
+        )}
+      </Link>
+    );
+  };
+
+  const tierLabel = user?.tier ? user.tier.toUpperCase() : 'FREE';
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-[#0F172A] selection:bg-blue-100 selection:text-blue-900 relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAFAFA] flex font-sans text-[#0F172A] selection:bg-blue-100 selection:text-blue-900 relative overflow-x-hidden">
       {/* Mobile Drawer Backdrop */}
       {isMobileOpen && (
         <div
           onClick={() => setIsMobileOpen(false)}
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 md:hidden transition-opacity"
+          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 md:hidden transition-opacity"
         />
       )}
 
       {/* Sidebar Drawer */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 bg-white text-slate-600 transition-all duration-300 ease-in-out border-r border-slate-200 flex flex-col h-full shadow-[4px_0_24px_rgba(0,0,0,0.04)]
-          ${isMobileOpen ? 'translate-x-0 w-72' : '-translate-x-full md:translate-x-0'}
-          ${isSidebarOpen ? 'md:w-64' : 'md:w-20'}
+          fixed inset-y-0 left-0 z-50 bg-white text-slate-600 transition-all duration-200 ease-in-out border-r border-slate-200/80 flex flex-col h-full
+          ${isMobileOpen ? 'translate-x-0 w-64' : '-translate-x-full md:translate-x-0'}
+          ${isSidebarOpen ? 'md:w-[240px]' : 'md:w-[68px]'}
         `}
       >
-        <div className="p-5 sm:p-6 flex items-center justify-between mb-2">
-          <Link href="/dashboard" className="flex items-center space-x-3 cursor-pointer hover:opacity-90 transition-opacity">
-            <Logo className="w-8 h-8 shrink-0" />
-            <span className={`text-xl font-black tracking-tight text-[#0F172A] ${!isSidebarOpen && 'md:hidden'}`}>
-              Code<span className="text-brand-gradient">Host</span>
+        {/* Top Brand Row */}
+        <div
+          className={`h-14 border-b border-slate-200/75 flex items-center shrink-0 ${
+            isSidebarOpen ? 'px-4 justify-between' : 'px-4 md:px-0 md:justify-center justify-between'
+          }`}
+        >
+          <Link
+            href="/dashboard"
+            className="flex items-center space-x-2.5 cursor-pointer hover:opacity-90 transition-opacity"
+          >
+            <Logo className="w-7 h-7 shrink-0" />
+            <span className={`text-lg font-extrabold tracking-tight text-[#0F172A] ${!isSidebarOpen && 'md:hidden'}`}>
+              Code<span className="text-[#2563EB]">Host</span>
             </span>
           </Link>
-          {/* Mobile Close Button */}
           <button
+            type="button"
             onClick={() => setIsMobileOpen(false)}
-            className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
             aria-label="Close menu"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
-        <nav className="flex-1 px-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const isActive = isNavActive(item.href);
-            const Icon = item.icon;
-            
-            return (
-              <Link
-                key={item.name}
-                href={item.disabled ? '#' : item.href}
-                title={!isSidebarOpen ? item.name : undefined}
-                onClick={() => setIsMobileOpen(false)}
-                className={`
-                  flex items-center px-3 py-2.5 rounded-xl transition-all group
-                  ${isSidebarOpen ? 'space-x-3' : 'md:justify-center md:space-x-0 space-x-3'}
-                  ${isActive 
-                    ? 'bg-blue-50 text-[#2563EB] font-bold shadow-xs' 
-                    : 'hover:bg-slate-50 hover:text-[#0F172A]'}
-                  ${item.disabled ? 'opacity-40 cursor-not-allowed' : ''}
-                `}
-              >
-                <Icon size={18} className={`${isActive ? 'text-[#2563EB]' : 'text-slate-400 group-hover:text-slate-600'} transition-colors shrink-0`} />
-                <span className={`text-sm ${!isSidebarOpen && 'md:hidden'}`}>{item.name}</span>
-                {item.badge && isSidebarOpen && (
-                  <span className={`ml-auto text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md ${isActive ? 'bg-blue-200 text-blue-800' : 'bg-blue-50 text-blue-600'}`}>
-                    {item.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+        {/* Navigation Sections */}
+        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+          <div>
+            <p
+              className={`px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 ${
+                !isSidebarOpen && 'md:hidden'
+              }`}
+            >
+              Workspace
+            </p>
+            <div className="space-y-1">{workspaceNavItems.map(renderNavLink)}</div>
+          </div>
+
+          <div>
+            <p
+              className={`px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 ${
+                !isSidebarOpen && 'md:hidden'
+              }`}
+            >
+              Account
+            </p>
+            <div className="space-y-1">{accountNavItems.map(renderNavLink)}</div>
+          </div>
         </nav>
 
-        <div className="p-4 border-t border-slate-100 mt-auto">
-          <div className="flex flex-col space-y-3">
-            {/* Plan & Credits Status Card */}
-            {isSidebarOpen ? (
-              <div className="p-3 bg-gradient-to-br from-blue-50/60 to-slate-50 rounded-2xl border border-blue-100/80 shadow-2xs">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 bg-blue-100/70 px-2 py-0.5 rounded-md">
-                    {user?.tier ? `${user.tier.toUpperCase()} TIER` : 'FREE TIER'}
-                  </span>
-                  <div className="flex items-center space-x-1 text-slate-700 font-black text-xs">
-                    <Coins size={12} className="text-amber-500 fill-amber-500 shrink-0" />
-                    <span>{displayBalance ?? 0}</span>
-                  </div>
+        {/* Sidebar Footer */}
+        <div className="p-3 border-t border-slate-200/75 mt-auto space-y-2.5">
+          {/* Credits & Tier Hairline Card */}
+          {isSidebarOpen ? (
+            <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 bg-white border border-slate-200/90 px-1.5 py-0.5 rounded-md">
+                  {tierLabel}
+                </span>
+                <div className="flex items-center space-x-1 text-slate-900 font-mono font-bold text-xs tabular-nums">
+                  <Coins size={12} className="text-amber-500 fill-amber-500 shrink-0" />
+                  <span>{displayBalance ?? 0}</span>
+                  <span className="text-[10px] font-medium text-slate-400">cr</span>
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
-                  {displayBalance === 0
-                    ? 'Free tier active · Top up anytime for 24/7 uptime.'
-                    : `${displayBalance} compute credits available.`}
-                </p>
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsTopUpOpen(true)}
-                title={`${displayBalance ?? 0} credits — Top up`}
-                className="hidden md:flex w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 items-center justify-center transition-colors cursor-pointer"
-              >
-                <Coins size={18} className="text-amber-500" />
-              </button>
-            )}
+              <div className="mt-2.5 flex items-center justify-between text-[11px]">
+                <span className="text-slate-500 truncate">
+                  {displayBalance === 0 ? 'Free tier active' : 'Prepaid wallet'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsTopUpOpen(true)}
+                  className="font-semibold text-[#2563EB] hover:text-blue-700 transition-colors cursor-pointer shrink-0 ml-2"
+                >
+                  Top up
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsTopUpOpen(true)}
+              title={`${displayBalance ?? 0} credits — Top up`}
+              className="hidden md:flex w-full py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 items-center justify-center transition-colors cursor-pointer"
+            >
+              <Coins size={16} className="text-amber-500 fill-amber-500" />
+            </button>
+          )}
 
-            {/* Clickable Profile Card & Popover Menu */}
-            <div className="relative" ref={profileMenuRef}>
-              <button
-                type="button"
-                aria-expanded={isProfileMenuOpen}
-                onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                className={`w-full p-2.5 sm:p-3 bg-slate-50/80 hover:bg-slate-100 rounded-2xl border border-slate-200/80 flex items-center text-left transition-all cursor-pointer group active:scale-[0.98] ${
-                  isSidebarOpen ? 'justify-between' : 'md:justify-center justify-between'
-                } ${
-                  isProfileMenuOpen ? 'ring-2 ring-blue-500/30 border-blue-500/50 bg-blue-50/40' : ''
-                }`}
-              >
-                <div className="flex items-center space-x-3 min-w-0">
-                  <UserAvatar user={user} size="md" />
-                  <div className={`flex flex-col min-w-0 ${!isSidebarOpen && 'md:hidden'}`}>
-                    <span className="text-xs font-black text-[#0F172A] truncate group-hover:text-blue-600 transition-colors">
+          {/* Account Trigger & Popover */}
+          <div className="relative" ref={profileMenuRef}>
+            <button
+              type="button"
+              aria-expanded={isProfileMenuOpen}
+              onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+              className={`w-full p-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 flex items-center text-left transition-colors cursor-pointer group ${
+                isSidebarOpen ? 'justify-between' : 'md:justify-center justify-between'
+              } ${isProfileMenuOpen ? 'ring-2 ring-blue-500/20 border-blue-500/40' : ''}`}
+            >
+              <div className="flex items-center space-x-2.5 min-w-0">
+                <UserAvatar user={user} size="sm" />
+                <div className={`flex flex-col min-w-0 ${!isSidebarOpen && 'md:hidden'}`}>
+                  <span className="text-xs font-semibold text-slate-900 truncate group-hover:text-[#2563EB] transition-colors">
+                    {user?.name || user?.username || 'Developer'}
+                  </span>
+                  <span className="text-[11px] text-slate-400 truncate">
+                    {user?.email}
+                  </span>
+                </div>
+              </div>
+              <div className={`text-slate-400 group-hover:text-slate-600 transition-colors ${!isSidebarOpen && 'md:hidden'}`}>
+                <ChevronRight
+                  size={13}
+                  className={`transition-transform duration-200 ${isProfileMenuOpen ? '-rotate-90' : 'rotate-90'}`}
+                />
+              </div>
+            </button>
+
+            {isProfileMenuOpen && (
+              <div className="absolute bottom-full left-0 mb-2 w-64 bg-white rounded-xl border border-slate-200/90 shadow-lg p-3 z-50 animate-fadeIn">
+                <div className="flex items-center space-x-2.5 pb-2.5 mb-2 border-b border-slate-100">
+                  <UserAvatar user={user} size="sm" />
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-xs font-semibold text-slate-900 truncate">
                       {user?.name || user?.username || 'Developer'}
                     </span>
-                    <span className="text-[10px] font-bold text-slate-400 truncate tracking-tight">
+                    <span className="text-[11px] text-slate-400 truncate">
                       {user?.email}
+                    </span>
+                    <span className="inline-block mt-1 text-[9px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded w-fit">
+                      {tierLabel} PLAN
                     </span>
                   </div>
                 </div>
-                <div className={`text-slate-400 group-hover:text-slate-600 transition-colors ${!isSidebarOpen && 'md:hidden'}`}>
-                  <ChevronRight size={14} className={`transition-transform duration-200 ${isProfileMenuOpen ? '-rotate-90' : 'rotate-90'}`} />
-                </div>
-              </button>
 
-              {/* Profile Popup Menu */}
-              {isProfileMenuOpen && (
-                <div className="absolute bottom-full left-0 mb-2 w-72 bg-white rounded-3xl border border-slate-200 shadow-2xl p-4 z-50 animate-in fade-in slide-in-from-bottom-2 duration-200">
-                  <div className="flex items-center space-x-3 pb-3 mb-3 border-b border-slate-100">
-                    <UserAvatar user={user} size="md" />
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-xs font-black text-slate-900 truncate">
-                        {user?.name || user?.username || 'Developer'}
-                      </span>
-                      <span className="text-[10px] text-slate-400 truncate font-medium">
-                        {user?.email}
-                      </span>
-                      <span className="inline-block mt-1 text-[9px] font-black uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded w-fit">
-                        {user?.tier ? `${user.tier.toUpperCase()} PLAN` : 'FREE PLAN'}
-                      </span>
-                    </div>
-                  </div>
+                <div className="space-y-0.5">
+                  <Link
+                    href="/dashboard/profile"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="flex items-center space-x-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#2563EB] transition-colors group cursor-pointer"
+                  >
+                    <Settings size={14} className="text-slate-400 group-hover:text-[#2563EB]" />
+                    <span>Profile &amp; Settings</span>
+                  </Link>
 
-                  <div className="space-y-1">
-                    <Link
-                      href="/dashboard/profile"
-                      onClick={() => setIsProfileMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors group cursor-pointer"
+                  <Link
+                    href="/docs"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="flex items-center space-x-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#2563EB] transition-colors group cursor-pointer"
+                  >
+                    <Compass size={14} className="text-slate-400 group-hover:text-[#2563EB]" />
+                    <span>Docs &amp; MCP Agent</span>
+                  </Link>
+
+                  <Link
+                    href="https://discord.gg/gsh2qpEXT4"
+                    target="_blank"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="flex items-center space-x-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#5865F2] transition-colors group cursor-pointer"
+                  >
+                    <LifeBuoy size={14} className="text-slate-400 group-hover:text-[#5865F2]" />
+                    <span>Support &amp; Community</span>
+                    <ExternalLink size={11} className="ml-auto text-slate-300" />
+                  </Link>
+
+                  <div className="pt-1.5 mt-1 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsProfileMenuOpen(false);
+                        void handleLogout();
+                      }}
+                      className="w-full flex items-center space-x-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                     >
-                      <Settings size={15} className="text-slate-400 group-hover:text-blue-600 transition-colors" />
-                      <span>Profile &amp; Settings</span>
-                    </Link>
-
-                    <Link
-                      href="/docs"
-                      onClick={() => setIsProfileMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors group cursor-pointer"
-                    >
-                      <Compass size={15} className="text-slate-400 group-hover:text-blue-600 transition-colors" />
-                      <span>Docs &amp; MCP Agent</span>
-                    </Link>
-
-                    <Link
-                      href="https://discord.gg/gsh2qpEXT4"
-                      target="_blank"
-                      onClick={() => setIsProfileMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-[#5865F2] transition-colors group cursor-pointer"
-                    >
-                      <LifeBuoy size={15} className="text-slate-400 group-hover:text-[#5865F2] transition-colors" />
-                      <span>Support &amp; Community</span>
-                      <ExternalLink size={11} className="ml-auto text-slate-300" />
-                    </Link>
-
-                    <div className="pt-2 mt-1 border-t border-slate-100">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsProfileMenuOpen(false);
-                          handleLogout();
-                        }}
-                        className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                      >
-                        <LogOut size={15} className="text-red-500" />
-                        <span>Log Out</span>
-                      </button>
-                    </div>
+                      <LogOut size={14} className="text-rose-500" />
+                      <span>Log Out</span>
+                    </button>
                   </div>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
-          <div className={`mt-4 pt-3 border-t border-slate-100 flex flex-col items-center justify-center space-y-1.5 opacity-60 hover:opacity-100 transition-opacity ${!isSidebarOpen && 'md:hidden'}`}>
-            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center">Core infrastructure by</span>
-            <div className="flex items-center space-x-1.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/csky-logo.png" alt="CSky Developments" className="h-3.5 w-auto object-contain" />
-              <span className="text-[10px] font-black text-slate-500 tracking-tight">CSky Developments</span>
-            </div>
+
+          <div
+            className={`pt-2 border-t border-slate-100 flex items-center justify-center space-x-1.5 text-[10px] font-medium text-slate-400 ${
+              !isSidebarOpen && 'md:hidden'
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/csky-logo.png" alt="CSky" className="h-3 w-auto object-contain opacity-75" />
+            <span>Infrastructure by CSky</span>
           </div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full min-w-0 transition-all duration-300 ease-in-out flex flex-col pb-20 md:pb-0 ${isSidebarOpen ? 'md:ml-64' : 'md:ml-20'}`}>
-        {/* Header / Top bar */}
-        <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200 sticky top-0 z-20 h-14 sm:h-16 flex items-center justify-between px-4 sm:px-8">
-          <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
-             {/* Mobile Hamburger */}
-             <button 
-                onClick={() => setIsMobileOpen(true)} 
-                className="md:hidden p-2 -ml-2 text-slate-500 hover:text-[#0F172A] hover:bg-slate-100 rounded-lg active:scale-95 transition-all cursor-pointer"
-                aria-label="Open mobile menu"
-              >
-                <Menu size={20} />
-              </button>
+      <main
+        className={`flex-1 w-full min-w-0 transition-all duration-200 ease-in-out flex flex-col pb-20 md:pb-0 ${
+          isSidebarOpen ? 'md:ml-[240px]' : 'md:ml-[68px]'
+        }`}
+      >
+        {/* Top Bar */}
+        <header className="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20 h-14 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setIsMobileOpen(true)}
+              className="md:hidden p-1.5 -ml-1.5 text-slate-500 hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              aria-label="Open mobile menu"
+            >
+              <Menu size={18} />
+            </button>
 
-             {/* Desktop Collapse Toggle */}
-             <button 
-                onClick={() => setSidebarCollapsed(isSidebarOpen)} 
-                className="hidden md:flex p-2 -ml-2 text-slate-400 hover:text-[#0F172A] transition-all hover:bg-slate-100 rounded-lg cursor-pointer"
-                aria-label="Toggle sidebar"
-              >
-                <Menu size={20} />
-              </button>
-              <div className="h-5 w-px bg-slate-200 mx-1 sm:mx-2 shrink-0" />
-              <div className="flex items-center space-x-1.5 sm:space-x-2 text-xs font-bold truncate">
-                 <Link href="/dashboard" className="text-slate-400 hover:text-[#2563EB] transition shrink-0">Console</Link>
-                 <ChevronRight size={12} className="text-slate-300 shrink-0" />
-                 <span className="text-[#0F172A] font-bold tracking-tight truncate max-w-[140px] sm:max-w-none">
-                   {!projectName || projectName.toLowerCase() === 'console' ? 'Projects' : projectName}
-                 </span>
-              </div>
-          </div>
-          
-          <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
-            {/* Header Credit Balance Pill */}
-            <div className="flex items-center space-x-1.5 bg-slate-50 border border-slate-200/90 hover:border-slate-300 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all shadow-2xs">
-              <Coins size={14} className="text-amber-500 fill-amber-500 shrink-0" />
-              <span className="text-xs font-black text-slate-800 tabular-nums">
-                {displayBalance ?? 0}
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(isSidebarOpen)}
+              className="hidden md:flex p-1.5 -ml-1.5 text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              aria-label="Toggle sidebar"
+              title={isSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            >
+              <PanelLeft size={17} />
+            </button>
+
+            <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
+
+            <div className="flex items-center space-x-1.5 text-xs truncate">
+              <Link href="/dashboard" className="text-slate-400 hover:text-[#2563EB] font-medium transition shrink-0">
+                Console
+              </Link>
+              <ChevronRight size={12} className="text-slate-300 shrink-0" />
+              <span className="text-[#0F172A] font-semibold tracking-tight truncate max-w-[160px] sm:max-w-none">
+                {!projectName || projectName.toLowerCase() === 'console' ? 'Servers' : projectName}
               </span>
-              <span className="text-[10px] font-bold text-slate-400 hidden sm:inline">credits</span>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
+            {/* Split Credits Pill */}
+            <div className="inline-flex items-center bg-white border border-slate-200/90 rounded-lg overflow-hidden shadow-2xs">
+              <div className="flex items-center space-x-1.5 px-2.5 py-1.5">
+                <Coins size={13} className="text-amber-500 fill-amber-500 shrink-0" />
+                <span className="text-xs font-mono font-bold text-slate-900 tabular-nums">
+                  {displayBalance ?? 0}
+                </span>
+                <span className="text-[11px] font-medium text-slate-400 hidden sm:inline">cr</span>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsTopUpOpen(true)}
-                className="ml-1 sm:ml-1.5 inline-flex items-center space-x-0.5 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg shadow-xs transition-all cursor-pointer hover:scale-105 active:scale-95"
+                className="px-2.5 py-1.5 bg-slate-50 hover:bg-[#2563EB] text-slate-700 hover:text-white border-l border-slate-200/90 text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center space-x-1"
               >
-                <Plus size={10} />
+                <Plus size={11} />
                 <span>Buy</span>
               </button>
             </div>
@@ -383,30 +463,31 @@ export default function PanelLayout({
             {user?.role === 'ADMIN' && (
               <Link
                 href="/admin"
-                className="text-[10px] font-black uppercase tracking-widest text-[#2563EB] bg-blue-50 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl hover:bg-blue-100 transition border border-blue-200 shadow-xs cursor-pointer"
+                className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200/80 cursor-pointer"
               >
                 Admin
               </Link>
             )}
+
             <Link
               href="/dashboard/profile"
               title="View Profile"
-              className="hover:scale-105 transition-all inline-flex items-center justify-center"
+              className="hover:opacity-90 transition-opacity inline-flex items-center justify-center rounded-full"
             >
               <UserAvatar user={user} size="sm" />
             </Link>
           </div>
         </header>
 
-        <div className="p-3 sm:p-6 md:p-10 pb-24 md:pb-10 max-w-[1400px] w-full mx-auto flex-1">
+        <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 md:pb-10 max-w-[1280px] w-full mx-auto flex-1">
           {children}
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar (Native App Feel) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_24px_rgba(0,0,0,0.06)] pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-2 py-1.5 flex items-center justify-around pb-[max(0.6rem,env(safe-area-inset-bottom))]">
         {[
-          { name: 'Projects', icon: LayoutDashboard, href: '/dashboard' },
+          { name: 'Servers', icon: Server, href: '/dashboard' },
           { name: 'New', icon: Plus, href: '/dashboard/new' },
           { name: 'Billing', icon: CreditCard, href: '/dashboard/billing' },
           { name: 'Refer', icon: Gift, href: '/dashboard/referrals', badge: '+50' },
@@ -417,14 +498,14 @@ export default function PanelLayout({
             <Link
               key={tab.name}
               href={tab.href}
-              className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition-all relative ${
-                isActive ? 'text-[#2563EB] font-bold' : 'text-slate-400 hover:text-slate-700'
+              className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-lg transition-colors relative ${
+                isActive ? 'text-[#2563EB] font-semibold' : 'text-slate-400 hover:text-slate-700'
               }`}
             >
               <div className="relative">
-                <Icon size={19} className={isActive ? 'text-[#2563EB]' : 'text-slate-400'} />
+                <Icon size={18} className={isActive ? 'text-[#2563EB]' : 'text-slate-400'} />
                 {tab.badge && (
-                  <span className="absolute -top-1.5 -right-3 text-[8px] font-black bg-blue-600 text-white px-1 rounded-full leading-tight">
+                  <span className="absolute -top-1.5 -right-3 text-[8px] font-mono font-bold bg-[#2563EB] text-white px-1 rounded-full leading-tight">
                     {tab.badge}
                   </span>
                 )}
