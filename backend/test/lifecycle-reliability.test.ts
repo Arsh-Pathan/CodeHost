@@ -6,6 +6,7 @@ import { getSocketServer, setSocketServer } from '../src/lib/socket-registry.js'
 import { evaluateFreeTierExpiry } from '../src/services/lifecycle.js';
 import { RunnerService } from '../src/services/runner.js';
 import { canAccessProject, isAdminRequest } from '../src/middleware/auth.js';
+import { BuilderService } from '../src/services/builder.js';
 
 test('socket-registry getSocketServer and setSocketServer manage server instance', () => {
   const previous = getSocketServer();
@@ -144,4 +145,18 @@ test('canAccessProject and isAdminRequest enforce verified-admin cross-project a
     projectsRouteSrc.includes("req.query.scope === 'all' && isAdminRequest(req)"),
     'GET /projects must gate scope=all strictly behind isAdminRequest(req)'
   );
+});
+
+test('Static HTML Dockerfiles wipe stock nginx html and install custom CodeHost fallback', async () => {
+  const os = await import('os');
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ch-nginx-test-'));
+  try {
+    await fs.writeFile(path.join(tmpDir, 'about.html'), '<h1>About</h1>', 'utf8');
+    const df = await BuilderService.detectAndGenerateDockerfile(tmpDir, {});
+    assert.ok(df.includes('rm -rf /usr/share/nginx/html/*'), 'must wipe stock Welcome to nginx files');
+    assert.ok(df.includes('_codehost_fallback.html'), 'must install custom CodeHost fallback page');
+    assert.ok(df.includes('error_page 403 404 /_codehost_fallback.html'), 'must route missing index/403/404 to custom fallback');
+  } finally {
+    await fs.remove(tmpDir).catch(() => {});
+  }
 });

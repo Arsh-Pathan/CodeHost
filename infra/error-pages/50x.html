@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Server Napping or Unavailable | CodeHost</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #FAFAFA;
+      color: #0F172A;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 880px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .shell { grid-template-columns: 1fr; padding: 24px; text-align: center; }
+      .actions, .links { justify-content: center; }
+      .host-chip { margin-left: auto; margin-right: auto; }
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      color: #0F172A;
+      margin-bottom: 18px;
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #2563EB;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1D4ED8;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #F59E0B;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.45; }
+    }
+    .code {
+      font-size: 56px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #0F172A;
+    }
+    .code span { color: #2563EB; }
+    h1 {
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #0F172A;
+      margin-top: 8px;
+    }
+    .subtitle {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #475569;
+      margin-top: 10px;
+    }
+    .host-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 7px 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      color: #334155;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #2563EB; color: #FFFFFF; }
+    .btn-primary:hover { background: #1D4ED8; }
+    .btn-secondary { background: #FFFFFF; color: #0F172A; border-color: #E2E8F0; }
+    .btn-secondary:hover { background: #F8FAFC; }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 18px;
+      font-size: 12px;
+      color: #64748B;
+    }
+    .links a { color: #475569; font-weight: 600; text-decoration: none; }
+    .links a:hover { color: #2563EB; text-decoration: underline; }
+    .bot-panel {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .bot-svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      animation: floatBot 4s ease-in-out infinite;
+    }
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .gear { transform-origin: 185px 62px; animation: spinGear 7s linear infinite; }
+    @keyframes spinGear {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .eyes { transform-origin: center; animation: blink 4.5s infinite; }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.15); }
+    }
+    .bot-note {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .bot-btn {
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bot-btn:hover { border-color: #2563EB; color: #2563EB; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div>
+      <a class="brand" href="https://code-host.online">
+        <span class="brand-mark">&lt;/&gt;</span>
+        <span>Code<span style="color:#2563EB;">Host</span></span>
+      </a>
+      <div class="badge">
+        <span class="pulse-dot"></span>
+        <span>Container Offline or Restarting</span>
+      </div>
+      <div class="code">50<span>x</span></div>
+      <h1>Oops! This app isn't responding yet.</h1>
+      <p class="subtitle">
+        The container for this subdomain may be sleeping, mid-deploy, or temporarily offline.
+        If you own this project, wake or redeploy it directly from your dashboard.
+      </p>
+      <div class="host-chip">
+        <span>Host:</span>
+        <strong id="host-name">subdomain.code-host.online</strong>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">Retry Now</button>
+        <a class="btn btn-secondary" href="https://code-host.online/dashboard">Open Dashboard</a>
+      </div>
+      <div class="links">
+        <a href="https://code-host.online">CodeHost Home</a>
+        <a href="https://code-host.online/status">System Status</a>
+        <a href="https://code-host.online/docs">Docs</a>
+      </div>
+    </div>
+
+    <div class="bot-panel">
+      <svg class="bot-svg" viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="120" cy="176" rx="76" ry="12" fill="#E2E8F0" />
+        <path d="M52 135C44 102 68 58 106 54C144 50 184 72 186 116C188 156 150 168 112 166C76 164 58 156 52 135Z" fill="#DBEAFE" />
+        <g class="gear">
+          <circle cx="185" cy="62" r="14" fill="#FDE68A" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="5 3" />
+          <circle cx="185" cy="62" r="5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2" />
+        </g>
+        <rect x="74" y="56" width="92" height="70" rx="18" fill="#2563EB" />
+        <rect x="84" y="68" width="72" height="36" rx="10" fill="#0F172A" />
+        <line x1="120" y1="56" x2="120" y2="40" stroke="#0F172A" stroke-width="4" stroke-linecap="round" />
+        <circle cx="120" cy="36" r="6" fill="#F97316" />
+        <g class="eyes">
+          <circle cx="104" cy="86" r="5.5" fill="#93C5FD" />
+          <path d="M131 82L141 90M141 82L131 90" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+        </g>
+        <path d="M108 115H132" stroke="#93C5FD" stroke-width="3" stroke-linecap="round" />
+        <rect x="86" y="132" width="68" height="30" rx="8" fill="#1E40AF" />
+        <circle cx="100" cy="147" r="4" fill="#34D399" />
+        <rect x="112" y="144" width="28" height="6" rx="3" fill="#60A5FA" />
+        <path d="M62 152L76 122L90 152H62Z" fill="#F97316" />
+        <rect x="66" y="140" width="20" height="4" rx="2" fill="#FFFFFF" />
+      </svg>
+      <div class="bot-note" id="bot-note">Waiting for container socket on port...</div>
+      <button type="button" class="bot-btn" id="ping-btn">Ping Bot</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var hostEl = document.getElementById('host-name');
+      if (hostEl && window.location && window.location.hostname) {
+        hostEl.textContent = window.location.hostname;
+      }
+      var notes = [
+        'Container may be paused after 7-day window — wake it in 1 click!',
+        'No active upstream port responded yet.',
+        'Check your app start command or PORT env var in Dashboard.'
+      ];
+      var idx = 0;
+      var btn = document.getElementById('ping-btn');
+      var noteEl = document.getElementById('bot-note');
+      if (btn && noteEl) {
+        btn.addEventListener('click', function () {
+          noteEl.textContent = notes[idx % notes.length];
+          idx++;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

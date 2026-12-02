@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { fetchApi, getErrorMessage, notifyAuthStateChanged } from '@/lib/api';
 import { sanitizeRedirectPath } from '@/lib/utils';
 import OAuthButtons from '@/components/oauth-buttons';
@@ -120,8 +121,48 @@ function SignupForm() {
   const loginHref = loginQuery.toString() ? `/login?${loginQuery.toString()}` : '/login';
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 pt-24 pb-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-7 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+    <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] px-4 pt-24 pb-12 sm:px-6 lg:px-8">
+      <div className="w-full max-w-4xl bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="hidden lg:flex lg:col-span-5 bg-slate-50/80 border-r border-slate-200/80 p-8 flex-col justify-between">
+          <div>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-[#2563EB]">
+              Free Forever Tier
+            </span>
+            <h3 className="text-xl font-black text-[#0F172A] tracking-tight mt-4">
+              Your project live in under 30 seconds.
+            </h3>
+            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+              Create an account to get instant cloud containers, HTTPS subdomains, and AI agent deployment support.
+            </p>
+          </div>
+
+          <div className="my-4 flex items-center justify-center">
+            <Image
+              src="/illustrations/launch-first-server.png"
+              alt="Launch applications in seconds on CodeHost"
+              width={420}
+              height={315}
+              className="w-full max-w-[270px] h-auto object-contain mix-blend-multiply"
+            />
+          </div>
+
+          <ul className="space-y-2 text-xs font-medium text-slate-600">
+            <li className="flex items-center space-x-2">
+              <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+              <span>Zero credit card required to start</span>
+            </li>
+            <li className="flex items-center space-x-2">
+              <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+              <span>Free *.code-host.online subdomain</span>
+            </li>
+            <li className="flex items-center space-x-2">
+              <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+              <span>Live terminal logs &amp; file manager</span>
+            </li>
+          </ul>
+        </div>
+
+        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-7">
         <div>
           <div className="flex justify-center mb-5">
             <LogoWithText />
@@ -329,6 +370,7 @@ function SignupForm() {
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );

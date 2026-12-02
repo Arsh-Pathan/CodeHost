@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import PanelLayout from '@/components/PanelLayout';
 import { fetchApi, getErrorStatus, clearClientAuth } from '@/lib/api';
 import { 
@@ -162,7 +163,8 @@ export default function ReferralsPage() {
 
         {/* Share Invite Link Card */}
         <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-          <div className="max-w-3xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="lg:col-span-8">
             <h2 className="text-lg font-bold text-[#0F172A] mb-1">Your Personal Invite Link</h2>
             <p className="text-xs text-slate-500 mb-5">
               Share this link directly or embed it in social posts, docs, or community channels.
@@ -286,6 +288,16 @@ export default function ReferralsPage() {
               </div>
             </div>
 
+          </div>
+          <div className="lg:col-span-4 flex items-center justify-center bg-slate-50/70 rounded-2xl border border-slate-200/70 p-4">
+            <Image
+              src="/illustrations/refer-friends.png"
+              alt="Refer friends and earn CodeHost credits"
+              width={400}
+              height={300}
+              className="w-full max-w-[260px] h-auto object-contain mix-blend-multiply"
+            />
+          </div>
           </div>
         </div>
 

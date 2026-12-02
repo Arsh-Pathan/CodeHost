@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRight, BookOpen, Box, GitBranch, Globe, Plus } from 'lucide-react';
 import { STARTER_TEMPLATES_MAP } from '@/lib/starter-templates';
 
@@ -56,8 +57,18 @@ export default function EmptyServersState({ isUnverified }: EmptyServersStatePro
             </div>
           </div>
 
-          {/* Right 3-Step Pipeline Card */}
-          <div className="lg:col-span-5">
+          {/* Right Launch Illustration + 3-Step Pipeline Card */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-3 flex items-center justify-center shadow-2xs">
+              <Image
+                src="/illustrations/launch-first-server.png"
+                alt="Launch your first CodeHost server"
+                width={420}
+                height={315}
+                className="w-full max-w-[260px] h-auto object-contain mix-blend-multiply"
+              />
+            </div>
+
             <div className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-xs space-y-3">
               <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
                 Deployment Pipeline

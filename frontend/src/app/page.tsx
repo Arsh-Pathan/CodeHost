@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowRight,
   Box,
@@ -1147,21 +1148,32 @@ export default function Home() {
 
           {/* Card 4: Native MCP AI Agent Engine */}
           <div id="mcp" className="lg:col-span-7 bg-white rounded-3xl border border-blue-200/90 p-6 sm:p-8 flex flex-col justify-between shadow-xs scroll-mt-24">
-            <div>
-              <div className="flex items-center space-x-2.5">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-600">
-                  04 &middot; Deploy with AI (MCP)
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider">
-                  New
-                </span>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+              <div className="sm:col-span-8">
+                <div className="flex items-center space-x-2.5">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-600">
+                    04 &middot; Deploy with AI (MCP)
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider">
+                    New
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight mt-2">
+                  Deploy your apps using AI &mdash; Claude, Cursor &amp; Antigravity.
+                </h3>
+                <p className="text-sm text-slate-500 font-medium mt-2 leading-relaxed">
+                  Connect your AI coding assistant directly to CodeHost via Model Context Protocol to create servers, deploy code, update environment variables, and stream logs automatically.
+                </p>
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight mt-2">
-                Deploy your apps using AI &mdash; Claude, Cursor &amp; Antigravity.
-              </h3>
-              <p className="text-sm text-slate-500 font-medium mt-2 leading-relaxed">
-                Connect your AI coding assistant directly to CodeHost via Model Context Protocol to create servers, deploy code, update environment variables, and stream logs automatically.
-              </p>
+              <div className="sm:col-span-4 flex justify-center">
+                <Image
+                  src="/illustrations/ai-agent-deploy.png"
+                  alt="AI coding assistant deploying to CodeHost cloud"
+                  width={320}
+                  height={240}
+                  className="w-full max-w-[200px] sm:max-w-full h-auto object-contain mix-blend-multiply"
+                />
+              </div>
             </div>
 
             <div className="mt-6 space-y-3">
@@ -1846,38 +1858,50 @@ export default function Home() {
 
       {/* Clean Architectural CTA Section */}
       <section className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 md:p-16 text-center shadow-xs">
-          <div className="max-w-2xl mx-auto space-y-5">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[11px] font-mono font-bold uppercase tracking-widest text-[#2563EB]">
-              Launch Today
-            </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#0F172A] leading-tight">
-              Ready to deploy your next project in 30 seconds?
-            </h2>
-            <p className="text-slate-500 font-medium text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-              Join students and developers shipping faster on CodeHost. Free tier forever with automatic HTTPS and zero credit card required.
-            </p>
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-              <Link
-                href="/signup"
-                className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-xs"
-              >
-                <span>Start Hosting Free</span>
-                <ArrowRight size={15} />
-              </Link>
-              <Link
-                href="/docs"
-                className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center"
-              >
-                Read Documentation
-              </Link>
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 lg:p-14 shadow-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[11px] font-mono font-bold uppercase tracking-widest text-[#2563EB]">
+                Launch Today
+              </span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#0F172A] leading-tight">
+                Ready to deploy your next project in 30 seconds?
+              </h2>
+              <p className="text-slate-500 font-medium text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                Join students and developers shipping faster on CodeHost. Free tier forever with automatic HTTPS and zero credit card required.
+              </p>
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                <Link
+                  href="/signup"
+                  className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-xs"
+                >
+                  <span>Start Hosting Free</span>
+                  <ArrowRight size={15} />
+                </Link>
+                <Link
+                  href="/docs"
+                  className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center"
+                >
+                  Read Documentation
+                </Link>
+              </div>
+              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-[11px] font-mono text-slate-400">
+                <span>Free tier forever</span>
+                <span aria-hidden="true">·</span>
+                <span>Auto HTTPS</span>
+                <span aria-hidden="true">·</span>
+                <span>Zero DevOps</span>
+              </div>
             </div>
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-mono text-slate-400">
-              <span>Free tier forever</span>
-              <span aria-hidden="true">·</span>
-              <span>Auto HTTPS</span>
-              <span aria-hidden="true">·</span>
-              <span>Zero DevOps</span>
+
+            <div className="lg:col-span-5 flex items-center justify-center">
+              <Image
+                src="/illustrations/hero-cloud-deploy.png"
+                alt="Developers deploying cloud containers on CodeHost"
+                width={520}
+                height={390}
+                className="w-full max-w-md h-auto object-contain mix-blend-multiply"
+              />
             </div>
           </div>
         </div>

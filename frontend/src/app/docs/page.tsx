@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import DocsSearch from '@/components/DocsSearch';
 import { 
   ArrowLeft, 
@@ -157,12 +158,25 @@ export default function DocsPage() {
                 </div>
                 <h2 className="text-2xl font-black text-[#0F172A]">What is CodeHost?</h2>
               </div>
-              <p className="text-slate-600 leading-relaxed mb-4">
-                CodeHost is a minimalist cloud hosting platform (PaaS) designed for students and developers who want to deploy their projects online without dealing with servers, terminals, or Docker. Upload a <InlineCode>.zip</InlineCode> archive, connect a GitHub repository, or push directly from Claude/Cursor via MCP and get a live HTTPS URL in seconds.
-              </p>
-              <p className="text-slate-600 leading-relaxed">
-                Under the hood, CodeHost auto-detects your project type, generates a Docker container, builds your app, and routes traffic to it via a reverse proxy — all with zero configuration from you.
-              </p>
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div className="md:col-span-7 space-y-4">
+                  <p className="text-slate-600 leading-relaxed">
+                    CodeHost is a minimalist cloud hosting platform (PaaS) designed for students and developers who want to deploy their projects online without dealing with servers, terminals, or Docker. Upload a <InlineCode>.zip</InlineCode> archive, connect a GitHub repository, or push directly from Claude/Cursor/Antigravity via MCP and get a live HTTPS URL in seconds.
+                  </p>
+                  <p className="text-slate-600 leading-relaxed">
+                    Under the hood, CodeHost auto-detects your project type, generates a Docker container, builds your app, and routes traffic to it via a reverse proxy — all with zero configuration from you.
+                  </p>
+                </div>
+                <div className="md:col-span-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 p-3 flex items-center justify-center">
+                  <Image
+                    src="/illustrations/hero-cloud-deploy.png"
+                    alt="CodeHost cloud container workflow"
+                    width={360}
+                    height={270}
+                    className="w-full max-w-[260px] h-auto object-contain mix-blend-multiply"
+                  />
+                </div>
+              </div>
             </section>
 
             {/* Getting Started */}

@@ -236,10 +236,24 @@
   animation: fadeIn 0.2s ease-out both;
 }
 
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 4.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-left,
   .animate-marquee-right,
   .animate-fadeIn,
+  .animate-gentle-float,
   .glow-border:hover::before,
   .glow-border:hover::after {
     animation: none !important;
