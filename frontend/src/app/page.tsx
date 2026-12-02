@@ -1577,138 +1577,150 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto items-stretch">
              {/* Free Tier */}
-             <div className="pricing-card bg-white rounded-[2.5rem] p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+             <div className="pricing-card bg-white rounded-3xl p-7 border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
                 <div>
-                   <h4 className="text-lg font-black text-slate-900 mb-1">Free</h4>
-                   <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">For students</p>
-                   <div className="flex items-baseline space-x-1 mb-8">
-                      <span className="text-4xl font-black text-slate-900">₹0</span>
-                      <span className="text-slate-400 font-bold text-xs">/forever</span>
+                   <div className="flex items-center justify-between mb-1">
+                     <h4 className="text-lg font-black text-slate-900">Free</h4>
+                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">Starter</span>
                    </div>
-                   <ul className="space-y-3.5 mb-8">
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                   <p className="text-xs font-medium text-slate-500 mb-5">For students &amp; class projects</p>
+                   <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹0</span>
+                      <span className="text-slate-400 font-semibold text-xs">/ forever</span>
+                   </div>
+                   <ul className="space-y-3 mb-8">
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>1 Active Project</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>128MB RAM &middot; 0.5 CPU</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>1GB NVMe Storage</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>Free SSL Subdomain</span>
                       </li>
                    </ul>
                 </div>
-                <Link href="/signup" className="w-full py-3.5 bg-slate-100 text-slate-900 text-xs font-black uppercase tracking-widest rounded-xl hover:bg-slate-200 transition-all text-center">
+                <Link href="/signup" className="w-full py-3.5 bg-slate-100 text-slate-900 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-900 hover:text-white transition-all text-center">
                    Get Started Free
                 </Link>
              </div>
 
              {/* Basic Tier */}
-             <div className="pricing-card bg-white rounded-[2.5rem] p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+             <div className="pricing-card bg-white rounded-3xl p-7 border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
                 <div>
-                   <h4 className="text-lg font-black text-slate-900 mb-1">Basic</h4>
-                   <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">For hobbyists</p>
-                   <div className="flex items-baseline space-x-1 mb-8">
-                      <span className="text-4xl font-black text-slate-900">₹80</span>
-                      <span className="text-slate-400 font-bold text-xs">/month (50 cr)</span>
+                   <div className="flex items-center justify-between mb-1">
+                     <h4 className="text-lg font-black text-slate-900">Basic</h4>
+                     <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">50 cr</span>
                    </div>
-                   <ul className="space-y-3.5 mb-8">
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                   <p className="text-xs font-medium text-slate-500 mb-5">For hobbyists &amp; portfolios</p>
+                   <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹80</span>
+                      <span className="text-slate-400 font-semibold text-xs">/ month</span>
+                   </div>
+                   <ul className="space-y-3 mb-8">
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>3 Active Projects</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>256MB RAM &middot; 1 CPU</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>2GB NVMe Storage</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
-                         <span>Automatic Backups</span>
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
+                         <span>24/7 Uptime &amp; Backups</span>
                       </li>
                    </ul>
                 </div>
-                <Link href="/signup" className="w-full py-3.5 bg-slate-100 text-slate-900 text-xs font-black uppercase tracking-widest rounded-xl hover:bg-slate-200 transition-all text-center">
+                <Link href="/signup" className="w-full py-3.5 bg-slate-100 text-slate-900 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-900 hover:text-white transition-all text-center">
                    Get Started
                 </Link>
              </div>
 
              {/* Pro Tier */}
-             <div className="pricing-card bg-slate-900 rounded-[2.5rem] p-8 shadow-2xl shadow-blue-500/20 flex flex-col justify-between transform lg:-translate-y-2 transition-all relative text-white">
-                <div className="absolute top-0 right-8 -translate-y-1/2 px-3.5 py-1 bg-blue-600 text-white text-[10px] font-black uppercase tracking-widest rounded-full">
-                   Popular
+             <div className="pricing-card bg-white rounded-3xl p-7 border-2 border-blue-600 ring-4 ring-blue-500/10 shadow-xl shadow-blue-500/10 flex flex-col justify-between lg:-translate-y-1.5 transition-all relative">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 bg-blue-600 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-sm">
+                   Most Popular
                 </div>
                 <div>
-                   <h4 className="text-lg font-black text-white mb-1">Pro</h4>
-                   <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">For builders</p>
-                   <div className="flex items-baseline space-x-1 mb-8">
-                      <span className="text-4xl font-black text-white">₹240</span>
-                      <span className="text-slate-400 font-bold text-xs">/month (150 cr)</span>
+                   <div className="flex items-center justify-between mb-1">
+                     <h4 className="text-lg font-black text-slate-900">Pro</h4>
+                     <span className="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">150 cr</span>
                    </div>
-                   <ul className="space-y-3.5 mb-8">
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-300">
-                         <CheckCircle2 size={16} className="text-blue-400" />
-                         <span>5 Active Projects</span>
+                   <p className="text-xs font-medium text-blue-600 mb-5">For full-stack builders</p>
+                   <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹240</span>
+                      <span className="text-slate-400 font-semibold text-xs">/ month</span>
+                   </div>
+                   <ul className="space-y-3 mb-8">
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-700">
+                         <CheckCircle2 size={15} className="text-blue-600 shrink-0" />
+                         <span><strong>5 Active Projects</strong></span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-300">
-                         <CheckCircle2 size={16} className="text-blue-400" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-700">
+                         <CheckCircle2 size={15} className="text-blue-600 shrink-0" />
                          <span>512MB RAM &middot; 2 CPUs</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-300">
-                         <CheckCircle2 size={16} className="text-blue-400" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-700">
+                         <CheckCircle2 size={15} className="text-blue-600 shrink-0" />
                          <span>5GB NVMe Storage</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-300">
-                         <CheckCircle2 size={16} className="text-blue-400" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-700">
+                         <CheckCircle2 size={15} className="text-blue-600 shrink-0" />
                          <span>Priority Build Queue</span>
                       </li>
                    </ul>
                 </div>
-                <Link href="/signup" className="w-full py-4 bg-blue-600 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-blue-500 transition-all shadow-lg shadow-blue-500/40 text-center">
+                <Link href="/signup" className="w-full py-3.5 bg-blue-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-blue-500 transition-all shadow-md shadow-blue-600/25 text-center">
                    Get Started
                 </Link>
              </div>
 
              {/* Business Tier */}
-             <div className="pricing-card bg-white rounded-[2.5rem] p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+             <div className="pricing-card bg-white rounded-3xl p-7 border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
                 <div>
-                   <h4 className="text-lg font-black text-slate-900 mb-1">Business</h4>
-                   <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">For high traffic</p>
-                   <div className="flex items-baseline space-x-1 mb-8">
-                      <span className="text-4xl font-black text-slate-900">₹640</span>
-                      <span className="text-slate-400 font-bold text-xs">/month (400 cr)</span>
+                   <div className="flex items-center justify-between mb-1">
+                     <h4 className="text-lg font-black text-slate-900">Business</h4>
+                     <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">400 cr</span>
                    </div>
-                   <ul className="space-y-3.5 mb-8">
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                   <p className="text-xs font-medium text-slate-500 mb-5">For high-traffic apps</p>
+                   <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹640</span>
+                      <span className="text-slate-400 font-semibold text-xs">/ month</span>
+                   </div>
+                   <ul className="space-y-3 mb-8">
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>10 Active Projects</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>1GB RAM &middot; 4 CPUs</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>10GB NVMe Storage</span>
                       </li>
-                      <li className="flex items-center space-x-3 text-xs font-medium text-slate-600">
-                         <CheckCircle2 size={16} className="text-blue-600" />
+                      <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
+                         <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
                          <span>Dedicated 24/7 Support</span>
                       </li>
                    </ul>
                 </div>
-                <Link href="/signup" className="w-full py-3.5 bg-slate-100 text-slate-900 text-xs font-black uppercase tracking-widest rounded-xl hover:bg-slate-200 transition-all text-center">
+                <Link href="/signup" className="w-full py-3.5 bg-slate-100 text-slate-900 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-slate-900 hover:text-white transition-all text-center">
                    Get Started
                 </Link>
              </div>

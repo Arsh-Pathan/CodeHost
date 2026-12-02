@@ -1,23 +1,40 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Play, RotateCcw, Check, Globe, GitBranch, Terminal, FolderOpen, Activity } from "lucide-react";
+import {
+  Play,
+  RotateCcw,
+  Globe,
+  GitBranch,
+  Terminal,
+  FolderOpen,
+  Activity,
+  ExternalLink,
+  RefreshCw,
+  Square,
+  CheckCircle2,
+  Sparkles,
+  FileCode2,
+  Folder,
+} from "lucide-react";
 
 const DEMO_LOGS = [
-  { delay: 300, text: "> Connecting to github.com/Arsh-Pathan/ExamPrep...", color: "text-slate-400" },
-  { delay: 800, text: "> Detected Next.js 16 + Tailwind CSS (package.json)", color: "text-cyan-400" },
-  { delay: 1400, text: "> Installing dependencies & building production bundle...", color: "text-blue-400" },
-  { delay: 2100, text: "> Image built in 8.1s (112 MB)", color: "text-emerald-400" },
-  { delay: 2600, text: "> Issuing Let's Encrypt TLS certificate...", color: "text-amber-400" },
-  { delay: 3200, text: "> Ready in 412ms on :3000 — Live at examprep.code-host.online", color: "text-emerald-400 font-bold" },
-  { delay: 3700, text: "GET / [200] (9.3 KB)  11:34:14", color: "text-emerald-400" },
-  { delay: 4200, text: "GET /api/health [200] (128 B)  11:34:15", color: "text-emerald-400" },
+  { delay: 250, text: "> Connecting to github.com/Arsh-Pathan/ExamPrep (main)...", color: "text-slate-400" },
+  { delay: 700, text: "> Detected Next.js 16 + Tailwind CSS (package.json)", color: "text-cyan-400" },
+  { delay: 1200, text: "> Installing dependencies (npm ci --omit=dev)...", color: "text-slate-300" },
+  { delay: 1750, text: "> Building production bundle with Turbopack...", color: "text-blue-400" },
+  { delay: 2300, text: "> Container image built in 8.1s (112 MB)", color: "text-emerald-400" },
+  { delay: 2800, text: "> Issuing Let's Encrypt TLS 1.3 certificate...", color: "text-amber-400" },
+  { delay: 3300, text: "> Ready in 412ms on :3000 — Live at examprep.code-host.online", color: "text-emerald-400 font-bold" },
+  { delay: 3750, text: "GET / [200] (9.3 KB)  11:34:14", color: "text-emerald-400" },
+  { delay: 4100, text: "GET /api/health [200] (128 B)  11:34:15", color: "text-emerald-400" },
+  { delay: 4450, text: "GET /_next/static/chunks/app.js [200] (18.4 KB)  11:34:15", color: "text-slate-400" },
 ];
 
 /**
- * Interactive CodeHost Dashboard Demo Mockup inspired by the Antigravity hero showcase.
- * Features a floating "Play intro" pill button that animates a real-time deploy flow
- * from Git push -> Auto-detect -> Docker build -> Live SSL URL.
+ * Interactive CodeHost Dashboard Demo Mockup.
+ * Mirrors the real CodeHost project dashboard layout with an interactive
+ * "Play intro" deploy simulation.
  */
 export function HeroDemoMockup() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -34,7 +51,7 @@ export function HeroDemoMockup() {
     DEMO_LOGS.forEach((log, idx) => {
       const t = setTimeout(() => {
         setVisibleLines(idx + 1);
-        if (idx >= 5) {
+        if (idx >= 6) {
           setDeployStage("live");
         }
         if (idx === DEMO_LOGS.length - 1) {
@@ -106,8 +123,52 @@ export function HeroDemoMockup() {
           </div>
         </div>
 
+        {/* Real CodeHost-style Project Header Bar */}
+        <div className="px-4 sm:px-6 py-3.5 bg-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center space-x-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-sm shadow-sm shadow-blue-600/20">
+              E
+            </div>
+            <div>
+              <div className="flex items-center space-x-2">
+                <span className="text-sm font-black text-slate-900">examprep</span>
+                <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border ${
+                  deployStage === "building"
+                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                }`}>
+                  {deployStage === "building" ? "● Building" : "● Online"}
+                </span>
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[9px] font-bold uppercase tracking-wider">
+                  Pro
+                </span>
+              </div>
+              <span className="text-[11px] text-slate-400 font-mono">examprep.code-host.online</span>
+            </div>
+          </div>
+
+          <div className="hidden sm:flex items-center space-x-2 text-[11px]">
+            <button
+              type="button"
+              onClick={handlePlayIntro}
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold inline-flex items-center space-x-1.5 cursor-pointer"
+            >
+              <RefreshCw className={`w-3 h-3 text-slate-500 ${isPlaying ? "animate-spin" : ""}`} />
+              <span>Redeploy</span>
+            </button>
+            <span className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 font-semibold inline-flex items-center space-x-1.5">
+              <Square className="w-3 h-3 text-rose-500" />
+              <span>Stop</span>
+            </span>
+            <span className="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold inline-flex items-center space-x-1.5 shadow-xs">
+              <span>Open App</span>
+              <ExternalLink className="w-3 h-3" />
+            </span>
+          </div>
+        </div>
+
         {/* Dashboard content area */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[330px] sm:min-h-[380px] relative">
+        <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[340px] sm:min-h-[370px] relative">
           {/* Floating Antigravity-style Play Intro Pill when not yet played */}
           {!isPlaying && !hasPlayed && (
             <button
@@ -312,75 +373,99 @@ export function HeroDemoMockup() {
             </div>
           </div>
         </div>
-
-        {/* Bottom project info bar */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-white border-t border-slate-200">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xs">
-              E
-            </div>
-            <div>
-              <span className="text-sm font-black text-slate-900">examprep</span>
-              <span className="text-[11px] text-slate-400 ml-2 font-mono">examprep.code-host.online</span>
-            </div>
-          </div>
-          <div className="hidden sm:flex items-center space-x-3 text-[10px]">
-            <span className="inline-flex items-center space-x-1 text-emerald-600 font-bold">
-              <Check className="w-3.5 h-3.5" />
-              <span>SSL Active</span>
-            </span>
-            <span className="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-black uppercase tracking-wider">
-              Open App &rarr;
-            </span>
-          </div>
-        </div>
       </div>
     </div>
   );
 }
 
 /**
- * Lightweight inline mockup of a code editor view — Antigravity IDE-style
- * with soft pastel/blue glow on a clean white surface.
+ * Polished IDE showcase frame with sidebar explorer + syntax-highlighted code
+ * and floating Auto-Detection badge on a soft blue-slate stage.
  */
 export function CodeEditorMockup() {
   return (
-    <div className="relative rounded-3xl bg-gradient-to-br from-blue-50/80 via-slate-50 to-indigo-50/70 p-4 sm:p-6 border border-slate-200/80">
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 overflow-hidden">
-        {/* Editor tabs */}
-        <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border-b border-slate-200">
-          <div className="flex items-center space-x-1">
-            <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shadow-2xs">
-              app/page.tsx
+    <div className="relative rounded-3xl bg-gradient-to-br from-slate-50 via-blue-50/60 to-indigo-50/60 p-5 sm:p-8 border border-slate-200/80 overflow-hidden">
+      {/* Subtle dot pattern */}
+      <div
+        className="absolute inset-0 opacity-35 pointer-events-none"
+        style={{ backgroundImage: "radial-gradient(#94A3B8 1px, transparent 1px)", backgroundSize: "20px 20px" }}
+      />
+
+      <div className="relative rounded-2xl border border-slate-200/90 bg-white shadow-xl shadow-slate-900/8 overflow-hidden">
+        {/* Editor top bar */}
+        <div className="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+          <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1.5 mr-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            </div>
+            <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-800 shadow-2xs inline-flex items-center space-x-1.5">
+              <FileCode2 className="w-3 h-3 text-blue-600" />
+              <span>app/page.tsx</span>
             </span>
-            <span className="px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-400">
+            <span className="hidden sm:inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400">
               package.json
             </span>
           </div>
-          <span className="text-[9px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-            Auto-Detected
+          <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 inline-flex items-center space-x-1">
+            <Sparkles className="w-3 h-3" />
+            <span>Auto-Detected</span>
           </span>
         </div>
 
-        {/* Code content */}
-        <div className="p-4 font-mono text-[11px] leading-relaxed bg-white">
-          <div className="flex">
-            <div className="pr-4 text-right text-slate-300 select-none">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                <div key={n}>{n}</div>
-              ))}
+        {/* Editor body: Sidebar + Code */}
+        <div className="grid grid-cols-12">
+          {/* Mini File Explorer */}
+          <div className="hidden sm:block sm:col-span-4 bg-slate-50/70 border-r border-slate-200/80 p-3.5 space-y-1.5 text-[11px] font-mono">
+            <div className="text-[9px] font-sans font-black uppercase tracking-wider text-slate-400 mb-2">Explorer</div>
+            <div className="flex items-center space-x-1.5 text-slate-600 font-semibold">
+              <Folder className="w-3.5 h-3.5 text-blue-500" />
+              <span>src/app</span>
             </div>
-            <div className="flex-1 overflow-x-auto">
-              <div><span className="text-purple-600">export default</span> <span className="text-blue-600">function</span> <span className="text-amber-600">App</span>() {"{"}</div>
-              <div>  <span className="text-purple-600">return</span> (</div>
-              <div>    <span className="text-slate-400">&lt;</span><span className="text-emerald-600">main</span> <span className="text-blue-600">className</span>=<span className="text-amber-700">&quot;p-8&quot;</span><span className="text-slate-400">&gt;</span></div>
-              <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">h1</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Live on CodeHost</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">h1</span><span className="text-slate-400">&gt;</span></div>
-              <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">p</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Zero DevOps.</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">p</span><span className="text-slate-400">&gt;</span></div>
-              <div>    <span className="text-slate-400">&lt;/</span><span className="text-emerald-600">main</span><span className="text-slate-400">&gt;</span></div>
-              <div>  );</div>
-              <div>{"}"}</div>
+            <div className="pl-4 space-y-1">
+              <div className="px-2 py-1 rounded bg-blue-50 text-blue-700 font-bold">page.tsx</div>
+              <div className="px-2 py-1 text-slate-500">layout.tsx</div>
+              <div className="px-2 py-1 text-slate-500">globals.css</div>
+            </div>
+            <div className="flex items-center space-x-1.5 text-slate-500 pt-1">
+              <FileCode2 className="w-3.5 h-3.5 text-slate-400" />
+              <span>package.json</span>
+            </div>
+            <div className="flex items-center space-x-1.5 text-slate-500">
+              <FileCode2 className="w-3.5 h-3.5 text-slate-400" />
+              <span>next.config.ts</span>
             </div>
           </div>
+
+          {/* Code content */}
+          <div className="col-span-12 sm:col-span-8 p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-relaxed bg-white">
+            <div className="flex">
+              <div className="pr-4 text-right text-slate-300 select-none">
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                  <div key={n}>{n}</div>
+                ))}
+              </div>
+              <div className="flex-1 overflow-x-auto whitespace-nowrap">
+                <div><span className="text-purple-600">import</span> {"{"} <span className="text-slate-800">NextResponse</span> {"}"} <span className="text-purple-600">from</span> <span className="text-amber-700">&apos;next/server&apos;</span>;</div>
+                <div className="h-4" />
+                <div><span className="text-purple-600">export default</span> <span className="text-blue-600">function</span> <span className="text-amber-600">Home</span>() {"{"}</div>
+                <div>  <span className="text-purple-600">return</span> (</div>
+                <div>    <span className="text-slate-400">&lt;</span><span className="text-emerald-600">main</span> <span className="text-blue-600">className</span>=<span className="text-amber-700">&quot;min-h-screen p-8&quot;</span><span className="text-slate-400">&gt;</span></div>
+                <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">h1</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Shipped with CodeHost</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">h1</span><span className="text-slate-400">&gt;</span></div>
+                <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">p</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Zero Dockerfiles or SSH.</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">p</span><span className="text-slate-400">&gt;</span></div>
+                <div>    <span className="text-slate-400">&lt;/</span><span className="text-emerald-600">main</span><span className="text-slate-400">&gt;</span></div>
+                <div>  );</div>
+                <div>{"}"}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom status bar */}
+        <div className="px-4 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[10px] font-mono text-slate-500">
+          <span>Runtime: Next.js 16 &middot; Node 20</span>
+          <span className="text-blue-600 font-bold">No Dockerfile required ✓</span>
         </div>
       </div>
     </div>
@@ -388,41 +473,76 @@ export function CodeEditorMockup() {
 }
 
 /**
- * Miniature deploy-flow illustration: GitHub push -> auto-build -> live.
+ * Polished Build Pipeline showcase frame:
+ * Outer light stage + dark builder terminal + docked live deployment confirmation card.
  */
 export function DeployFlowMockup() {
   return (
-    <div className="bg-[#0B1120] rounded-2xl border border-slate-800 p-4 sm:p-5 font-mono text-[11px] text-slate-300 overflow-hidden space-y-2 shadow-xl">
-      <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
-        <div className="flex items-center space-x-1.5">
-          <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-          <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+    <div className="relative rounded-3xl bg-gradient-to-br from-slate-100/90 via-slate-50 to-blue-50/70 p-5 sm:p-8 border border-slate-200/80 overflow-hidden">
+      {/* Subtle dot pattern */}
+      <div
+        className="absolute inset-0 opacity-35 pointer-events-none"
+        style={{ backgroundImage: "radial-gradient(#94A3B8 1px, transparent 1px)", backgroundSize: "20px 20px" }}
+      />
+
+      <div className="relative space-y-3">
+        {/* Terminal build card */}
+        <div className="bg-[#0B1120] rounded-2xl border border-slate-800 p-4 sm:p-6 font-mono text-[11px] sm:text-xs text-slate-300 overflow-hidden space-y-2.5 shadow-xl">
+          <div className="flex items-center justify-between pb-3 mb-1 border-b border-slate-800">
+            <div className="flex items-center space-x-1.5">
+              <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+            </div>
+            <span className="text-[10px] text-slate-400 font-bold">codehost-builder &mdash; main</span>
+            <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[9px] font-bold">9.2s</span>
+          </div>
+
+          <div className="text-blue-400 font-bold text-[11px]">
+            $ git push origin main
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="flex items-center space-x-2">
+              <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">✓</span>
+              <span>Cloned repository</span>
+            </span>
+            <span className="text-slate-500 text-[10px]">0.4s</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="flex items-center space-x-2">
+              <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">✓</span>
+              <span>Detected <span className="text-amber-300">Next.js 16</span> + Tailwind CSS</span>
+            </span>
+            <span className="text-slate-500 text-[10px]">0.3s</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="flex items-center space-x-2">
+              <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">✓</span>
+              <span>Built isolated OCI container</span>
+            </span>
+            <span className="text-slate-500 text-[10px]">8.1s</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="flex items-center space-x-2">
+              <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">✓</span>
+              <span>Zero-downtime TLS edge swap</span>
+            </span>
+            <span className="text-slate-500 text-[10px]">0.4s</span>
+          </div>
         </div>
-        <span className="text-[10px] text-slate-500 font-bold">codehost-builder</span>
-      </div>
-      <div className="text-blue-400 font-bold text-[10px] uppercase tracking-wider">
-        $ git push origin main
-      </div>
-      <div className="flex items-center space-x-2">
-        <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">✓</span>
-        <span>Cloned repository in <span className="text-blue-400">0.4s</span></span>
-      </div>
-      <div className="flex items-center space-x-2">
-        <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">✓</span>
-        <span>Detected <span className="text-amber-400">Next.js 16</span> + Tailwind CSS</span>
-      </div>
-      <div className="flex items-center space-x-2">
-        <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">✓</span>
-        <span>Built production image in <span className="text-blue-400">8.1s</span></span>
-      </div>
-      <div className="flex items-center space-x-2">
-        <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px]">✓</span>
-        <span>SSL cert issued for <span className="text-emerald-400">webapp.code-host.online</span></span>
-      </div>
-      <div className="pt-2 mt-2 border-t border-slate-800 flex items-center justify-between">
-        <span className="text-emerald-400 text-[10px]">https://webapp.code-host.online</span>
-        <span className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Total: 9.2s</span>
+
+        {/* Docked white live URL confirmation strip */}
+        <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-md flex items-center justify-between gap-3">
+          <div className="flex items-center space-x-2.5 min-w-0">
+            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <span className="font-mono text-xs font-bold text-slate-800 truncate">
+              https://webapp.code-host.online
+            </span>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono text-[10px] font-bold shrink-0">
+            HTTP 200 OK
+          </span>
+        </div>
       </div>
     </div>
   );
