@@ -164,7 +164,7 @@ const jsonLd = {
           "name": "How does CodeHost's Free Tier and prepaid credit system work?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The Free tier includes 128 MB RAM, 0.5 vCPU, 1 GB NVMe storage, and free HTTPS subdomains forever at ₹0 (hibernating after 30 minutes of inactivity). For 24/7 uptime, custom domains, and higher resources, you buy prepaid credits (1 credit = ₹1.60 / $0.02) starting with the 50-credit Starter Pack at ₹80."
+            "text": "The Free tier includes 128 MB RAM, 0.5 vCPU, 1 GB NVMe storage, and free HTTPS subdomains forever at ₹0 (pausing after 7 days unless renewed via email or dashboard). For 24/7 uptime, custom domains, and higher resources, you buy prepaid credits (1 credit = ₹1.60 / $0.02) starting with the 50-credit Starter Pack at ₹80."
           }
         },
         {

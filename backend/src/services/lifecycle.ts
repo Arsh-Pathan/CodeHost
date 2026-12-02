@@ -6,10 +6,22 @@ import { logger } from '@codehost/logger';
 import { redis } from '@codehost/redis';
 import { RESOURCE_TIERS } from '@codehost/config';
 import { RunnerService } from './runner.js';
-import { sendLowCreditWarningEmail } from '../lib/email.js';
-import { getEffectiveUserTier, recalculateUserServerLimit } from './billing-guard.js';
+import {
+  sendLowCreditWarningEmail,
+  sendServerRenewalReminderEmail,
+  sendServerStartedEmail,
+  sendServerStoppedEmail,
+  sendSevenDayPolicyAnnouncementEmail,
+} from '../lib/email.js';
+import {
+  ensureProjectBillingCurrent,
+  getEffectiveUserTier,
+  recalculateUserServerLimit,
+} from './billing-guard.js';
 
-const DEFAULT_FREE_IDLE_MINUTES = 30;
+export const DEFAULT_FREE_EXPIRY_DAYS = 7;
+export const DEFAULT_FREE_IDLE_MINUTES = DEFAULT_FREE_EXPIRY_DAYS * 24 * 60; // 10080 (7 days)
+export const RENEWAL_REMINDER_LEAD_MINUTES = 24 * 60; // 24 hours before expiry
 const LIFECYCLE_CHECK_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 const BILLING_CHECK_INTERVAL_MS = 60 * 60 * 1000;  // 1 hour
 
@@ -59,27 +71,40 @@ async function stopContainerIfUnlocked(projectId: string): Promise<boolean> {
 }
 
 /**
- * Stop free-tier containers that have been genuinely idle past the configured threshold.
- * Skips containers with active HTTP/network traffic deltas since the previous check.
+ * Monitor free-tier servers on a 7-day renewal window:
+ * - Send a renewal reminder email ~24h before expiration.
+ * - Pause containers past the 7-day window without renewal and notify the owner.
  */
 export async function hibernateIdleFreeProjects(): Promise<void> {
   if (isHibernating) return;
   isHibernating = true;
   try {
-    const idleMinutes = Math.max(5, Number(process.env.FREE_TIER_IDLE_MINUTES) || DEFAULT_FREE_IDLE_MINUTES);
-    const cutoff = new Date(Date.now() - idleMinutes * 60 * 1000);
+    const ttlMinutes = Math.max(60, Number(process.env.FREE_TIER_IDLE_MINUTES) || DEFAULT_FREE_IDLE_MINUTES);
+    const reminderLeadMinutes = Math.min(RENEWAL_REMINDER_LEAD_MINUTES, Math.floor(ttlMinutes / 7));
+    const reminderCutoff = new Date(Date.now() - (ttlMinutes - reminderLeadMinutes) * 60 * 1000);
+    const expiryCutoff = new Date(Date.now() - ttlMinutes * 60 * 1000);
 
     const candidateProjects = await prisma.project.findMany({
       where: {
         tier: 'free',
         status: 'running',
-        updatedAt: { lt: cutoff },
+        updatedAt: { lt: reminderCutoff },
       },
-      include: { user: { select: { tier: true, tierExpiresAt: true } } },
+      include: {
+        user: {
+          select: {
+            email: true,
+            username: true,
+            name: true,
+            tier: true,
+            tierExpiresAt: true,
+          },
+        },
+      },
     });
 
     for (const project of candidateProjects) {
-      // Do not auto-hibernate free projects currently boosted by an active paid/hackathon pass
+      // Do not auto-pause free projects currently boosted by an active paid/hackathon pass
       if (getEffectiveUserTier(project.user) !== 'free') {
         continue;
       }
@@ -88,38 +113,38 @@ export async function hibernateIdleFreeProjects(): Promise<void> {
       if (locked === 1) continue;
 
       try {
-        const container = docker.getContainer(`codehost-run-${project.id}`);
-        const stats: any = await container.stats({ stream: false }).catch(() => null);
-        if (stats?.networks) {
-          let totalNetBytes = 0;
-          for (const net of Object.values(stats.networks) as any[]) {
-            totalNetBytes += (net?.rx_bytes || 0) + (net?.tx_bytes || 0);
-          }
-          const netKey = `idle-net:${project.id}`;
-          const prevStr = await redis.get(netKey).catch(() => null);
-          await redis.set(netKey, String(totalNetBytes), 'EX', idleMinutes * 60 + 300).catch(() => {});
-
-          // Require at least one prior baseline measurement so newly 30m containers measure actual recent traffic
-          if (prevStr === null || totalNetBytes < Number(prevStr)) {
-            continue;
-          }
-
-          const delta = totalNetBytes - Number(prevStr);
-          if (delta > 2048) {
-            await prisma.project.update({
-              where: { id: project.id },
-              data: { updatedAt: new Date() },
+        if (project.updatedAt < expiryCutoff) {
+          const stopped = await stopContainerIfUnlocked(project.id);
+          if (!stopped) continue;
+          await redis.del(`idle-net:${project.id}`, `free-renew-warn:${project.id}`).catch(() => {});
+          if (project.user?.email) {
+            sendServerStoppedEmail(project.user.email, {
+              username: project.user.username,
+              projectName: project.name,
+              projectId: project.id,
+              reason: 'inactivity',
             }).catch(() => {});
-            continue;
+          }
+          logger.info(`Paused unrenewed free-tier project ${project.id} (${project.name}) after ${ttlMinutes}m window`);
+        } else if (project.user?.email) {
+          const warnKey = `free-renew-warn:${project.id}`;
+          const alreadyWarned = await redis.get(warnKey).catch(() => null);
+          if (!alreadyWarned) {
+            await redis.set(warnKey, '1', 'EX', reminderLeadMinutes * 60 + 3600).catch(() => {});
+            const expiresAt = new Date(project.updatedAt.getTime() + ttlMinutes * 60 * 1000);
+            const hoursRemaining = Math.max(1, Math.ceil((expiresAt.getTime() - Date.now()) / (60 * 60 * 1000)));
+            sendServerRenewalReminderEmail(project.user.email, {
+              username: project.user.username,
+              projectName: project.name,
+              projectId: project.id,
+              hoursRemaining,
+              expiresAt,
+            }).catch(() => {});
+            logger.info(`Sent 7-day renewal reminder for free-tier project ${project.id} (${project.name})`);
           }
         }
-
-        const stopped = await stopContainerIfUnlocked(project.id);
-        if (!stopped) continue;
-        await redis.del(`idle-net:${project.id}`).catch(() => {});
-        logger.info(`Auto-hibernated idle free-tier project ${project.id} (${project.name}) after ${idleMinutes}m`);
       } catch (err) {
-        logger.error({ error: err }, `Failed to hibernate idle free-tier project ${project.id}`);
+        logger.error({ error: err }, `Failed to process 7-day lifecycle for free-tier project ${project.id}`);
       }
     }
   } finally {
@@ -191,7 +216,12 @@ export async function enforceStorageQuotas(): Promise<void> {
   try {
     const runningProjects = await prisma.project.findMany({
       where: { status: 'running' },
-      select: { id: true, name: true, tier: true },
+      select: {
+        id: true,
+        name: true,
+        tier: true,
+        user: { select: { email: true, username: true } },
+      },
     });
 
     const containersList: any[] = await (docker.listContainers({ all: false, size: true }) as unknown as Promise<any[]>).catch(() => []);
@@ -222,6 +252,14 @@ export async function enforceStorageQuotas(): Promise<void> {
           const stopped = await stopContainerIfUnlocked(project.id);
           if (stopped) {
             logger.info(`Stopped project ${project.id} for exceeding storage quota`);
+            if (project.user?.email) {
+              sendServerStoppedEmail(project.user.email, {
+                username: project.user.username,
+                projectName: project.name,
+                projectId: project.id,
+                reason: 'storage',
+              }).catch(() => {});
+            }
           }
         } catch (err) {
           logger.error({ error: err }, `Failed to stop project ${project.id} exceeding storage quota`);
@@ -318,8 +356,16 @@ export async function processMonthlyBilling(): Promise<void> {
         logger.info(`Charged ${tierConfig.creditsPerMonth} credits for project ${project.id}`);
       } else {
         try {
-          await stopContainerIfUnlocked(project.id);
+          const stopped = await stopContainerIfUnlocked(project.id);
           logger.info(`Stopped project ${project.id} due to insufficient credits`);
+          if (stopped && project.user?.email) {
+            sendServerStoppedEmail(project.user.email, {
+              username: project.user.username,
+              projectName: project.name,
+              projectId: project.id,
+              reason: 'billing',
+            }).catch(() => {});
+          }
         } catch (err) {
           logger.error({ error: err }, `Failed to stop project ${project.id} for billing`);
         }
@@ -421,14 +467,173 @@ async function runPeriodicMaintenance(): Promise<void> {
   await cleanupStaleTempFiles().catch(() => {});
 }
 
+export interface StartAllSummary {
+  totalEligible: number;
+  alreadyRunning: number;
+  started: number;
+  skipped: number;
+  failed: number;
+  emailedUsers: number;
+}
+
+/**
+ * Start all stopped/idle servers that have a successful deployment and pass billing checks.
+ * Runs in bounded batches of 3 to avoid overwhelming the host Docker daemon.
+ */
+export async function startAllEligibleServers(options?: {
+  notifyUsers?: boolean;
+  notifySevenDayPolicy?: boolean;
+  initiatedBy?: string;
+}): Promise<StartAllSummary> {
+  const alreadyRunning = await prisma.project.count({ where: { status: 'running' } });
+
+  const candidates = await prisma.project.findMany({
+    where: {
+      status: { in: ['stopped', 'idle'] },
+      deployments: { some: { status: 'success' } },
+    },
+    include: {
+      deployments: {
+        where: { status: 'success' },
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+      },
+      user: { select: { email: true, username: true } },
+    },
+    orderBy: { updatedAt: 'desc' },
+  });
+
+  let started = 0;
+  let skipped = 0;
+  let failed = 0;
+  let emailedUsers = 0;
+
+  for (let i = 0; i < candidates.length; i += 3) {
+    const batch = candidates.slice(i, i + 3);
+    await Promise.allSettled(
+      batch.map(async (p) => {
+        const lastSuccess = p.deployments[0];
+        if (!lastSuccess) {
+          skipped++;
+          return;
+        }
+        const locked = await redis.exists(`deploy-lock:${p.id}`).catch(() => 0);
+        if (locked === 1) {
+          skipped++;
+          return;
+        }
+        const billingCheck = await ensureProjectBillingCurrent(p.id, p.userId).catch(() => ({ ok: false }));
+        if (!billingCheck.ok) {
+          skipped++;
+          return;
+        }
+
+        try {
+          try {
+            await RunnerService.startExistingContainer(p.id);
+          } catch {
+            const imageName = `codehost-project-${p.id.toLowerCase()}:${lastSuccess.id}`;
+            await RunnerService.startContainer(p.id, lastSuccess.id, imageName, { skipStatusEmail: true });
+          }
+
+          await redis.del(`free-renew-warn:${p.id}`).catch(() => {});
+          started++;
+
+          if (options?.notifyUsers && p.user?.email) {
+            sendServerStartedEmail(p.user.email, {
+              username: p.user.username,
+              projectName: p.name,
+              projectId: p.id,
+              customDomain: p.customDomain,
+              trigger: 'admin',
+            }).catch(() => {});
+          }
+        } catch (err) {
+          failed++;
+          logger.warn({ err }, `Failed to start eligible server ${p.id} (${p.name})`);
+        }
+      })
+    );
+  }
+
+  if (options?.notifySevenDayPolicy) {
+    const runningProjects = await prisma.project.findMany({
+      where: { status: 'running' },
+      select: {
+        name: true,
+        user: { select: { id: true, email: true, username: true } },
+      },
+    });
+
+    const userServersMap = new Map<
+      string,
+      { email: string; username?: string | null; projectNames: string[] }
+    >();
+
+    for (const rp of runningProjects) {
+      if (!rp.user?.id || !rp.user?.email) continue;
+      const existing = userServersMap.get(rp.user.id);
+      if (existing) {
+        existing.projectNames.push(rp.name);
+      } else {
+        userServersMap.set(rp.user.id, {
+          email: rp.user.email,
+          username: rp.user.username,
+          projectNames: [rp.name],
+        });
+      }
+    }
+
+    const renewedUntil = new Date(Date.now() + DEFAULT_FREE_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+    for (const [userId, info] of userServersMap.entries()) {
+      const dedupKey = `seven-day-rollout-email:${userId}`;
+      const alreadySent = await redis.get(dedupKey).catch(() => null);
+      if (alreadySent) continue;
+
+      const sent = await sendSevenDayPolicyAnnouncementEmail(info.email, {
+        username: info.username || undefined,
+        projectNames: info.projectNames,
+        renewedUntil,
+      }).catch(() => false);
+
+      if (sent) {
+        await redis.set(dedupKey, '1', 'EX', 30 * 24 * 60 * 60).catch(() => {});
+        emailedUsers++;
+      }
+    }
+  }
+
+  logger.info(
+    `startAllEligibleServers (${options?.initiatedBy || 'manual'}): alreadyRunning=${alreadyRunning}, totalEligible=${candidates.length}, started=${started}, skipped=${skipped}, failed=${failed}, emailedUsers=${emailedUsers}`
+  );
+  return {
+    totalEligible: candidates.length,
+    alreadyRunning,
+    started,
+    skipped,
+    failed,
+    emailedUsers,
+  };
+}
+
 /**
  * Start background lifecycle and billing intervals.
  */
 export function startLifecycleJobs(): void {
   stopLifecycleJobs();
 
-  startupReconcileTimer = setTimeout(() => {
-    reconcileContainerStates().catch((error) => logger.error({ error }, 'Startup reconciliation error'));
+  startupReconcileTimer = setTimeout(async () => {
+    try {
+      await reconcileContainerStates();
+      if (process.env.AUTO_START_SERVERS_ON_BOOT !== 'false') {
+        const bootLock = await redis.set('system:startup-boot-servers', '1', 'EX', 300, 'NX').catch(() => 'OK');
+        if (bootLock === 'OK') {
+          await startAllEligibleServers({ notifyUsers: false, initiatedBy: 'system-boot' });
+        }
+      }
+    } catch (error) {
+      logger.error({ error }, 'Startup reconciliation/boot error');
+    }
   }, 5_000);
   startupReconcileTimer.unref?.();
 

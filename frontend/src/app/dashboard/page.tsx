@@ -17,6 +17,7 @@ import {
   useDashboardViewMode,
   useHasAuthToken,
   useIsMounted,
+  useMinuteClock,
 } from '@/lib/client-hooks';
 import PanelLayout from '@/components/PanelLayout';
 import CreditTopUpModal from '@/components/CreditTopUpModal';
@@ -37,6 +38,7 @@ export default function Dashboard() {
   const isMounted = useIsMounted();
   const hasAuthToken = useHasAuthToken();
   const viewMode = useDashboardViewMode();
+  const nowMs = useMinuteClock();
 
   const [user, setUser] = useState<DashboardUser | null>(null);
   const [resending, setResending] = useState(false);
@@ -542,6 +544,7 @@ export default function Dashboard() {
                 ) : viewMode === 'list' ? (
                   <ServerListView
                     projects={filteredProjects}
+                    nowMs={nowMs}
                     copiedId={copiedId}
                     onCopyUrl={handleCopyUrl}
                     cardActionLoading={cardActionLoading}
@@ -550,6 +553,7 @@ export default function Dashboard() {
                 ) : (
                   <ServerGridView
                     projects={filteredProjects}
+                    nowMs={nowMs}
                     copiedId={copiedId}
                     onCopyUrl={handleCopyUrl}
                     cardActionLoading={cardActionLoading}

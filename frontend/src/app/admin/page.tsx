@@ -38,7 +38,9 @@ import {
   AlertTriangle,
   Zap,
   Radio,
-  Plus
+  Plus,
+  Mail,
+  Send
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -244,6 +246,16 @@ export default function AdminPage() {
   const [creditAmount, setCreditAmount] = useState<number>(100);
   const [creditReason, setCreditReason] = useState<string>('Admin bonus');
 
+  // Admin Email Composer Modal state
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [emailTarget, setEmailTarget] = useState<'user' | 'all' | 'marketing'>('user');
+  const [emailRecipient, setEmailRecipient] = useState('');
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailTitle, setEmailTitle] = useState('');
+  const [emailMessage, setEmailMessage] = useState('');
+  const [emailCtaLabel, setEmailCtaLabel] = useState('');
+  const [emailCtaUrl, setEmailCtaUrl] = useState('');
+
   // Transactions ledger state
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
   const [txSearch, setTxSearch] = useState('');
@@ -441,6 +453,58 @@ export default function AdminPage() {
       fetchAllData(true);
     } catch (e: unknown) {
       showToast('error', getErrorMessage(e, 'Failed to start container'));
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleStartAllServers = async () => {
+    if (!confirm('Start all eligible stopped/idle servers across the platform?')) return;
+    setActionLoading('start-all');
+    try {
+      const res = await fetchApi('/admin/projects/start-all', {
+        method: 'POST',
+        body: JSON.stringify({ notifyUsers: false }),
+      });
+      showToast('success', res.message || `Started ${res.started ?? 0} server(s)`);
+      void fetchAllData(true);
+    } catch (e: unknown) {
+      showToast('error', getErrorMessage(e, 'Failed to start all servers'));
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleSendAdminEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setActionLoading('send-email');
+    try {
+      const res = await fetchApi('/admin/emails/send', {
+        method: 'POST',
+        body: JSON.stringify({
+          target: emailTarget,
+          ...(emailTarget === 'user' ? { email: emailRecipient.trim() } : {}),
+          subject: emailSubject.trim(),
+          title: emailTitle.trim(),
+          message: emailMessage.trim(),
+          ...(emailCtaLabel.trim() && emailCtaUrl.trim()
+            ? { ctaLabel: emailCtaLabel.trim(), ctaUrl: emailCtaUrl.trim() }
+            : {}),
+        }),
+      });
+      const note = res.configured === false
+        ? `Prepared email(s) (${res.total}) — SMTP not configured in env`
+        : `Sent ${res.sent}/${res.total} email(s)`;
+      showToast('success', note);
+      setIsEmailModalOpen(false);
+      setEmailRecipient('');
+      setEmailSubject('');
+      setEmailTitle('');
+      setEmailMessage('');
+      setEmailCtaLabel('');
+      setEmailCtaUrl('');
+    } catch (err: unknown) {
+      showToast('error', getErrorMessage(err, 'Failed to send email'));
     } finally {
       setActionLoading(null);
     }
@@ -1149,6 +1213,23 @@ export default function AdminPage() {
 
                 <div className="grid grid-cols-1 gap-2.5">
                   <button
+                    onClick={handleStartAllServers}
+                    disabled={actionLoading === 'start-all'}
+                    className="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    {actionLoading === 'start-all' ? <Loader2 size={14} className="animate-spin text-emerald-600" /> : <Play size={14} className="text-emerald-600" />}
+                    <span>Start All Eligible Servers</span>
+                  </button>
+
+                  <button
+                    onClick={() => setIsEmailModalOpen(true)}
+                    className="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200 transition-all cursor-pointer"
+                  >
+                    <Mail size={14} className="text-blue-600" />
+                    <span>Send User / Fleet Email</span>
+                  </button>
+
+                  <button
                     onClick={handlePruneSystem}
                     disabled={actionLoading === 'prune'}
                     className="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-all disabled:opacity-50"
@@ -1240,6 +1321,16 @@ export default function AdminPage() {
                   <option value="pro">Pro (₹240)</option>
                   <option value="business">Business (₹640)</option>
                 </select>
+
+                <button
+                  type="button"
+                  onClick={handleStartAllServers}
+                  disabled={actionLoading === 'start-all'}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center space-x-1.5 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+                >
+                  {actionLoading === 'start-all' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
+                  <span>Start All Servers</span>
+                </button>
               </div>
 
             </div>
@@ -2240,6 +2331,137 @@ export default function AdminPage() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* MODAL: SEND PLATFORM / USER EMAIL */}
+      {/* ============================================================ */}
+      {isEmailModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-2.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center">
+                  <Mail size={18} />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-[#0F172A]">Send Platform Email</h3>
+                  <p className="text-[11px] text-slate-500">Uses CodeHost branded HTML email service</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setIsEmailModalOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendAdminEmail} className="space-y-4">
+              <div>
+                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">Audience</label>
+                <select
+                  value={emailTarget}
+                  onChange={(e) => setEmailTarget(e.target.value as 'user' | 'all' | 'marketing')}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-500"
+                >
+                  <option value="user">Specific User Email</option>
+                  <option value="all">All Verified Users</option>
+                  <option value="marketing">Marketing Opt-in Users Only</option>
+                </select>
+              </div>
+
+              {emailTarget === 'user' && (
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">Recipient Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={emailRecipient}
+                    onChange={(e) => setEmailRecipient(e.target.value)}
+                    placeholder="student@example.com"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">Email Subject</label>
+                  <input
+                    type="text"
+                    required
+                    value={emailSubject}
+                    onChange={(e) => setEmailSubject(e.target.value)}
+                    placeholder="Important CodeHost Update"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">Card Heading</label>
+                  <input
+                    type="text"
+                    required
+                    value={emailTitle}
+                    onChange={(e) => setEmailTitle(e.target.value)}
+                    placeholder="Platform Update"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">Message Body</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={emailMessage}
+                  onChange={(e) => setEmailMessage(e.target.value)}
+                  placeholder="Write your announcement or notice..."
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">Optional Button Label</label>
+                  <input
+                    type="text"
+                    value={emailCtaLabel}
+                    onChange={(e) => setEmailCtaLabel(e.target.value)}
+                    placeholder="Open Dashboard"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-400 mb-1">Optional Button URL</label>
+                  <input
+                    type="url"
+                    value={emailCtaUrl}
+                    onChange={(e) => setEmailCtaUrl(e.target.value)}
+                    placeholder="https://code-host.online/dashboard"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsEmailModalOpen(false)}
+                  className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading === 'send-email'}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all inline-flex items-center space-x-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  {actionLoading === 'send-email' ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+                  <span>{actionLoading === 'send-email' ? 'Sending...' : 'Send Email'}</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

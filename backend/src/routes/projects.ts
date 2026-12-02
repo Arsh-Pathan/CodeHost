@@ -20,6 +20,15 @@ import {
   validateCustomDomain,
   sanitizeUserEnvVars,
 } from '../lib/validation.js';
+import {
+  sendServerCreatedEmail,
+  sendServerDeletedEmail,
+  sendServerStartedEmail,
+  sendServerStoppedEmail,
+  sendServerRenewedEmail,
+  sendTierChangedEmail,
+} from '../lib/email.js';
+import { DEFAULT_FREE_EXPIRY_DAYS } from '../services/lifecycle.js';
 
 const router = Router();
 
@@ -108,6 +117,15 @@ router.post('/', async (req: AuthRequest, res) => {
       return created;
     });
 
+    if (user.email) {
+      sendServerCreatedEmail(user.email, {
+        username: user.username,
+        projectName: project.name,
+        projectId: project.id,
+        tier: project.tier,
+      }).catch(() => {});
+    }
+
     logger.info(`Project created: ${project.id} by user ${userId}`);
     res.status(201).json({ project });
   } catch (error: any) {
@@ -170,7 +188,8 @@ router.get('/:id', async (req: AuthRequest, res) => {
 router.delete('/:id', async (req: AuthRequest, res) => {
   try {
     const project = await prisma.project.findUnique({
-      where: { id: req.params.id }
+      where: { id: req.params.id },
+      include: { user: { select: { email: true, username: true } } }
     });
 
     if (!project) {
@@ -209,12 +228,20 @@ router.delete('/:id', async (req: AuthRequest, res) => {
     await recalculateUserServerLimit(prisma, project.userId).catch(() => {});
 
     await fs.remove(path.join(process.cwd(), 'storage', 'projects', project.id)).catch(() => {});
-    await redis.del(`deploy-lock:${project.id}`, `idle-net:${project.id}`, `low-credit-warn:${project.id}`).catch(() => {});
+    await redis.del(`deploy-lock:${project.id}`, `idle-net:${project.id}`, `low-credit-warn:${project.id}`, `free-renew-warn:${project.id}`).catch(() => {});
     await Promise.allSettled(
       projectDeployments.map((d) =>
         docker.getImage(`codehost-project-${project.id.toLowerCase()}:${d.id}`).remove({ force: true })
       )
     );
+
+    if (project.user?.email) {
+      sendServerDeletedEmail(project.user.email, {
+        username: project.user.username,
+        projectName: project.name,
+        tier: project.tier,
+      }).catch(() => {});
+    }
 
     logger.info(`Project deleted: ${project.id}`);
     res.json({ success: true });
@@ -228,7 +255,10 @@ router.post('/:id/restart', async (req: AuthRequest, res) => {
   try {
     const project = await prisma.project.findUnique({
       where: { id: req.params.id },
-      include: { deployments: { where: { status: 'success' }, orderBy: { createdAt: 'desc' }, take: 1 } }
+      include: {
+        deployments: { where: { status: 'success' }, orderBy: { createdAt: 'desc' }, take: 1 },
+        user: { select: { email: true, username: true } }
+      }
     });
 
     if (!project || project.userId !== req.user!.id) {
@@ -252,7 +282,18 @@ router.post('/:id/restart', async (req: AuthRequest, res) => {
 
     const imageName = `codehost-project-${project.id.toLowerCase()}:${lastDeployment.id}`;
 
-    await RunnerService.startContainer(project.id, lastDeployment.id, imageName);
+    await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
+    await RunnerService.startContainer(project.id, lastDeployment.id, imageName, { skipStatusEmail: true });
+
+    if (project.user?.email) {
+      sendServerStartedEmail(project.user.email, {
+        username: project.user.username,
+        projectName: project.name,
+        projectId: project.id,
+        customDomain: project.customDomain,
+        trigger: 'manual',
+      }).catch(() => {});
+    }
 
     res.json({ success: true });
   } catch (error) {
@@ -264,7 +305,8 @@ router.post('/:id/restart', async (req: AuthRequest, res) => {
 router.post('/:id/stop', async (req: AuthRequest, res) => {
   try {
     const project = await prisma.project.findUnique({
-      where: { id: req.params.id }
+      where: { id: req.params.id },
+      include: { user: { select: { email: true, username: true } } }
     });
 
     if (!project || project.userId !== req.user!.id) {
@@ -278,10 +320,76 @@ router.post('/:id/stop', async (req: AuthRequest, res) => {
       data: { status: 'stopped', containerId: null }
     });
 
+    await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
+    if (project.user?.email) {
+      sendServerStoppedEmail(project.user.email, {
+        username: project.user.username,
+        projectName: project.name,
+        projectId: project.id,
+        reason: 'manual',
+      }).catch(() => {});
+    }
+
     res.json({ success: true });
   } catch (error) {
     logger.error({ error }, 'Stop project error');
     res.status(500).json({ error: 'Failed to stop project' });
+  }
+});
+
+// Renew server 7-day free-tier window (and start container if currently paused)
+router.post('/:id/renew', async (req: AuthRequest, res) => {
+  try {
+    const project = await prisma.project.findUnique({
+      where: { id: req.params.id },
+      include: {
+        deployments: { where: { status: 'success' }, orderBy: { createdAt: 'desc' }, take: 1 },
+        user: { select: { email: true, username: true } },
+      }
+    });
+
+    if (!project || project.userId !== req.user!.id) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    const locked = await redis.exists(`deploy-lock:${project.id}`).catch(() => 0);
+    if (locked === 1) {
+      return res.status(409).json({ error: 'A deployment is currently in progress for this project.' });
+    }
+
+    await prisma.project.update({
+      where: { id: project.id },
+      data: { updatedAt: new Date() },
+    });
+    await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
+
+    let started = false;
+    if (project.status !== 'running' && project.deployments[0]) {
+      const billingCheck = await ensureProjectBillingCurrent(project.id, req.user!.id);
+      if (!billingCheck.ok) {
+        return res.status(billingCheck.status).json({ error: billingCheck.error });
+      }
+      const lastDeployment = project.deployments[0];
+      const imageName = `codehost-project-${project.id.toLowerCase()}:${lastDeployment.id}`;
+      await RunnerService.startContainer(project.id, lastDeployment.id, imageName, { skipStatusEmail: true });
+      started = true;
+    }
+
+    const renewedUntil = new Date(Date.now() + DEFAULT_FREE_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
+    if (project.user?.email) {
+      sendServerRenewedEmail(project.user.email, {
+        username: project.user.username,
+        projectName: project.name,
+        projectId: project.id,
+        renewedUntil,
+      }).catch(() => {});
+    }
+
+    logger.info(`Project ${project.id} (${project.name}) renewed for ${DEFAULT_FREE_EXPIRY_DAYS} days (started=${started})`);
+    res.json({ success: true, renewedUntil: renewedUntil.toISOString(), started });
+  } catch (error) {
+    logger.error({ error }, 'Renew project error');
+    res.status(500).json({ error: 'Failed to renew project' });
   }
 });
 
@@ -478,6 +586,7 @@ router.put('/:id', async (req: AuthRequest, res) => {
 
     // 2. Execute credit debit (if upgrading), project update, and serverLimit recalculation inside ONE atomic transaction
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    let creditsCharged = 0;
     const updated = await prisma.$transaction(async (tx) => {
       if (isUpgradingPaid) {
         const wallet = await tx.wallet.findUnique({ where: { userId: req.user!.id } });
@@ -507,6 +616,7 @@ router.put('/:id', async (req: AuthRequest, res) => {
         if (debited.count === 0) {
           throw new Error(`INSUFFICIENT_CREDITS:Insufficient credits. Upgrade requires ${chargeCredits} credits.`);
         }
+        creditsCharged = chargeCredits;
         await tx.transaction.create({
           data: {
             walletId: wallet.id,
@@ -543,6 +653,23 @@ router.put('/:id', async (req: AuthRequest, res) => {
     const tierChanged = newTier !== project.tier;
     const domainChanged = nextCustomDomain !== project.customDomain;
     let restarting = false;
+
+    if (tierChanged) {
+      prisma.user.findUnique({ where: { id: req.user!.id }, select: { email: true, username: true } })
+        .then((u) => {
+          if (u?.email) {
+            sendTierChangedEmail(u.email, {
+              username: u.username,
+              projectName: nextName,
+              projectId: project.id,
+              oldTier: project.tier,
+              newTier,
+              creditsCharged,
+            }).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
 
     if ((nameChanged || tierChanged || domainChanged) && project.status === 'running') {
       const locked = await redis.exists(`deploy-lock:${project.id}`).catch(() => 0);

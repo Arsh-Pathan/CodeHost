@@ -12,8 +12,18 @@ import { requireAdmin } from '../middleware/admin.js';
 import { logger } from '@codehost/logger';
 import { disconnectUserSockets } from '../lib/socket-registry.js';
 import { generateUniqueReferralCode } from '../services/referral.js';
+import { z } from 'zod';
 import { RunnerService } from '../services/runner.js';
+import { startAllEligibleServers } from '../services/lifecycle.js';
 import { getEffectiveUserTier, recalculateUserServerLimit } from '../services/billing-guard.js';
+import {
+  isEmailServiceConfigured,
+  sendBulkEmail,
+  sendCustomEmail,
+  sendServerDeletedEmail,
+  sendServerStartedEmail,
+  sendServerStoppedEmail,
+} from '../lib/email.js';
 
 const router = Router();
 
@@ -193,7 +203,10 @@ router.get('/projects', async (req: AuthRequest, res) => {
 // Kill a project's container
 router.post('/projects/:id/kill', async (req: AuthRequest, res) => {
   try {
-    const project = await prisma.project.findUnique({ where: { id: req.params.id } });
+    const project = await prisma.project.findUnique({
+      where: { id: req.params.id },
+      include: { user: { select: { email: true, username: true } } },
+    });
     if (!project) return res.status(404).json({ error: 'Project not found' });
 
     await RunnerService.stopContainer(project.id);
@@ -201,6 +214,16 @@ router.post('/projects/:id/kill', async (req: AuthRequest, res) => {
       where: { id: project.id },
       data: { status: 'stopped', containerId: null }
     });
+    await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
+
+    if (project.user?.email) {
+      sendServerStoppedEmail(project.user.email, {
+        username: project.user.username,
+        projectName: project.name,
+        projectId: project.id,
+        reason: 'admin',
+      }).catch(() => {});
+    }
 
     logger.info(`Admin ${req.user!.email} killed container for project ${project.id}`);
     res.json({ success: true });
@@ -213,7 +236,10 @@ router.post('/projects/:id/kill', async (req: AuthRequest, res) => {
 // Delete a project (admin override - any project)
 router.delete('/projects/:id', async (req: AuthRequest, res) => {
   try {
-    const project = await prisma.project.findUnique({ where: { id: req.params.id } });
+    const project = await prisma.project.findUnique({
+      where: { id: req.params.id },
+      include: { user: { select: { email: true, username: true } } },
+    });
     if (!project) return res.status(404).json({ error: 'Project not found' });
 
     const locked = await redis.exists(`deploy-lock:${project.id}`).catch(() => 0);
@@ -235,11 +261,20 @@ router.delete('/projects/:id', async (req: AuthRequest, res) => {
     await recalculateUserServerLimit(prisma, project.userId).catch(() => {});
 
     await fs.promises.rm(path.join(process.cwd(), 'storage', 'projects', project.id), { recursive: true, force: true }).catch(() => {});
+    await redis.del(`deploy-lock:${project.id}`, `idle-net:${project.id}`, `low-credit-warn:${project.id}`, `free-renew-warn:${project.id}`).catch(() => {});
     await Promise.allSettled(
       deployments.map((d) =>
         docker.getImage(`codehost-project-${project.id.toLowerCase()}:${d.id}`).remove({ force: true })
       )
     );
+
+    if (project.user?.email) {
+      sendServerDeletedEmail(project.user.email, {
+        username: project.user.username,
+        projectName: project.name,
+        tier: project.tier,
+      }).catch(() => {});
+    }
 
     logger.info(`Admin ${req.user!.email} deleted project ${project.id}`);
     res.json({ success: true });
@@ -895,10 +930,34 @@ router.post('/projects/:id/restart', async (req: AuthRequest, res) => {
   }
 });
 
+// Start all eligible stopped/idle servers across the platform
+router.post('/projects/start-all', async (req: AuthRequest, res) => {
+  try {
+    const notifyUsers = Boolean(req.body?.notifyUsers);
+    const notifySevenDayPolicy = Boolean(req.body?.notifySevenDayPolicy);
+    const summary = await startAllEligibleServers({
+      notifyUsers,
+      notifySevenDayPolicy,
+      initiatedBy: req.user!.email,
+    });
+    res.json({
+      success: true,
+      ...summary,
+      message: `Started ${summary.started} server(s) (${summary.skipped} skipped, ${summary.failed} failed${summary.emailedUsers ? `, ${summary.emailedUsers} user(s) emailed` : ''})`,
+    });
+  } catch (error: any) {
+    logger.error({ error }, 'Admin start-all servers error');
+    res.status(500).json({ error: 'Failed to start eligible servers' });
+  }
+});
+
 // Start stopped project container (recreates from latest successful deployment when removed by stopContainer)
 router.post('/projects/:id/start', async (req: AuthRequest, res) => {
   try {
-    const project = await prisma.project.findUnique({ where: { id: req.params.id } });
+    const project = await prisma.project.findUnique({
+      where: { id: req.params.id },
+      include: { user: { select: { email: true, username: true } } },
+    });
     if (!project) return res.status(404).json({ error: 'Project not found' });
 
     const locked = await redis.exists(`deploy-lock:${project.id}`).catch(() => 0);
@@ -917,7 +976,18 @@ router.post('/projects/:id/start', async (req: AuthRequest, res) => {
         return res.status(400).json({ error: 'No successful deployment available to start for this project.' });
       }
       const imageName = `codehost-project-${project.id.toLowerCase()}:${lastSuccess.id}`;
-      await RunnerService.startContainer(project.id, lastSuccess.id, imageName);
+      await RunnerService.startContainer(project.id, lastSuccess.id, imageName, { skipStatusEmail: true });
+    }
+
+    await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
+    if (project.user?.email) {
+      sendServerStartedEmail(project.user.email, {
+        username: project.user.username,
+        projectName: project.name,
+        projectId: project.id,
+        customDomain: project.customDomain,
+        trigger: 'admin',
+      }).catch(() => {});
     }
 
     logger.info(`Admin ${req.user!.email} started container for project ${project.id}`);
@@ -1033,6 +1103,90 @@ router.post('/system/clear-sessions', async (req: AuthRequest, res) => {
   } catch (error: any) {
     logger.error({ error }, 'Admin clear sessions error');
     res.status(500).json({ error: 'Failed to clear expired sessions' });
+  }
+});
+
+// Email service configuration check
+router.get('/emails/status', async (_req: AuthRequest, res) => {
+  res.json({ configured: isEmailServiceConfigured() });
+});
+
+const adminSendEmailSchema = z.object({
+  target: z.enum(['user', 'all', 'marketing']),
+  userId: z.string().optional(),
+  email: z.string().email().optional(),
+  subject: z.string().trim().min(3).max(140),
+  title: z.string().trim().min(2).max(120),
+  badge: z.string().trim().max(40).optional(),
+  message: z.string().trim().min(5).max(5000),
+  ctaLabel: z.string().trim().max(60).optional(),
+  ctaUrl: z.string().url().optional().or(z.literal('')),
+});
+
+router.post('/emails/send', async (req: AuthRequest, res) => {
+  try {
+    const parsed = adminSendEmailSchema.parse(req.body);
+    const payload = {
+      subject: parsed.subject,
+      title: parsed.title,
+      badge: parsed.badge || 'Platform Notice',
+      message: parsed.message,
+      ...(parsed.ctaLabel && parsed.ctaUrl ? { ctaLabel: parsed.ctaLabel, ctaUrl: parsed.ctaUrl } : {}),
+    };
+
+    if (parsed.target === 'user') {
+      let targetEmail = parsed.email;
+      if (!targetEmail && parsed.userId) {
+        const targetUser = await prisma.user.findUnique({
+          where: { id: parsed.userId },
+          select: { email: true },
+        });
+        if (!targetUser) {
+          return res.status(404).json({ error: 'Target user not found' });
+        }
+        targetEmail = targetUser.email;
+      }
+      if (!targetEmail) {
+        return res.status(400).json({ error: 'Provide either a recipient email address or userId.' });
+      }
+      const ok = await sendCustomEmail(targetEmail, payload);
+      logger.info(`Admin ${req.user!.email} sent custom email to ${targetEmail} (sent=${ok})`);
+      return res.json({
+        success: true,
+        total: 1,
+        sent: ok ? 1 : 0,
+        failed: ok ? 0 : 1,
+        configured: isEmailServiceConfigured(),
+      });
+    }
+
+    const recipients = await prisma.user.findMany({
+      where: {
+        emailVerified: true,
+        ...(parsed.target === 'marketing' ? { marketingEmails: true } : {}),
+      },
+      select: { email: true },
+    });
+
+    const result = await sendBulkEmail(
+      recipients.map((r) => r.email),
+      payload
+    );
+
+    logger.info(
+      `Admin ${req.user!.email} sent bulk email (${parsed.target}): total=${result.total}, sent=${result.sent}, failed=${result.failed}`
+    );
+    return res.json({
+      success: true,
+      ...result,
+      configured: isEmailServiceConfigured(),
+    });
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ error: error.errors[0].message });
+    }
+    logger.error({ error }, 'Admin send email error');
+    return res.status(500).json({ error: 'Failed to send email(s)' });
   }
 });
 

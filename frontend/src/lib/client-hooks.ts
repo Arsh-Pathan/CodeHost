@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 
 const noopSubscribe = () => () => {};
@@ -96,4 +96,21 @@ export function useDashboardViewMode(): DashboardViewMode {
     () => (typeof window !== 'undefined' && localStorage.getItem(DASHBOARD_VIEW_STORAGE_KEY) === 'grid' ? 'grid' : 'list'),
     () => 'list'
   );
+}
+
+/**
+ * Returns the current epoch timestamp in ms (null during SSR / first hydration pass)
+ * and ticks every 60s so relative expiry countdowns stay pure during render.
+ */
+export function useMinuteClock(): number | null {
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  useEffect(() => {
+    const initTimer = setTimeout(() => setNowMs(Date.now()), 0);
+    const interval = setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => {
+      clearTimeout(initTimer);
+      clearInterval(interval);
+    };
+  }, []);
+  return nowMs;
 }

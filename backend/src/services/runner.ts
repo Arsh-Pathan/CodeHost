@@ -38,7 +38,12 @@ export class RunnerService {
     return this.activeLogStreams.has(projectId);
   }
 
-  public static async startContainer(projectId: string, deploymentId: string, imageName: string) {
+  public static async startContainer(
+    projectId: string,
+    deploymentId: string,
+    imageName: string,
+    options?: { skipStatusEmail?: boolean }
+  ) {
     let logCountInWindow = 0;
     let logWindowStart = Date.now();
     let throttledInWindow = false;
@@ -334,18 +339,20 @@ export class RunnerService {
         }
       });
 
-      prisma.project.findUnique({
-        where: { id: projectId },
-        include: { user: { select: { email: true } } }
-      }).then((p) => {
-        if (p?.user?.email) {
-          sendServerStatusEmail(p.user.email, {
-            projectName: p.name,
-            status: 'running',
-            projectId: p.id
-          }).catch(() => {});
-        }
-      }).catch(() => {});
+      if (!options?.skipStatusEmail) {
+        prisma.project.findUnique({
+          where: { id: projectId },
+          include: { user: { select: { email: true } } }
+        }).then((p) => {
+          if (p?.user?.email) {
+            sendServerStatusEmail(p.user.email, {
+              projectName: p.name,
+              status: 'running',
+              projectId: p.id
+            }).catch(() => {});
+          }
+        }).catch(() => {});
+      }
 
       return { containerId: container.id, port: mappedPort };
     } catch (error: any) {

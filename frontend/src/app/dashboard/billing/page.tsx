@@ -467,7 +467,7 @@ function BillingContent() {
                   <span>₹0.00 / hr</span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                  When your apps are idle for 30 minutes, container instances sleep automatically. Zero credits burned until the next HTTP hit wakes them.
+                  Free-tier servers run for 7 days and email a 1-click renewal reminder before pausing. Paid plans stay online 24/7 uninterrupted.
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center text-[11px] text-emerald-600 font-bold space-x-1">

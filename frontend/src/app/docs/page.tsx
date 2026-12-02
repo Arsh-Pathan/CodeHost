@@ -472,14 +472,14 @@ export default function DocsPage() {
                 <h2 className="text-2xl font-black text-[#0F172A]">Scale-to-Zero & Intelligent Auto-Sleep</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
-                Why pay for idle servers running at 3 AM? CodeHost features a background daemon that automatically detects when your application has had zero HTTP traffic for <strong>30 minutes</strong> and safely puts compute resources to sleep.
+                Free-tier servers remain active for <strong>7 days (168 hours)</strong> per cycle and automatically email you a 1-click renewal link before pausing so active projects stay online.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                 <div className="p-4 rounded-2xl border border-slate-100 bg-white">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Phase 1</p>
                   <h4 className="font-black text-slate-900 text-sm mb-1">Inactivity Detection</h4>
-                  <p className="text-xs text-slate-500">Free-tier containers hibernate after 30 minutes of inactivity to save compute. Paid tiers (Basic, Pro, Business) stay 24/7 always-on.</p>
+                  <p className="text-xs text-slate-500">Free-tier containers pause after 7 days without renewal (with advance email reminders). Paid tiers (Basic, Pro, Business) stay 24/7 always-on.</p>
                 </div>
                 <div className="p-4 rounded-2xl border border-slate-100 bg-white">
                   <p className="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-1">Phase 2</p>

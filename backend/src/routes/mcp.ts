@@ -606,6 +606,16 @@ async function executeToolCall(
           return created;
         });
 
+        if (dbUser.email) {
+          const { sendServerCreatedEmail } = await import('../lib/email.js');
+          sendServerCreatedEmail(dbUser.email, {
+            username: dbUser.username,
+            projectName: project.name,
+            projectId: project.id,
+            tier: project.tier,
+          }).catch(() => {});
+        }
+
         return toolResult({
           project: {
             id: project.id,
@@ -808,6 +818,20 @@ async function executeToolCall(
         const { RunnerService } = await import('../services/runner.js');
         await RunnerService.stopContainer(project.id);
         await prisma.project.update({ where: { id: project.id }, data: { status: 'stopped', containerId: null } });
+        await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
+        prisma.user.findUnique({ where: { id: user.id }, select: { email: true, username: true } })
+          .then(async (u) => {
+            if (u?.email) {
+              const { sendServerStoppedEmail } = await import('../lib/email.js');
+              await sendServerStoppedEmail(u.email, {
+                username: u.username,
+                projectName: project.name,
+                projectId: project.id,
+                reason: 'manual',
+              });
+            }
+          })
+          .catch(() => {});
         return toolResult({ success: true, projectId: project.id, status: 'stopped' });
       }
 
@@ -879,12 +903,24 @@ async function executeToolCall(
         await prisma.project.delete({ where: { id: project.id } });
         await recalculateUserServerLimit(prisma, project.userId).catch(() => {});
         await fs.remove(path.join(process.cwd(), 'storage', 'projects', project.id)).catch(() => {});
-        await redis.del(`deploy-lock:${project.id}`, `idle-net:${project.id}`, `low-credit-warn:${project.id}`).catch(() => {});
+        await redis.del(`deploy-lock:${project.id}`, `idle-net:${project.id}`, `low-credit-warn:${project.id}`, `free-renew-warn:${project.id}`).catch(() => {});
         await Promise.allSettled(
           projectDeployments.map((d) =>
             docker.getImage(`codehost-project-${project.id.toLowerCase()}:${d.id}`).remove({ force: true })
           )
         );
+        prisma.user.findUnique({ where: { id: user.id }, select: { email: true, username: true } })
+          .then(async (u) => {
+            if (u?.email) {
+              const { sendServerDeletedEmail } = await import('../lib/email.js');
+              await sendServerDeletedEmail(u.email, {
+                username: u.username,
+                projectName: project.name,
+                tier: project.tier,
+              });
+            }
+          })
+          .catch(() => {});
         return toolResult({ success: true, deletedProjectId: project.id });
       }
 

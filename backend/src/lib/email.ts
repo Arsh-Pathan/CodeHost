@@ -165,6 +165,31 @@ export function ctaButton(label: string, href: string): string {
   `;
 }
 
+export function htmlToPlainText(html: string): string {
+  return String(html ?? '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|tr|h1|h2|h3|li)>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&middot;/gi, '-')
+    .replace(/&bull;/gi, '*')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+export function isEmailServiceConfigured(): boolean {
+  return canSendEmail;
+}
+
 async function sendMail(to: string, subject: string, html: string): Promise<boolean> {
   const cleanTo = stripHeaderCrlf(to);
   const cleanSubject = stripHeaderCrlf(subject);
@@ -177,6 +202,7 @@ async function sendMail(to: string, subject: string, html: string): Promise<bool
       from: env.SMTP_FROM || `"CodeHost" <${env.SMTP_USER}>`,
       to: cleanTo,
       subject: cleanSubject,
+      text: htmlToPlainText(html),
       html,
     });
     logger.info(`Email sent to ${cleanTo}: ${cleanSubject}`);
@@ -654,3 +680,551 @@ export async function sendHackathonPassActivatedEmail(
     })
   );
 }
+
+// --- 9. Server Created Email ------------------------------------------------
+export async function sendServerCreatedEmail(
+  to: string,
+  data: { username?: string; projectName: string; projectId: string; tier: string }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+  const safeProject = escapeHtml(data.projectName);
+  const safeTier = escapeHtml((data.tier || 'free').toUpperCase());
+  const projectUrl = `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}`;
+  const liveDomain = `${data.projectName.toLowerCase()}.${domainHost}`;
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Server Created: ${safeProject}
+    </h1>
+    <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, your new cloud server <strong>${safeProject}</strong> has been provisioned on the <strong>${safeTier}</strong> tier.
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:20px;overflow:hidden;">
+      <tr>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">Server Name</td>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:800;color:#0F172A;">${safeProject}</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">Assigned URL</td>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;text-align:right;font-family:monospace;font-size:12px;color:#2563EB;">${escapeHtml(liveDomain)}</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 18px;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">Plan Tier</td>
+        <td style="padding:12px 18px;text-align:right;font-weight:800;color:#0F172A;">${safeTier}</td>
+      </tr>
+    </table>
+    <p style="margin:0 0 16px;color:#475569;font-size:13px;line-height:1.6;">
+      Connect a GitHub repository, upload a ZIP archive, or deploy directly using an AI agent via MCP from your server console.
+    </p>
+    ${ctaButton('Open Server Console', projectUrl)}
+  `;
+
+  return sendMail(
+    to,
+    `Server Created: ${data.projectName} is ready - CodeHost`,
+    wrapEmail('Server Created', body, {
+      badge: 'Server Event',
+      previewText: `Your server ${data.projectName} (${data.tier}) is provisioned and ready to deploy.`,
+    })
+  );
+}
+
+// --- 10. Server Deleted Email -----------------------------------------------
+export async function sendServerDeletedEmail(
+  to: string,
+  data: { username?: string; projectName: string; tier?: string }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+  const safeProject = escapeHtml(data.projectName);
+  const safeTier = escapeHtml((data.tier || 'free').toUpperCase());
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Server Deleted: ${safeProject}
+    </h1>
+    <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, this is a confirmation that server <strong>${safeProject}</strong> (${safeTier} tier) and its associated container images and deployments have been permanently deleted from your CodeHost workspace.
+    </p>
+    <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px 18px;margin-bottom:20px;">
+      <p style="margin:0;color:#475569;font-size:13px;line-height:1.5;">
+        Your project slot has been freed automatically. If you did not authorize this deletion, please reset your password immediately.
+      </p>
+    </div>
+    ${ctaButton('Open Dashboard', `${appBaseUrl}/dashboard`)}
+  `;
+
+  return sendMail(
+    to,
+    `Server Deleted: ${data.projectName} removed - CodeHost`,
+    wrapEmail('Server Deleted', body, {
+      badge: 'Server Event',
+      previewText: `Confirmation: server ${data.projectName} has been permanently deleted.`,
+    })
+  );
+}
+
+// --- 11. Server Started Email -----------------------------------------------
+export async function sendServerStartedEmail(
+  to: string,
+  data: {
+    username?: string;
+    projectName: string;
+    projectId: string;
+    customDomain?: string | null;
+    trigger?: 'manual' | 'deploy' | 'renew' | 'admin';
+  }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+  const safeProject = escapeHtml(data.projectName);
+  const hostUrl = `https://${data.customDomain || `${data.projectName.toLowerCase()}.${domainHost}`}`;
+  const triggerText: Record<string, string> = {
+    manual: 'started manually from your dashboard',
+    deploy: 'deployed and brought online',
+    renew: 'renewed and started',
+    admin: 'started by platform maintenance',
+  };
+  const reasonLabel = triggerText[data.trigger || 'manual'] || 'brought online';
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Server Online: ${safeProject}
+    </h1>
+    <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, your server <strong>${safeProject}</strong> was ${escapeHtml(reasonLabel)} and is actively serving HTTPS traffic.
+    </p>
+    <div style="background-color:#F0FDF4;border:1px solid #DCFCE7;border-radius:12px;padding:14px 18px;margin-bottom:20px;">
+      <p style="margin:0 0 4px;color:#166534;font-size:11px;font-weight:700;text-transform:uppercase;">Live Endpoint</p>
+      <a href="${safeHref(hostUrl)}" target="_blank" style="color:#15803D;font-family:monospace;font-size:13px;font-weight:700;text-decoration:none;">
+        ${escapeHtml(hostUrl)}
+      </a>
+    </div>
+    ${ctaButton('Open Server Console', `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}`)}
+  `;
+
+  return sendMail(
+    to,
+    `Server Online: ${data.projectName} is running - CodeHost`,
+    wrapEmail('Server Online', body, {
+      badge: 'Server Event',
+      previewText: `${data.projectName} is online and serving HTTPS traffic.`,
+    })
+  );
+}
+
+// --- 12. Server Stopped Email -----------------------------------------------
+export async function sendServerStoppedEmail(
+  to: string,
+  data: {
+    username?: string;
+    projectName: string;
+    projectId: string;
+    reason?: 'manual' | 'inactivity' | 'billing' | 'storage' | 'admin';
+  }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+  const safeProject = escapeHtml(data.projectName);
+  const reason = data.reason || 'manual';
+
+  const reasonDetails: Record<string, { title: string; summary: string; ctaLabel: string; ctaHref: string }> = {
+    inactivity: {
+      title: `Server Paused After 7 Days: ${safeProject}`,
+      summary: `Your free-tier server <strong>${safeProject}</strong> was automatically paused after reaching the 7-day cycle without renewal. Your files and environment variables remain safely preserved.`,
+      ctaLabel: 'Wake & Renew (+7 Days)',
+      ctaHref: `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}?renew=1`,
+    },
+    billing: {
+      title: `Server Stopped (Billing): ${safeProject}`,
+      summary: `Your server <strong>${safeProject}</strong> was stopped because your account credit balance was insufficient for renewal. Top up credits to restore service immediately.`,
+      ctaLabel: 'Top Up Credits',
+      ctaHref: `${appBaseUrl}/dashboard/billing`,
+    },
+    storage: {
+      title: `Server Stopped (Storage Quota): ${safeProject}`,
+      summary: `Your server <strong>${safeProject}</strong> exceeded its plan NVMe storage limit and was safely paused. Clean up large build artifacts or upgrade your tier to continue.`,
+      ctaLabel: 'Inspect Server Storage',
+      ctaHref: `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}`,
+    },
+    admin: {
+      title: `Server Stopped by Administrator: ${safeProject}`,
+      summary: `Your server <strong>${safeProject}</strong> was stopped during platform administration. Open your console to review logs or restart it.`,
+      ctaLabel: 'Open Server Console',
+      ctaHref: `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}`,
+    },
+    manual: {
+      title: `Server Stopped: ${safeProject}`,
+      summary: `Your server <strong>${safeProject}</strong> was stopped as requested. Your source files, settings, and domain configuration remain intact.`,
+      ctaLabel: 'Open Server Console',
+      ctaHref: `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}`,
+    },
+  };
+
+  const detail = reasonDetails[reason] || reasonDetails.manual;
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      ${detail.title}
+    </h1>
+    <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, ${detail.summary}
+    </p>
+    <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px 18px;margin-bottom:20px;">
+      <p style="margin:0;color:#475569;font-size:13px;line-height:1.5;">
+        Zero data was lost. You can bring your server back online anytime in one click.
+      </p>
+    </div>
+    ${ctaButton(detail.ctaLabel, detail.ctaHref)}
+  `;
+
+  return sendMail(
+    to,
+    `Server Stopped: ${data.projectName} - CodeHost`,
+    wrapEmail('Server Stopped', body, {
+      badge: 'Server Event',
+      previewText: `${data.projectName} has been stopped.`,
+    })
+  );
+}
+
+// --- 13. Free-Tier 7-Day Renewal Reminder Email -----------------------------
+export async function sendServerRenewalReminderEmail(
+  to: string,
+  data: {
+    username?: string;
+    projectName: string;
+    projectId: string;
+    hoursRemaining: number;
+    expiresAt: Date;
+  }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+  const safeProject = escapeHtml(data.projectName);
+  const renewUrl = `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}?renew=1`;
+  const expiryFormatted = data.expiresAt.toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  });
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Renew Your Server to Keep It Running
+    </h1>
+    <p style="margin:0 0 16px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, your free-tier server <strong>${safeProject}</strong> has about <strong>${Math.max(1, data.hoursRemaining)} hour(s)</strong> left in its 7-day active window.
+    </p>
+    <div style="background-color:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:14px 18px;margin-bottom:20px;">
+      <p style="margin:0;color:#92400E;font-size:13px;font-weight:700;line-height:1.5;">
+        Scheduled Pause: ${escapeHtml(expiryFormatted)} UTC (unless renewed). Click the button below to renew free of charge for 7 more days.
+      </p>
+    </div>
+    <p style="margin:0 0 16px;color:#475569;font-size:13px;line-height:1.6;">
+      Want permanent 24/7 uptime without weekly renewals? Upgrade your server to the Basic plan (50 cr/mo) inside Settings.
+    </p>
+    ${ctaButton('Renew Server (+7 Days)', renewUrl)}
+  `;
+
+  return sendMail(
+    to,
+    `Action Required: Renew ${data.projectName} to keep it running - CodeHost`,
+    wrapEmail('Server Renewal Reminder', body, {
+      badge: 'Renewal Notice',
+      previewText: `Renew ${data.projectName} within ${Math.max(1, data.hoursRemaining)}h to extend your free 7-day uptime cycle.`,
+    })
+  );
+}
+
+// --- 14. Server Renewed Confirmation Email ----------------------------------
+export async function sendServerRenewedEmail(
+  to: string,
+  data: {
+    username?: string;
+    projectName: string;
+    projectId: string;
+    renewedUntil: Date;
+  }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+  const safeProject = escapeHtml(data.projectName);
+  const consoleUrl = `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}`;
+  const validUntilStr = data.renewedUntil.toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  });
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Server Renewed for 7 More Days
+    </h1>
+    <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, your server <strong>${safeProject}</strong> has been renewed. Your uptime clock is reset for another full 7-day cycle.
+    </p>
+    <div style="background-color:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:14px 18px;margin-bottom:20px;">
+      <p style="margin:0;color:#1E40AF;font-size:13px;font-weight:700;">
+        Active Cycle Valid Until: ${escapeHtml(validUntilStr)} UTC
+      </p>
+    </div>
+    ${ctaButton('Open Server Console', consoleUrl)}
+  `;
+
+  return sendMail(
+    to,
+    `Server Renewed: ${data.projectName} active for 7 more days - CodeHost`,
+    wrapEmail('Server Renewed', body, {
+      badge: 'Renewal Confirmed',
+      previewText: `${data.projectName} renewed for 7 more days.`,
+    })
+  );
+}
+
+// --- 15. Slot Unlocked Email ------------------------------------------------
+export async function sendSlotUnlockedEmail(
+  to: string,
+  data: { username?: string; creditsSpent: number; newBalance: number; newServerLimit: number }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Additional Server Slot Unlocked
+    </h1>
+    <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, you unlocked +1 additional server slot on your CodeHost workspace.
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:20px;overflow:hidden;">
+      <tr>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">Credits Used</td>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:800;color:#0F172A;">-${data.creditsSpent} credits</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">New Server Capacity</td>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:800;color:#2563EB;">${data.newServerLimit} servers</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 18px;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">Remaining Balance</td>
+        <td style="padding:12px 18px;text-align:right;font-weight:800;color:#16A34A;">${data.newBalance} credits</td>
+      </tr>
+    </table>
+    ${ctaButton('Create New Server', `${appBaseUrl}/dashboard/new`)}
+  `;
+
+  return sendMail(
+    to,
+    `Workspace Upgraded: ${data.newServerLimit} Server Slots Active - CodeHost`,
+    wrapEmail('Slot Unlocked', body, {
+      badge: 'Account Upgrade',
+      previewText: `You unlocked +1 server slot. Total capacity is now ${data.newServerLimit} servers.`,
+    })
+  );
+}
+
+// --- 16. Tier Changed Email -------------------------------------------------
+export async function sendTierChangedEmail(
+  to: string,
+  data: {
+    username?: string;
+    projectName: string;
+    projectId: string;
+    oldTier: string;
+    newTier: string;
+    creditsCharged: number;
+  }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+  const safeProject = escapeHtml(data.projectName);
+  const safeOld = escapeHtml((data.oldTier || 'free').toUpperCase());
+  const safeNew = escapeHtml((data.newTier || 'free').toUpperCase());
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Server Plan Updated: ${safeProject}
+    </h1>
+    <p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, the compute tier for <strong>${safeProject}</strong> has been updated from <strong>${safeOld}</strong> to <strong>${safeNew}</strong>.
+    </p>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:20px;overflow:hidden;">
+      <tr>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">Previous Plan</td>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:700;color:#64748B;">${safeOld}</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">Active Plan</td>
+        <td style="padding:12px 18px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:800;color:#2563EB;">${safeNew}</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 18px;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;">Credits Charged</td>
+        <td style="padding:12px 18px;text-align:right;font-weight:800;color:#0F172A;">${data.creditsCharged > 0 ? `-${data.creditsCharged} credits` : '0 credits'}</td>
+      </tr>
+    </table>
+    ${ctaButton('Open Server Console', `${appBaseUrl}/dashboard/project/${encodeURIComponent(data.projectId)}`)}
+  `;
+
+  return sendMail(
+    to,
+    `Plan Updated: ${data.projectName} is now ${data.newTier.toUpperCase()} - CodeHost`,
+    wrapEmail('Plan Updated', body, {
+      badge: 'Billing & Compute',
+      previewText: `${data.projectName} updated from ${data.oldTier} to ${data.newTier}.`,
+    })
+  );
+}
+
+// --- 17. Custom & Bulk Notification Email Service ---------------------------
+function formatSafeMessageParagraphs(message: string): string {
+  return String(message ?? '')
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) => {
+      const escaped = escapeHtml(block).replace(/\n/g, '<br>');
+      return `<p style="margin:0 0 14px;color:#475569;font-size:14px;line-height:1.65;">${escaped}</p>`;
+    })
+    .join('');
+}
+
+export interface CustomEmailPayload {
+  subject: string;
+  title: string;
+  badge?: string;
+  message: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+}
+
+export async function sendCustomEmail(to: string, data: CustomEmailPayload): Promise<boolean> {
+  const safeTitle = escapeHtml(data.title);
+  const bodyHtml = formatSafeMessageParagraphs(data.message);
+  const ctaHtml =
+    data.ctaLabel && data.ctaUrl
+      ? ctaButton(data.ctaLabel, data.ctaUrl)
+      : ctaButton('Open CodeHost Dashboard', `${appBaseUrl}/dashboard`);
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 14px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      ${safeTitle}
+    </h1>
+    ${bodyHtml}
+    ${ctaHtml}
+  `;
+
+  return sendMail(
+    to,
+    data.subject,
+    wrapEmail(data.title, body, {
+      badge: data.badge || 'Platform Notice',
+      previewText: data.title,
+    })
+  );
+}
+
+export async function sendBulkEmail(
+  recipients: string[],
+  data: CustomEmailPayload
+): Promise<{ total: number; sent: number; failed: number }> {
+  const uniqueRecipients = Array.from(
+    new Set(
+      recipients
+        .map((r) => String(r ?? '').trim().toLowerCase())
+        .filter((r) => r.includes('@'))
+    )
+  );
+
+  let sent = 0;
+  let failed = 0;
+
+  for (let i = 0; i < uniqueRecipients.length; i += 5) {
+    const batch = uniqueRecipients.slice(i, i + 5);
+    const results = await Promise.allSettled(
+      batch.map((recipient) => sendCustomEmail(recipient, data))
+    );
+    for (const r of results) {
+      if (r.status === 'fulfilled' && r.value) {
+        sent++;
+      } else {
+        failed++;
+      }
+    }
+  }
+
+  return { total: uniqueRecipients.length, sent, failed };
+}
+
+// --- 18. 7-Day Free-Tier Upgrade & Server Start Announcement ----------------
+export async function sendSevenDayPolicyAnnouncementEmail(
+  to: string,
+  data: { username?: string; projectNames: string[]; renewedUntil: Date }
+): Promise<boolean> {
+  const safeUser = data.username ? escapeHtml(data.username) : 'there';
+  const validUntilStr = data.renewedUntil.toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  });
+  const serverListHtml =
+    data.projectNames.length > 0
+      ? `<ul style="margin:0;padding:0 0 0 18px;color:#0F172A;font-size:13px;font-weight:700;line-height:1.7;">${data.projectNames
+          .slice(0, 10)
+          .map((n) => `<li>${escapeHtml(n)}.${escapeHtml(domainHost)}</li>`)
+          .join('')}${
+          data.projectNames.length > 10
+            ? `<li style="color:#64748B;font-weight:600;">and ${data.projectNames.length - 10} more</li>`
+            : ''
+        }</ul>`
+      : `<p style="margin:0;color:#475569;font-size:13px;">All eligible servers in your workspace are online.</p>`;
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Your Servers Are Online + 7-Day Uptime Upgrade
+    </h1>
+    <p style="margin:0 0 16px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, we upgraded CodeHost free-tier hosting from short idle sleeps to a full <strong>7-day active cycle</strong> and started your eligible servers so they stay online longer.
+    </p>
+    <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:18px;">
+      <p style="margin:0 0 8px;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
+        Active Server(s) in Your Workspace
+      </p>
+      ${serverListHtml}
+    </div>
+    <div style="background-color:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:14px 18px;margin-bottom:20px;">
+      <p style="margin:0;color:#1E40AF;font-size:13px;font-weight:700;line-height:1.5;">
+        How 7-Day Renewal Works: Your free server(s) remain running for 7 days (current cycle through ${escapeHtml(validUntilStr)} UTC). We will email you 24 hours before the window ends so you can click Renew (+7 Days) to keep them running non-stop.
+      </p>
+    </div>
+    ${ctaButton('Open Servers Dashboard', `${appBaseUrl}/dashboard`)}
+  `;
+
+  return sendMail(
+    to,
+    'Your CodeHost Servers Are Live + Free 7-Day Renewal Upgrade',
+    wrapEmail('7-Day Uptime Upgrade', body, {
+      badge: 'Platform Upgrade',
+      previewText: 'Your CodeHost servers are running and upgraded to 7-day renewable uptime.',
+    })
+  );
+}
+
+export const EmailService = {
+  isConfigured: isEmailServiceConfigured,
+  wrapEmail,
+  ctaButton,
+  htmlToPlainText,
+  sendVerification: sendVerificationEmail,
+  sendPasswordReset: sendPasswordResetEmail,
+  sendWelcome: sendWelcomeEmail,
+  sendCertificateAward: sendCertificateAwardEmail,
+  sendReferralEarned: sendReferralEarnedEmail,
+  sendPaymentConfirmation: sendPaymentConfirmationEmail,
+  sendLowCreditWarning: sendLowCreditWarningEmail,
+  sendServerStatus: sendServerStatusEmail,
+  sendHackathonPassActivated: sendHackathonPassActivatedEmail,
+  sendServerCreated: sendServerCreatedEmail,
+  sendServerDeleted: sendServerDeletedEmail,
+  sendServerStarted: sendServerStartedEmail,
+  sendServerStopped: sendServerStoppedEmail,
+  sendServerRenewalReminder: sendServerRenewalReminderEmail,
+  sendServerRenewed: sendServerRenewedEmail,
+  sendSlotUnlocked: sendSlotUnlockedEmail,
+  sendTierChanged: sendTierChangedEmail,
+  sendCustom: sendCustomEmail,
+  sendBulk: sendBulkEmail,
+  sendSevenDayPolicyAnnouncement: sendSevenDayPolicyAnnouncementEmail,
+};

@@ -15,7 +15,7 @@ export default function EmptyServersState({ isUnverified }: EmptyServersStatePro
   return (
     <div className="bg-white rounded-2xl border border-slate-200/85 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
       {/* Top Split Hero */}
-      <div className="p-6 sm:p-8 lg:p-10 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:20px_20px] border-b border-slate-200/80">
+      <div className="p-6 sm:p-8 lg:p-10 bg-slate-50/50 border-b border-slate-200/80">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Copy & CTAs */}
           <div className="lg:col-span-7 space-y-4">

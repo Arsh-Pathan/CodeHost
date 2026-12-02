@@ -20,14 +20,16 @@ import {
   formatExactTime,
   formatRamMb,
   formatRelativeTime,
-  getProjectMonogram,
+  getServerIconMeta,
   getStatusMeta,
   getTierSpec,
+  isFreeRenewalSoon,
   parseRepoSlug,
 } from './types';
 
 interface ServerGridViewProps {
   projects: DashboardProject[];
+  nowMs: number | null;
   copiedId: string | null;
   onCopyUrl: (projectId: string, domain: string) => void;
   cardActionLoading: Record<string, boolean>;
@@ -36,6 +38,7 @@ interface ServerGridViewProps {
 
 export default function ServerGridView({
   projects,
+  nowMs,
   copiedId,
   onCopyUrl,
   cardActionLoading,
@@ -55,11 +58,13 @@ export default function ServerGridView({
         const tier = getTierSpec(project.tier);
         const domain = project.customDomain || `${project.name.toLowerCase()}.code-host.online`;
         const repoSlug = parseRepoSlug(project.repoUrl);
-        const monogram = getProjectMonogram(project.name);
+        const iconMeta = getServerIconMeta(project.name);
+        const ServerIcon = iconMeta.icon;
         const isRunning = project.status === 'running';
         const isBuilding = project.status === 'building' || project.status === 'queued';
         const busy = Boolean(cardActionLoading[project.id]);
         const updatedAt = project.updatedAt || project.createdAt;
+        const renewSoon = isFreeRenewalSoon(project, nowMs);
         const staggerDelay = `${Math.min(index * 40, 200)}ms`;
 
         return (
@@ -78,9 +83,9 @@ export default function ServerGridView({
                   <div className="flex items-center space-x-3 min-w-0">
                     <Link
                       href={`/dashboard/project/${project.id}`}
-                      className="w-10 h-10 rounded-xl border border-slate-200/90 bg-slate-50 font-mono text-xs font-bold text-slate-700 group-hover:border-blue-200 group-hover:bg-blue-50/70 group-hover:text-[#2563EB] flex items-center justify-center shrink-0 transition-colors"
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${iconMeta.containerClass}`}
                     >
-                      {monogram}
+                      <ServerIcon size={18} />
                     </Link>
                     <div className="min-w-0">
                       <Link
@@ -89,13 +94,23 @@ export default function ServerGridView({
                       >
                         {project.name}
                       </Link>
-                      {project.customDomain ? (
-                        <span className="text-[10px] font-mono font-semibold text-[#2563EB]">
-                          Custom domain
-                        </span>
-                      ) : (
-                        <span className="text-[11px] font-mono text-slate-400">code-host.online</span>
-                      )}
+                      <div className="flex items-center space-x-1.5 mt-0.5">
+                        {project.customDomain ? (
+                          <span className="text-[10px] font-mono font-semibold text-[#2563EB]">
+                            Custom domain
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-mono text-slate-400">code-host.online</span>
+                        )}
+                        {renewSoon && (
+                          <Link
+                            href={`/dashboard/project/${project.id}?renew=1`}
+                            className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200/90 hover:bg-amber-100"
+                          >
+                            Renew soon
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   </div>
 

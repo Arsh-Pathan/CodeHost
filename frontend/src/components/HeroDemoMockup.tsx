@@ -372,12 +372,7 @@ export function HeroDemoMockup() {
  */
 export function CodeEditorMockup() {
   return (
-    <div className="relative rounded-3xl bg-gradient-to-br from-slate-50 via-blue-50/60 to-indigo-50/60 p-5 sm:p-8 border border-slate-200/80 overflow-hidden">
-      {/* Subtle dot pattern */}
-      <div
-        className="absolute inset-0 opacity-35 pointer-events-none"
-        style={{ backgroundImage: "radial-gradient(#94A3B8 1px, transparent 1px)", backgroundSize: "20px 20px" }}
-      />
+    <div className="relative rounded-3xl bg-slate-50 p-5 sm:p-8 border border-slate-200/80 overflow-hidden">
 
       <div className="relative rounded-2xl border border-slate-200/90 bg-white shadow-xl shadow-slate-900/8 overflow-hidden">
         {/* Editor top bar */}
@@ -434,14 +429,14 @@ export function CodeEditorMockup() {
                   <div key={n}>{n}</div>
                 ))}
               </div>
-              <div className="flex-1 overflow-x-auto whitespace-nowrap">
+              <div className="flex-1 overflow-x-hidden whitespace-nowrap">
                 <div><span className="text-purple-600">import</span> Link <span className="text-purple-600">from</span> <span className="text-amber-700">&apos;next/link&apos;</span>;</div>
                 <div className="h-4" />
                 <div><span className="text-purple-600">export default</span> <span className="text-blue-600">function</span> <span className="text-amber-600">Home</span>() {"{"}</div>
                 <div>  <span className="text-purple-600">return</span> (</div>
                 <div>    <span className="text-slate-400">&lt;</span><span className="text-emerald-600">main</span> <span className="text-blue-600">className</span>=<span className="text-amber-700">&quot;min-h-screen p-8&quot;</span><span className="text-slate-400">&gt;</span></div>
                 <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">h1</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Shipped with CodeHost</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">h1</span><span className="text-slate-400">&gt;</span></div>
-                <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">Link</span> <span className="text-blue-600">href</span>=<span className="text-amber-700">&quot;/docs&quot;</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Zero Dockerfiles or SSH.</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">Link</span><span className="text-slate-400">&gt;</span></div>
+                <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">Link</span> <span className="text-blue-600">href</span>=<span className="text-amber-700">&quot;/docs&quot;</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Zero DevOps.</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">Link</span><span className="text-slate-400">&gt;</span></div>
                 <div>    <span className="text-slate-400">&lt;/</span><span className="text-emerald-600">main</span><span className="text-slate-400">&gt;</span></div>
                 <div>  );</div>
                 <div>{"}"}</div>
@@ -466,12 +461,7 @@ export function CodeEditorMockup() {
  */
 export function DeployFlowMockup() {
   return (
-    <div className="relative rounded-3xl bg-gradient-to-br from-slate-100/90 via-slate-50 to-blue-50/70 p-5 sm:p-8 border border-slate-200/80 overflow-hidden">
-      {/* Subtle dot pattern */}
-      <div
-        className="absolute inset-0 opacity-35 pointer-events-none"
-        style={{ backgroundImage: "radial-gradient(#94A3B8 1px, transparent 1px)", backgroundSize: "20px 20px" }}
-      />
+    <div className="relative rounded-3xl bg-slate-50 p-5 sm:p-8 border border-slate-200/80 overflow-hidden">
 
       <div className="relative space-y-3">
         {/* Terminal build card */}

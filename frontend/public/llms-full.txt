@@ -16,7 +16,7 @@ CodeHost is an automated Platform as a Service (PaaS) running isolated Docker wo
 - Workloads run in isolated Docker containers on the `proxy` bridge network with strict cgroup Memory, MemorySwap, CPU (`NanoCpus`), and PIDs limits (`PidsLimit: 128`, `no-new-privileges:true`).
 - Docker `json-file` log rotation (`max-size: 10m`, `max-file: 3`) and `on-failure` restart policies (`MaximumRetryCount: 3`).
 - Automatic port detection scans `Dockerfile` (`EXPOSE`, `ENV PORT`), `nginx.conf` (`listen`), and Docker image `ExposedPorts`.
-- **Free Tier Idle Hibernation**: Free-tier containers sleep after 30 minutes of inactivity to preserve host compute; paid tiers run 24/7 uninterrupted.
+- **Free Tier 7-Day Renewal Cycle**: Free-tier containers stay online for 7 days and email a 1-click renewal reminder 24 hours before pausing; paid tiers run 24/7 uninterrupted.
 - **Deployment Concurrency Locks**: Atomic Redis locks prevent overlapping builds per project (`409 Conflict`).
 
 ---
@@ -27,7 +27,7 @@ CodeHost is an automated Platform as a Service (PaaS) running isolated Docker wo
 
 | Tier | Credits / Month | Monthly Price | RAM | vCPU | Storage | Max Projects | Uptime Policy | Custom Domains | Daily Builds | Build Sandbox |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `free` | 0 | ₹0 (Forever) | 128 MB | 0.5 | 1 GB | 1 (+1 slot / 25 cr) | Sleeps after 30m idle | `.code-host.online` only | 10 / day | 512 MB RAM, 3m timeout |
+| `free` | 0 | ₹0 (Forever) | 128 MB | 0.5 | 1 GB | 1 (+1 slot / 25 cr) | 7-day renewable uptime | `.code-host.online` only | 10 / day | 512 MB RAM, 3m timeout |
 | `basic` | 50 | ₹80 ($1.00) | 256 MB | 1.0 | 2 GB | 3 | 24/7 Always-On | Included (Free TLS) | Unlimited | 2 GB RAM, 10m timeout |
 | `pro` | 150 | ₹240 ($3.00) | 512 MB | 2.0 | 5 GB | 5 | 24/7 Always-On | Included (Free TLS) | Unlimited | 2 GB RAM, 10m timeout |
 | `business` | 400 | ₹640 ($8.00) | 1024 MB | 4.0 | 10 GB | 10 | 24/7 Always-On | Included (Free TLS) | Unlimited | 2 GB RAM, 10m timeout |

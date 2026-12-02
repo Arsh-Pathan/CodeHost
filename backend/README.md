@@ -9,7 +9,7 @@ The central control plane and execution API for the CodeHost cloud platform. Bui
 - **Authentication & Security**: JWT-based session verification with refresh token rotation and OAuth2 (Google, GitHub).
 - **Container Virtualization**: Automatic Dockerfile generation, multi-stage image builds, cgroup memory/CPU limits, and Traefik/Nginx edge proxy routing.
 - **Resource Lifecycle Management (`services/lifecycle.ts`)**:
-  - **Free Tier Hibernation**: Auto-sleeps idle free-tier containers after 30 minutes of inactivity.
+  - **Free Tier 7-Day Renewal**: Keeps free-tier containers live for 7 days, dispatches email renewal reminders 24 hours prior, and pauses unrenewed instances.
   - **Container State Reconciliation**: Periodically syncs crashed, exited, or OOM-killed Docker containers with the database status.
   - **Storage Quota Enforcement**: Compares project disk usage against configured tier storage quotas.
   - **Hourly Billing Engine**: Checks active paid-tier projects every hour and executes monthly 30-day credit deductions or safe pause actions.

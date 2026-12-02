@@ -1,3 +1,21 @@
+import {
+  Activity,
+  Box,
+  Cloud,
+  Code2,
+  Cpu,
+  Database,
+  Globe,
+  Layers,
+  Rocket,
+  Server,
+  Sparkles,
+  Terminal,
+  Workflow,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
+
 export interface DashboardUser {
   email: string;
   username: string;
@@ -66,7 +84,7 @@ export const TIER_SPECS: Record<string, TierSpec> = {
     ramMb: 1024,
     storageGb: 10,
     creditsPerMonth: 400,
-    badgeClass: 'bg-slate-900 text-white border-slate-900',
+    badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
   },
 };
 
@@ -197,4 +215,75 @@ export function formatExactTime(iso?: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleString();
+}
+
+export const FREE_TIER_CYCLE_DAYS = 7;
+
+export function getFreeRenewalRemainingMs(
+  project: { status: string; tier?: string; updatedAt?: string; createdAt?: string },
+  nowMs: number | null
+): number | null {
+  if (nowMs === null) return null;
+  if (project.status !== 'running') return null;
+  if (project.tier && project.tier !== 'free') return null;
+  const baseIso = project.updatedAt || project.createdAt;
+  if (!baseIso) return null;
+  const baseMs = new Date(baseIso).getTime();
+  if (Number.isNaN(baseMs)) return null;
+  const expiresAtMs = baseMs + FREE_TIER_CYCLE_DAYS * 24 * 60 * 60 * 1000;
+  return Math.max(0, expiresAtMs - nowMs);
+}
+
+export function isFreeRenewalSoon(
+  project: { status: string; tier?: string; updatedAt?: string; createdAt?: string },
+  nowMs: number | null
+): boolean {
+  const remaining = getFreeRenewalRemainingMs(project, nowMs);
+  return remaining !== null && remaining <= 48 * 60 * 60 * 1000;
+}
+
+export interface ServerIconMeta {
+  icon: LucideIcon;
+  containerClass: string;
+}
+
+const SERVER_ICONS: LucideIcon[] = [
+  Code2,
+  Terminal,
+  Cpu,
+  Layers,
+  Server,
+  Database,
+  Box,
+  Cloud,
+  Zap,
+  Rocket,
+  Sparkles,
+  Workflow,
+  Globe,
+  Activity,
+];
+
+const SERVER_ICON_COLORS: string[] = [
+  'bg-blue-50 text-blue-600 border-blue-200/70',
+  'bg-emerald-50 text-emerald-600 border-emerald-200/70',
+  'bg-indigo-50 text-indigo-600 border-indigo-200/70',
+  'bg-sky-50 text-sky-600 border-sky-200/70',
+  'bg-amber-50 text-amber-600 border-amber-200/70',
+  'bg-rose-50 text-rose-600 border-rose-200/70',
+  'bg-teal-50 text-teal-600 border-teal-200/70',
+  'bg-violet-50 text-violet-600 border-violet-200/70',
+];
+
+export function getServerIconMeta(name: string): ServerIconMeta {
+  const key = (name || 'server').toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 31 + key.charCodeAt(i)) | 0;
+  }
+  const abs = Math.abs(hash);
+  return {
+    icon: SERVER_ICONS[abs % SERVER_ICONS.length],
+    containerClass: SERVER_ICON_COLORS[(abs >> 3) % SERVER_ICON_COLORS.length],
+  };
 }

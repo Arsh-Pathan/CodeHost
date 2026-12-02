@@ -602,13 +602,21 @@ export default function Home() {
           <TechSymbol className="top-[60%] right-[20%] text-[#FF6B6B]/10" style={{ fontSize: '30px' }}>{"*"}</TechSymbol>
        </div>
 
-       <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.05]"
-            style={{ backgroundImage: 'radial-gradient(#2563EB 2px, transparent 2px)', backgroundSize: '60px 60px' }} />
+
 
 
 
       {/* Hero Section */}
       <header id="hero" ref={heroRef} className="relative pt-28 sm:pt-36 md:pt-56 pb-16 sm:pb-24 px-4 sm:px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
+
+          <Link
+            href="#mcp"
+            className="mb-6 inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#2563EB] transition-colors shadow-2xs"
+          >
+            <Sparkles size={13} className="text-[#2563EB]" />
+            <span>NEW · Deploy your app directly using AI (Claude, Cursor &amp; Antigravity)</span>
+            <ArrowRight size={12} />
+          </Link>
 
           <h1 className="hero-title text-4xl sm:text-6xl md:text-8xl font-black tracking-tightest leading-[1.05] sm:leading-[0.95] max-w-4xl mb-6 sm:mb-10 text-[#0F172A]">
               <span className="block"><SplitText text="Cloud, Made" /></span>
@@ -616,7 +624,7 @@ export default function Home() {
           </h1>
 
         <p className="hero-subtext text-base sm:text-lg md:text-xl text-slate-500 font-medium max-w-2xl mb-8 sm:mb-12 px-2">
-           The simplest cloud platform for students. No Linux, no Docker, no terminals. Just one-click and your project is online.
+           The simplest cloud platform for students &amp; developers. Deploy via GitHub, ZIP, or directly using AI agents — with zero DevOps.
         </p>
 
         <div className="hero-btns w-full flex flex-col sm:flex-row items-center justify-center space-y-3 sm:space-y-0 sm:space-x-4 mx-auto">
@@ -1138,28 +1146,28 @@ export default function Home() {
           </div>
 
           {/* Card 4: Native MCP AI Agent Engine */}
-          <div id="mcp" className="lg:col-span-7 bg-gradient-to-br from-blue-50/60 via-white to-indigo-50/40 rounded-3xl border border-blue-200/90 p-6 sm:p-8 flex flex-col justify-between shadow-xs scroll-mt-24">
+          <div id="mcp" className="lg:col-span-7 bg-white rounded-3xl border border-blue-200/90 p-6 sm:p-8 flex flex-col justify-between shadow-xs scroll-mt-24">
             <div>
               <div className="flex items-center space-x-2.5">
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-600">
-                  04 &middot; MCP AI Agents
+                  04 &middot; Deploy with AI (MCP)
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider">
                   New
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight mt-2">
-                Host MCP servers for Claude &amp; Cursor.
+                Deploy your apps using AI &mdash; Claude, Cursor &amp; Antigravity.
               </h3>
               <p className="text-sm text-slate-500 font-medium mt-2 leading-relaxed">
-                Turn Python or TypeScript scripts into hosted Model Context Protocol endpoints with instant SSE transport and bearer authentication.
+                Connect your AI coding assistant directly to CodeHost via Model Context Protocol to create servers, deploy code, update environment variables, and stream logs automatically.
               </p>
             </div>
 
             <div className="mt-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {['Claude Desktop', 'Cursor', 'Windsurf'].map((client) => (
+                  {['Claude Desktop', 'Cursor', 'Antigravity', 'Windsurf'].map((client) => (
                     <span
                       key={client}
                       className="px-2.5 py-1 rounded-lg bg-white border border-blue-100 text-[11px] font-bold text-slate-700 shadow-2xs"
@@ -1171,6 +1179,10 @@ export default function Home() {
                 <span className="px-2.5 py-1 rounded-lg bg-blue-600/10 border border-blue-200 font-mono text-[11px] font-semibold text-blue-700">
                   https://api.code-host.online/mcp
                 </span>
+              </div>
+
+              <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-mono text-slate-700 truncate">
+                <span className="text-[#2563EB] font-bold">Prompt:</span> &ldquo;Deploy my Next.js repo to CodeHost and stream live logs&rdquo;
               </div>
 
               <div className="bg-[#0B1120] rounded-2xl p-4 border border-slate-800/90 font-mono text-[11px] text-slate-300 overflow-x-auto leading-relaxed">
@@ -1448,7 +1460,7 @@ export default function Home() {
           </div>
 
           {/* Card 4: CodeHost (THE CROWNED WINNER) */}
-          <div className="bg-gradient-to-b from-blue-50/90 via-white to-white rounded-3xl border-2 border-blue-600 p-6 sm:p-7 flex flex-col justify-between shadow-2xl shadow-blue-500/15 relative lg:-translate-y-2 ring-4 ring-blue-500/10">
+          <div className="bg-white rounded-3xl border-2 border-blue-600 p-6 sm:p-7 flex flex-col justify-between shadow-xl shadow-slate-900/5 relative lg:-translate-y-2 ring-4 ring-blue-500/10">
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md flex items-center space-x-1 whitespace-nowrap">
               <Sparkles size={11} />
               <span>Recommended Choice</span>
@@ -1777,7 +1789,7 @@ export default function Home() {
             },
             {
               q: "How does Scale-to-Zero work and does it save my credits?",
-              a: "Yes! When your application experiences 30 minutes of inactivity on the Free tier, CodeHost safely scales the container down (0% CPU, 0 RAM) to conserve shared capacity; you can restart it anytime from your dashboard. Basic, Pro, and Business plans run 24/7 with zero auto-sleep."
+              a: "Free-tier servers stay online for 7 days at a time and send you an email reminder beforehand so you can renew in 1 click to keep running. Basic, Pro, and Business plans run 24/7 with zero weekly renewals or auto-pausing."
             },
             {
               q: "Can I connect my own custom domain to my project?",

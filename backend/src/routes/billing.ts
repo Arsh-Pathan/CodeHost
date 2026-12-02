@@ -12,6 +12,7 @@ import {
 import {
   sendPaymentConfirmationEmail,
   sendHackathonPassActivatedEmail,
+  sendSlotUnlockedEmail,
 } from '../lib/email.js';
 import { recalculateUserServerLimit } from '../services/billing-guard.js';
 
@@ -647,6 +648,19 @@ router.post('/unlock-slot', requireAuth, async (req: AuthRequest, res) => {
 
       return { serverLimit: newServerLimit, balance: updatedWallet.balance };
     });
+
+    prisma.user.findUnique({ where: { id: userId }, select: { email: true, username: true } })
+      .then((owner) => {
+        if (owner?.email) {
+          sendSlotUnlockedEmail(owner.email, {
+            username: owner.username,
+            creditsSpent: SLOT_UNLOCK_COST,
+            newBalance: result.balance,
+            newServerLimit: result.serverLimit,
+          }).catch(() => {});
+        }
+      })
+      .catch(() => {});
 
     logger.info(`User ${userId} unlocked +1 server slot (new limit: ${result.serverLimit})`);
     res.json(result);

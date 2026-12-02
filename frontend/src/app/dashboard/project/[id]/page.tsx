@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState, useRef, useMemo, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { fetchApi, getApiUrl, getErrorMessage, getErrorStatus, clearClientAuth } from '@/lib/api';
+import { useMinuteClock } from '@/lib/client-hooks';
+import { getServerIconMeta, getTierSpec, parseRepoSlug } from '@/components/dashboard/types';
 import {
-  Box,
   Upload,
   Activity,
   RefreshCw,
@@ -31,9 +32,6 @@ import {
   Zap,
   Sparkles,
   Copy,
-  Download,
-  Search,
-  WrapText,
   ArrowDown,
   Eye,
   EyeOff,
@@ -44,7 +42,6 @@ import { io } from 'socket.io-client';
 import PanelLayout from '@/components/PanelLayout';
 import FileManager from '@/components/FileManager';
 import McpSetupCard from '@/components/McpSetupCard';
-import { ResourceGraph, ResourceSample } from '@/components/ResourceGraph';
 
 
 function cleanLog(raw: string): string {
@@ -158,6 +155,8 @@ interface Project {
   repoBranch?: string;
   repoSubdir?: string;
   customDomain?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 interface TierInfo {
@@ -194,19 +193,7 @@ function envObjectToKvRows(obj: Record<string, string>): { id: number; key: stri
   return Object.entries(obj).map(([key, value], idx) => ({ id: idx + 1, key, value }));
 }
 
-function isErrorLogLine(msg: string): boolean {
-  return (
-    msg.startsWith('Missing file:') ||
-    msg.includes('[ERROR]') ||
-    msg.includes('[error]') ||
-    msg.includes('Error:') ||
-    /\[(4\d\d|5\d\d)\]/.test(msg)
-  );
-}
 
-function isHttpLogLine(msg: string): boolean {
-  return /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+/.test(msg) || /\[(1\d\d|2\d\d|3\d\d|4\d\d|5\d\d)\]/.test(msg);
-}
 
 interface Deployment {
   id: string;
@@ -225,15 +212,17 @@ interface LogEntry {
 
 type TabType = 'console' | 'files' | 'network' | 'settings' | 'history';
 type DeployMode = 'zip' | 'github' | 'mcp';
-type LogLevelFilter = 'all' | 'errors' | 'build' | 'http';
 
 export default function ProjectDetail({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
   const router = useRouter();
   const searchParams = useSearchParams();
   const deployWarningParam = searchParams.get('deployWarning') === '1';
+  const renewParam = searchParams.get('renew') === '1';
+  const nowMs = useMinuteClock();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const renewTriggeredRef = useRef(false);
   const terminalBodyRef = useRef<HTMLDivElement>(null);
   const isAtBottomRef = useRef(true);
   const logSeqRef = useRef(1);
@@ -253,6 +242,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
   const [successMessage, setSuccessMessage] = useState('');
   const [dismissedDeployWarn, setDismissedDeployWarn] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [renewing, setRenewing] = useState(false);
 
   // GitHub deploy state
   const [deployMode, setDeployMode] = useState<DeployMode>('zip');
@@ -277,14 +267,10 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
 
   // Console & Telemetry state
   const [logs, setLogs] = useState<LogEntry[]>([]);
-  const [logSearch, setLogSearch] = useState('');
-  const [logFilter, setLogFilter] = useState<LogLevelFilter>('all');
-  const [wrapLines, setWrapLines] = useState(true);
   const [unseenCount, setUnseenCount] = useState(0);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const [stats, setStats] = useState<{cpu: number; memory: {usage: number; limit: number; percent: number}} | null>(null);
-  const [statsHistory, setStatsHistory] = useState<ResourceSample[]>([]);
   const [socketStatus, setSocketStatus] = useState<'connected' | 'reconnecting' | 'offline'>('offline');
 
   // History tab state
@@ -470,20 +456,6 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
 
     socket.on('stats', (data: { cpu: number; memory: { usage: number; limit: number; percent: number } }) => {
       setStats(data);
-      const memUsageMB = Math.round(data.memory.usage / 1024 / 1024);
-      const memLimitMB = Math.max(1, Math.round(data.memory.limit / 1024 / 1024));
-      setStatsHistory((prev) =>
-        [
-          ...prev,
-          {
-            ts: Date.now(),
-            cpu: Number(data.cpu.toFixed(2)),
-            memUsageMB,
-            memLimitMB,
-            memPercent: Number(data.memory.percent.toFixed(2)),
-          },
-        ].slice(-60)
-      );
     });
 
     return () => {
@@ -505,6 +477,42 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
       if (successTimerRef.current) clearTimeout(successTimerRef.current);
     };
   }, []);
+
+  const showSuccess = useCallback((msg: string) => {
+    if (successTimerRef.current) clearTimeout(successTimerRef.current);
+    setSuccessMessage(msg);
+    successTimerRef.current = setTimeout(() => {
+      setSuccessMessage((prev) => (prev === msg ? '' : prev));
+    }, 4000);
+  }, []);
+
+  const handleRenewServer = useCallback(async () => {
+    setRenewing(true);
+    setError('');
+    try {
+      const res = await fetchApi(`/projects/${params.id}/renew`, { method: 'POST' });
+      await fetchProjectData();
+      showSuccess(
+        res?.started
+          ? 'Server started and renewed for 7 more days!'
+          : 'Server uptime timer renewed for 7 more days!'
+      );
+    } catch (err: unknown) {
+      setError(getErrorMessage(err));
+    } finally {
+      setRenewing(false);
+    }
+  }, [params.id, fetchProjectData, showSuccess]);
+
+  useEffect(() => {
+    if (!loading && project && renewParam && !renewTriggeredRef.current) {
+      renewTriggeredRef.current = true;
+      const timer = setTimeout(() => {
+        void handleRenewServer();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, project, renewParam, handleRenewServer]);
 
   const handleAction = async (action: 'restart' | 'stop' | 'delete' | 'redeploy', bypassConfirm = false) => {
     if (action === 'delete' && !bypassConfirm) {
@@ -566,13 +574,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
     return result;
   };
 
-  const showSuccess = (msg: string) => {
-    if (successTimerRef.current) clearTimeout(successTimerRef.current);
-    setSuccessMessage(msg);
-    successTimerRef.current = setTimeout(() => {
-      setSuccessMessage((prev) => (prev === msg ? '' : prev));
-    }, 4000);
-  };
+  // showSuccess declared above handleRenewServer
 
   const copyText = (key: string, text: string) => {
     if (typeof navigator === 'undefined' || !navigator.clipboard) return;
@@ -584,38 +586,11 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
     }).catch(() => {});
   };
 
-  const filteredLogs = useMemo(() => {
-    const q = logSearch.trim().toLowerCase();
-    return logs.filter((entry) => {
-      if (logFilter === 'errors' && !isErrorLogLine(entry.message) && entry.type !== 'error') return false;
-      if (logFilter === 'build' && entry.type !== 'build') return false;
-      if (logFilter === 'http' && !isHttpLogLine(entry.message)) return false;
-      if (q && !entry.message.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [logs, logSearch, logFilter]);
-
   const filteredDeployments = useMemo(() => {
     if (historyFilter === 'all') return deployments;
     if (historyFilter === 'success') return deployments.filter((d) => d.status === 'success');
     return deployments.filter((d) => d.status === 'failed');
   }, [deployments, historyFilter]);
-
-  const downloadLogs = () => {
-    if (typeof window === 'undefined' || filteredLogs.length === 0) return;
-    const text = filteredLogs
-      .map((l) => `[${new Date(l.timestamp).toISOString()}] ${l.message}`)
-      .join('\n');
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${project?.name || 'project'}-logs-${new Date().toISOString().slice(0, 10)}.log`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   const handleSaveSettings = async (overrideEnvVars?: Record<string, string>) => {
     setActionLoading('save-settings');
@@ -783,6 +758,23 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
   const tierMemLimitMB = project.tier === 'business' ? 1024 : project.tier === 'pro' ? 512 : project.tier === 'basic' ? 256 : 128;
   const projectDomain = `${project.name.toLowerCase()}.code-host.online`;
   const isRunning = project.status === 'running';
+  const isFreeTier = !project.tier || project.tier === 'free';
+  const freeCycleRemainingMs = (() => {
+    if (!isFreeTier || !isRunning || nowMs === null) return null;
+    const baseIso = project.updatedAt || project.createdAt;
+    if (!baseIso) return null;
+    const baseMs = new Date(baseIso).getTime();
+    if (Number.isNaN(baseMs)) return null;
+    const expiresAtMs = baseMs + 7 * 24 * 60 * 60 * 1000;
+    return Math.max(0, expiresAtMs - nowMs);
+  })();
+  const freeDaysLeft = freeCycleRemainingMs !== null ? Math.floor(freeCycleRemainingMs / (24 * 60 * 60 * 1000)) : 7;
+  const freeHoursLeft = freeCycleRemainingMs !== null ? Math.floor((freeCycleRemainingMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000)) : 0;
+  const isExpiringSoon = freeCycleRemainingMs !== null && freeCycleRemainingMs <= 48 * 60 * 60 * 1000;
+  const iconMeta = getServerIconMeta(project.name);
+  const ServerIcon = iconMeta.icon;
+  const tierMeta = getTierSpec(project.tier);
+  const repoSlug = parseRepoSlug(project.repoUrl);
   const liveCpu = isRunning ? (stats?.cpu ?? 0) : 0;
   const liveMemUsageMB = isRunning && stats ? Math.round(stats.memory.usage / 1024 / 1024) : 0;
   const liveMemLimitMB = stats ? Math.round(stats.memory.limit / 1024 / 1024) : tierMemLimitMB;
@@ -797,124 +789,197 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
     <PanelLayout user={user} projectName={project.name}>
       <div className="flex flex-col space-y-8">
 
-        {/* Project Header + Actions */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center space-x-4">
-             <div className="w-16 h-16 bg-white rounded-2xl border border-slate-200 flex items-center justify-center text-blue-600 shadow-sm shrink-0">
-                <Box size={32} />
-             </div>
-             <div>
-               <div className="flex flex-wrap items-center gap-2.5">
-                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{project.name}</h1>
-                 <div className={`flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}>
-                    <div className={`w-1.5 h-1.5 rounded-full mr-2 ${isRunning ? 'bg-emerald-500 animate-pulse' : statusConfig.color.replace('text-', 'bg-')}`} />
-                    {statusConfig.label}
-                 </div>
-                 <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-black uppercase tracking-wider">
-                   {(project.tier || 'free').toUpperCase()}
-                 </span>
-               </div>
-               <div className="text-slate-500 font-medium mt-1 flex items-center space-x-2 text-sm">
-                 <Globe size={14} className="shrink-0 text-slate-400" />
-                 <span className="font-mono text-xs sm:text-sm truncate">{projectDomain}</span>
-                 <button
-                   type="button"
-                   onClick={() => copyText('header-url', `https://${projectDomain}`)}
-                   className="p-1 rounded-md hover:bg-slate-200/70 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-                   title="Copy URL"
-                 >
-                   {copiedKey === 'header-url' ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                 </button>
-               </div>
-             </div>
-          </div>
+        {/* Unified Project Control Header + Underline Tabs */}
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+          <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center space-x-3.5 min-w-0">
+              <div className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${iconMeta.containerClass}`}>
+                <ServerIcon size={22} />
+              </div>
 
-          <div className="flex items-center space-x-2 flex-wrap gap-y-2">
-             <button
-                onClick={() => handleAction('redeploy')}
-                disabled={actionLoading !== null || project.status === 'building'}
-                className="flex items-center px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all hover:-translate-y-0.5 shadow-sm disabled:opacity-50 cursor-pointer"
-             >
-                {actionLoading === 'redeploy' ? <Loader2 size={16} className="animate-spin mr-2" /> : <RotateCcw size={16} className="mr-2 text-blue-600" />}
-                Redeploy
-             </button>
-             <button
-                onClick={() => handleAction('restart')}
-                disabled={actionLoading !== null || project.status === 'building'}
-                className="flex items-center px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all hover:-translate-y-0.5 shadow-sm disabled:opacity-50 cursor-pointer"
-             >
-                {actionLoading === 'restart' ? <Loader2 size={16} className="animate-spin mr-2" /> : <RefreshCw size={16} className="mr-2 text-blue-500" />}
-                {isRunning ? 'Restart' : 'Start'}
-             </button>
-             <button
-                onClick={() => handleAction('stop')}
-                disabled={actionLoading !== null || project.status === 'stopped' || project.status === 'idle' || project.status === 'building'}
-                className="flex items-center px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all hover:-translate-y-0.5 shadow-sm disabled:opacity-50 cursor-pointer"
-             >
-                {actionLoading === 'stop' ? <Loader2 size={16} className="animate-spin mr-2" /> : <Square size={16} className="mr-2 text-red-500" />}
-                Stop
-             </button>
-             <a
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight truncate">
+                    {project.name}
+                  </h1>
+                  <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${isRunning ? 'bg-emerald-500 animate-pulse' : statusConfig.color.replace('text-', 'bg-')}`} />
+                    {statusConfig.label}
+                  </div>
+                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border ${tierMeta.badgeClass}`}>
+                    {tierMeta.label}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                  <div className="inline-flex items-center space-x-1.5 min-w-0">
+                    <Globe size={13} className={isRunning ? 'text-[#2563EB] shrink-0' : 'text-slate-400 shrink-0'} />
+                    <a
+                      href={`https://${projectDomain}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-slate-700 hover:text-[#2563EB] transition-colors truncate"
+                    >
+                      {projectDomain}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => copyText('header-url', `https://${projectDomain}`)}
+                      className="p-1 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer shrink-0"
+                      title="Copy URL"
+                    >
+                      {copiedKey === 'header-url' ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                    </button>
+                  </div>
+
+                  {repoSlug && (
+                    <>
+                      <span className="hidden sm:inline text-slate-200" aria-hidden="true">|</span>
+                      <span className="inline-flex items-center space-x-1 text-[11px] font-medium text-slate-600">
+                        <GitBranch size={12} className="text-[#2563EB] shrink-0" />
+                        <span className="truncate max-w-[180px]">{repoSlug}</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 border border-slate-200/70">
+                          {project.repoBranch || 'main'}
+                        </span>
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Grouped Lifecycle Toolbar + Primary Open App CTA */}
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="inline-flex items-center rounded-xl border border-slate-200/90 bg-white overflow-hidden divide-x divide-slate-200/80 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => handleAction('redeploy')}
+                  disabled={actionLoading !== null || project.status === 'building'}
+                  className="h-9 px-3.5 inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#2563EB] transition-colors disabled:opacity-45 cursor-pointer"
+                >
+                  {actionLoading === 'redeploy' ? <Loader2 size={14} className="animate-spin text-[#2563EB]" /> : <RotateCcw size={14} className="text-[#2563EB]" />}
+                  <span>Redeploy</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAction('restart')}
+                  disabled={actionLoading !== null || project.status === 'building'}
+                  className="h-9 px-3.5 inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors disabled:opacity-45 cursor-pointer"
+                >
+                  {actionLoading === 'restart' ? <Loader2 size={14} className="animate-spin text-blue-500" /> : <RefreshCw size={14} className="text-emerald-600" />}
+                  <span>{isRunning ? 'Restart' : 'Start'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAction('stop')}
+                  disabled={actionLoading !== null || project.status === 'stopped' || project.status === 'idle' || project.status === 'building'}
+                  className="h-9 px-3.5 inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-45 cursor-pointer"
+                >
+                  {actionLoading === 'stop' ? <Loader2 size={14} className="animate-spin text-rose-500" /> : <Square size={13} className="text-rose-500" />}
+                  <span>Stop</span>
+                </button>
+              </div>
+
+              <a
                 href={`https://${projectDomain}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center px-5 py-2.5 bg-blue-600 rounded-xl text-sm font-bold text-white hover:bg-blue-500 transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-500/20"
-             >
-                <ExternalLink size={16} className="mr-2" />
-                Open App
-             </a>
+                className="h-9 px-4 inline-flex items-center space-x-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs"
+              >
+                <ExternalLink size={14} />
+                <span>Open App</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Attached Underline Tab Strip */}
+          <div className="px-4 sm:px-6 border-t border-slate-100 bg-slate-50/50 flex items-center space-x-1 overflow-x-auto scrollbar-none">
+            {[
+              { id: 'console', label: 'Console', icon: Terminal },
+              { id: 'files', label: 'File Manager', icon: FileCode },
+              { id: 'network', label: 'Network', icon: Network },
+              { id: 'history', label: 'History', icon: History },
+              { id: 'settings', label: 'Settings', icon: Settings },
+            ].map((tab) => {
+              const isTabActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as TabType)}
+                  className={`relative flex items-center space-x-2 px-3.5 sm:px-4 py-3 text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer shrink-0 border-b-2 ${
+                    isTabActive
+                      ? 'border-[#2563EB] text-[#2563EB]'
+                      : 'border-transparent text-slate-500 hover:text-slate-900'
+                  }`}
+                >
+                  <tab.icon size={15} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="w-full max-w-full overflow-x-auto scrollbar-none py-1 -mx-1 px-1">
-           <div className="inline-flex items-center space-x-1.5 p-1.5 bg-slate-200/60 rounded-2xl min-w-max border border-slate-200/50">
-              {[
-                { id: 'console', label: 'Console', icon: Terminal },
-                { id: 'files', label: 'File Manager', icon: FileCode },
-                { id: 'network', label: 'Network', icon: Network },
-                { id: 'history', label: 'History', icon: History },
-                { id: 'settings', label: 'Settings', icon: Settings },
-              ].map((tab) => (
-                <button
-                   key={tab.id}
-                   onClick={() => setActiveTab(tab.id as TabType)}
-                   className={`
-                     flex items-center space-x-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer shrink-0
-                     ${activeTab === tab.id
-                       ? 'bg-white text-blue-600 shadow-xs'
-                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}
-                   `}
-                >
-                   <tab.icon size={16} />
-                   <span>{tab.label}</span>
-                </button>
-              ))}
-           </div>
-        </div>
-
-        {/* Free-Tier Hibernation Banner */}
-        {(!project.tier || project.tier === 'free') && project.status === 'stopped' && (
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start space-x-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
-                <Zap size={18} />
+        {/* Free-Tier 7-Day Renewal Strip (Active Server) */}
+        {isFreeTier && isRunning && (
+          <div className={`px-4 py-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            isExpiringSoon
+              ? 'bg-amber-50 border-amber-200'
+              : 'bg-white border-slate-200/90 shadow-2xs'
+          }`}>
+            <div className="flex items-center space-x-3">
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                isExpiringSoon ? 'bg-amber-100 text-amber-700' : 'bg-blue-50 text-blue-600'
+              }`}>
+                <Clock size={16} />
               </div>
               <div>
-                <p className="text-sm font-bold text-amber-900">Server Offline / Auto-Hibernated (Free Tier)</p>
-                <p className="text-xs text-amber-700 mt-0.5">
-                  Free-tier containers automatically sleep after 30 minutes of inactivity. Upgrade to Basic (50 cr/mo) for 24/7 uptime, 256MB RAM, and custom domains.
+                <p className={`text-xs sm:text-sm font-bold ${isExpiringSoon ? 'text-amber-900' : 'text-slate-900'}`}>
+                  Free-Tier 7-Day Active Cycle {freeCycleRemainingMs !== null ? `· ${freeDaysLeft}d ${freeHoursLeft}h remaining` : ''}
+                </p>
+                <p className={`text-[11px] ${isExpiringSoon ? 'text-amber-700' : 'text-slate-500'}`}>
+                  We email a reminder before your 7-day window ends. Renew anytime in one click to reset the timer.
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-2 shrink-0">
               <button
                 type="button"
-                onClick={() => handleAction('restart')}
-                disabled={actionLoading !== null}
-                className="px-3.5 py-2 bg-white border border-amber-300 text-amber-900 rounded-xl text-xs font-bold hover:bg-amber-100 transition-colors cursor-pointer disabled:opacity-50"
+                onClick={() => void handleRenewServer()}
+                disabled={renewing}
+                className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center space-x-1.5 shadow-xs"
               >
-                Wake Server
+                {renewing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+                <span>{renewing ? 'Renewing...' : 'Renew (+7 Days)'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Free-Tier Hibernation Banner */}
+        {isFreeTier && project.status === 'stopped' && (
+          <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                <Zap size={18} />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-amber-900">Server Offline / Paused (Free Tier)</p>
+                <p className="text-xs text-amber-700 mt-0.5">
+                  Free-tier servers run for 7 days and pause automatically if not renewed. Upgrade to Basic (50 cr/mo) for 24/7 uptime, 256MB RAM, and custom domains.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleRenewServer()}
+                disabled={actionLoading !== null || renewing}
+                className="px-3.5 py-2 bg-white border border-amber-300 text-amber-900 rounded-xl text-xs font-bold hover:bg-amber-100 transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center space-x-1.5"
+              >
+                {renewing && <Loader2 size={13} className="animate-spin" />}
+                <span>{renewing ? 'Waking...' : 'Wake & Renew (+7 Days)'}</span>
               </button>
               <button
                 type="button"
@@ -970,50 +1035,12 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
               <div className="lg:col-span-2 flex flex-col h-[560px] lg:h-[740px]">
                 <div className="bg-[#0d1117] rounded-3xl shadow-2xl border border-[#30363d] overflow-hidden flex flex-col flex-1 relative">
                   {/* Terminal Title Bar */}
-                  <div className="px-5 py-3.5 bg-[#161b22] border-b border-[#30363d] flex flex-wrap items-center justify-between gap-2">
+                  <div className="px-5 py-3.5 bg-[#161b22] border-b border-[#30363d] flex items-center justify-between gap-2">
                     <div className="flex items-center space-x-3">
                        <Terminal className="w-4 h-4 text-slate-400" />
                        <span className="text-xs font-black text-slate-200 uppercase tracking-widest">Live Terminal</span>
-                       <span className="text-[10px] font-mono text-slate-500">
-                         {filteredLogs.length === logs.length
-                           ? `${logs.length} lines`
-                           : `${filteredLogs.length} / ${logs.length}`}
-                       </span>
                     </div>
                     <div className="flex items-center space-x-2">
-                       <button
-                         type="button"
-                         onClick={() => setWrapLines((w) => !w)}
-                         className={`inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-1 rounded border transition-colors cursor-pointer ${
-                           wrapLines
-                             ? 'border-blue-500/40 bg-blue-500/10 text-blue-300'
-                             : 'border-[#30363d] text-slate-400 hover:text-slate-200'
-                         }`}
-                         title="Toggle line wrap"
-                       >
-                         <WrapText size={11} />
-                         <span className="hidden sm:inline">Wrap</span>
-                       </button>
-                       <button
-                         type="button"
-                         onClick={() => copyText('term-logs', filteredLogs.map((l) => l.message).join('\n'))}
-                         disabled={filteredLogs.length === 0}
-                         className="inline-flex items-center space-x-1 text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-[#30363d] px-2 py-1 rounded hover:border-slate-500 transition-colors cursor-pointer disabled:opacity-40"
-                         title="Copy visible logs"
-                       >
-                         {copiedKey === 'term-logs' ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
-                         <span className="hidden sm:inline">{copiedKey === 'term-logs' ? 'Copied' : 'Copy'}</span>
-                       </button>
-                       <button
-                         type="button"
-                         onClick={downloadLogs}
-                         disabled={filteredLogs.length === 0}
-                         className="inline-flex items-center space-x-1 text-[10px] font-bold text-slate-400 hover:text-slate-200 border border-[#30363d] px-2 py-1 rounded hover:border-slate-500 transition-colors cursor-pointer disabled:opacity-40"
-                         title="Download .log file"
-                       >
-                         <Download size={11} />
-                         <span className="hidden sm:inline">.log</span>
-                       </button>
                        <button
                          type="button"
                          onClick={() => { setLogs([]); setUnseenCount(0); }}
@@ -1037,50 +1064,6 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                     </div>
                   </div>
 
-                  {/* Terminal Search & Level Filter Bar */}
-                  <div className="px-4 py-2.5 bg-[#0f141b] border-b border-[#21262d] flex flex-wrap items-center justify-between gap-2">
-                    <div className="relative flex-1 min-w-[160px]">
-                      <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                      <input
-                        type="text"
-                        value={logSearch}
-                        onChange={(e) => setLogSearch(e.target.value)}
-                        placeholder="Filter logs (e.g. GET, error, port)..."
-                        className="w-full pl-8 pr-7 py-1 bg-[#0d1117] border border-[#30363d] rounded-lg text-[11px] font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-blue-500"
-                      />
-                      {logSearch && (
-                        <button
-                          type="button"
-                          onClick={() => setLogSearch('')}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 cursor-pointer"
-                        >
-                          <X size={12} />
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      {([
-                        { id: 'all', label: 'All' },
-                        { id: 'errors', label: 'Errors' },
-                        { id: 'build', label: 'Build' },
-                        { id: 'http', label: 'HTTP' },
-                      ] as const).map((lvl) => (
-                        <button
-                          key={lvl.id}
-                          type="button"
-                          onClick={() => setLogFilter(lvl.id)}
-                          className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                            logFilter === lvl.id
-                              ? 'bg-blue-600 text-white'
-                              : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                          }`}
-                        >
-                          {lvl.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
                   {/* Terminal Body */}
                   <div
                     ref={terminalBodyRef}
@@ -1093,26 +1076,22 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                         setUnseenCount(0);
                       }
                     }}
-                    className={`p-5 flex-1 overflow-y-auto font-mono text-[11px] leading-relaxed text-slate-300 scrollbar-thin scrollbar-thumb-slate-700 ${
-                      wrapLines ? '' : 'overflow-x-auto'
-                    }`}
+                    className="p-5 flex-1 overflow-y-auto font-mono text-[11px] leading-relaxed text-slate-300 scrollbar-thin scrollbar-thumb-slate-700"
                   >
-                    {filteredLogs.length === 0 ? (
+                    {logs.length === 0 ? (
                       <div className="flex flex-col items-center justify-center h-full space-y-4 opacity-50">
                         <Terminal size={38} className="text-slate-600" />
                         <p className="italic font-medium text-center max-w-xs text-slate-400">
-                          {logs.length === 0
-                            ? 'Initializing console session. Logs will appear once your application is active.'
-                            : 'No log lines match the current filter.'}
+                          Initializing console session. Logs will appear once your application is active.
                         </p>
                       </div>
                     ) : (
-                      filteredLogs.map((log) => (
+                      logs.map((log) => (
                         <div key={log.id} className="flex space-x-3.5 mb-0.5 hover:bg-white/5 px-2 py-0.5 rounded transition group">
                           <span className="text-slate-600 shrink-0 select-none opacity-50 group-hover:opacity-100 transition-opacity tabular-nums">
                             {new Date(log.timestamp).toLocaleTimeString([], { hour12: false })}
                           </span>
-                          <span className={`${wrapLines ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'} ${getLogColor(log.message)}`}>
+                          <span className={`whitespace-pre-wrap break-words ${getLogColor(log.message)}`}>
                             {log.message}
                           </span>
                         </div>
@@ -1321,13 +1300,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                       </div>
                    </div>
 
-                   <ResourceGraph
-                     key={params.id}
-                     samples={statsHistory}
-                     isRunning={isRunning}
-                     socketStatus={socketStatus}
-                     tierMemLimitMB={tierMemLimitMB}
-                   />
+
 
                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
                       <div className="flex items-center space-x-2">
