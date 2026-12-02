@@ -68,13 +68,7 @@ export default function ServerListView({
             style={{ animationDelay: staggerDelay }}
             className="group relative bg-white rounded-2xl border border-slate-200/85 hover:border-blue-300/80 hover:shadow-md transition-all p-4 sm:px-5 sm:py-4 overflow-hidden animate-fadeIn shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
           >
-            {/* Left 3px Status Accent Bar */}
-            <span
-              aria-hidden="true"
-              className={`absolute inset-y-0 left-0 w-[3px] ${status.barClass}`}
-            />
-
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pl-1">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               {/* Left & Center: Identity + Readable Metadata */}
               <div className="flex items-start sm:items-center space-x-3.5 min-w-0 flex-1">
                 <Link

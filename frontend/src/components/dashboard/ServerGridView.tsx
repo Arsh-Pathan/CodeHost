@@ -73,9 +73,6 @@ export default function ServerGridView({
             style={{ animationDelay: staggerDelay }}
             className="group bg-white rounded-2xl border border-slate-200/85 overflow-hidden hover:border-slate-300 hover:shadow-md transition-all flex flex-col justify-between animate-fadeIn shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
           >
-            {/* Top 3px Status Bar */}
-            <div className={`h-[3px] w-full ${status.barClass}`} />
-
             <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
               {/* Card Header */}
               <div className="space-y-3.5">
