@@ -1,9 +1,8 @@
 "use client";
 
-import { Suspense, useState, useEffect, useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { fetchApi, getErrorMessage, getErrorStatus, clearClientAuth } from '@/lib/api';
-import { STARTER_TEMPLATES_MAP } from '@/lib/starter-templates';
 import PanelLayout from '@/components/PanelLayout';
 import CreditTopUpModal from '@/components/CreditTopUpModal';
 import {
@@ -18,10 +17,8 @@ import {
   Zap,
   ArrowRight,
   Plus,
-  Sparkles,
   AlertTriangle,
-  Globe,
-  FileCode2
+  Globe
 } from 'lucide-react';
 
 interface TierInfo {
@@ -67,18 +64,13 @@ function getNameValidationError(raw: string): string | null {
   return null;
 }
 
-function NewProjectContent() {
+export default function NewProject() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const initialTemplateParam = searchParams.get('template') || '';
-  const validInitialTemplate = STARTER_TEMPLATES_MAP[initialTemplateParam] ? initialTemplateParam : null;
 
   const [step, setStep] = useState(1);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(() => validInitialTemplate);
-  const [name, setName] = useState(() => (validInitialTemplate ? `${validInitialTemplate}-starter` : ''));
+  const [name, setName] = useState('');
   const [tier, setTier] = useState('free');
   const [loading, setLoading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState('');
   const [error, setError] = useState('');
   const [user, setUser] = useState<WizardUser | null>(null);
   const [tiers, setTiers] = useState<TierInfo[]>([]);
@@ -88,8 +80,6 @@ function NewProjectContent() {
   const [unlockingSlot, setUnlockingSlot] = useState(false);
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
   const [topUpCredits, setTopUpCredits] = useState<number | undefined>(undefined);
-
-  const selectedTemplate = selectedTemplateId ? STARTER_TEMPLATES_MAP[selectedTemplateId] ?? null : null;
 
   useEffect(() => {
     Promise.all([
@@ -165,7 +155,6 @@ function NewProjectContent() {
 
     setLoading(true);
     setError('');
-    setStatusMessage('Creating project...');
 
     const targetTier = typeof overrideTier === 'string' ? overrideTier : (tier || 'free');
 
@@ -176,43 +165,10 @@ function NewProjectContent() {
       });
 
       const projectId = data.project.id as string;
-      let deployFailed = false;
-
-      if (selectedTemplate) {
-        setStatusMessage(`Provisioning ${selectedTemplate.name} files...`);
-        await Promise.all(
-          selectedTemplate.files.map((file) =>
-            fetchApi(`/files/${projectId}`, {
-              method: 'POST',
-              body: JSON.stringify({ filePath: file.path, content: file.content }),
-            })
-          )
-        );
-        setStatusMessage('Queueing initial deployment...');
-        try {
-          await fetchApi(`/files/${projectId}/deploy`, { method: 'POST' });
-        } catch {
-          deployFailed = true;
-        }
-      }
-
-      router.push(deployFailed ? `/dashboard/project/${projectId}?deployWarning=1` : `/dashboard/project/${projectId}`);
+      router.push(`/dashboard/project/${projectId}`);
     } catch (err: unknown) {
       setError(getErrorMessage(err));
       setLoading(false);
-      setStatusMessage('');
-    }
-  };
-
-  const selectTemplate = (tplId: string | null) => {
-    setSelectedTemplateId(tplId);
-    if (!name.trim() || Object.keys(STARTER_TEMPLATES_MAP).some((id) => name === `${id}-starter` || name.startsWith(`${id}-app-`))) {
-      if (tplId) {
-        const suffix = Math.floor(100 + Math.random() * 900);
-        setName(`${tplId}-app-${suffix}`);
-      } else {
-        setName('');
-      }
     }
   };
 
@@ -274,7 +230,7 @@ function NewProjectContent() {
         <nav aria-label="Progress" className="pb-2">
           <ol role="list" className="flex items-center justify-center gap-4 sm:gap-8">
             {[
-              { id: 1, label: 'Project & Starter', icon: Settings },
+              { id: 1, label: 'Project Name', icon: Settings },
               { id: 2, label: 'Plan & Resources', icon: Layers },
             ].map((s, idx) => {
               const clickable = s.id === 1 && step === 2 && !loading;
@@ -311,7 +267,7 @@ function NewProjectContent() {
             <div className="text-center max-w-lg mx-auto">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Create a New Project</h2>
               <p className="mt-2 text-sm text-slate-500 font-medium">
-                Pick a subdomain and optionally start from a pre-configured student starter template.
+                Pick a subdomain to create your server. Upload a ZIP, connect GitHub, or push via MCP right after.
               </p>
             </div>
 
@@ -365,85 +321,6 @@ function NewProjectContent() {
               )}
             </div>
 
-            {/* Starter Picker Grid */}
-            <div className="max-w-2xl mx-auto space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-black uppercase tracking-widest text-slate-500">
-                  Choose Starting Point
-                </span>
-                <span className="text-[11px] font-medium text-slate-400">
-                  {selectedTemplate ? `${selectedTemplate.files.length} starter files` : 'Upload ZIP / GitHub after'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Blank Project Card */}
-                <button
-                  type="button"
-                  onClick={() => selectTemplate(null)}
-                  className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
-                    selectedTemplateId === null
-                      ? 'border-[#2563EB] bg-blue-50/40 shadow-xs'
-                      : 'border-slate-200/80 hover:border-slate-300 bg-white'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
-                        Empty Workspace
-                      </span>
-                      {selectedTemplateId === null && (
-                        <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white flex items-center justify-center">
-                          <Check size={12} />
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="text-sm font-black text-slate-900">Blank Project</h3>
-                    <p className="text-xs text-slate-500 mt-1">Upload a ZIP, connect GitHub, or push via MCP after creation.</p>
-                  </div>
-                </button>
-
-                {/* Starter Templates */}
-                {Object.values(STARTER_TEMPLATES_MAP).map((tpl) => {
-                  const active = selectedTemplateId === tpl.id;
-                  return (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      onClick={() => selectTemplate(tpl.id)}
-                      className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
-                        active
-                          ? 'border-[#2563EB] bg-blue-50/40 shadow-xs'
-                          : 'border-slate-200/80 hover:border-slate-300 bg-white'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100 inline-flex items-center space-x-1">
-                            <Sparkles size={10} />
-                            <span>{tpl.tag}</span>
-                          </span>
-                          <span className="flex items-center space-x-1.5">
-                            <span className="text-[10px] font-mono text-slate-400 inline-flex items-center space-x-0.5">
-                              <FileCode2 size={10} />
-                              <span>{tpl.files.length}</span>
-                            </span>
-                            {active && (
-                              <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white flex items-center justify-center">
-                                <Check size={12} />
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                        <h3 className="text-sm font-black text-slate-900">{tpl.name}</h3>
-                        <p className="text-xs text-slate-500 mt-1 line-clamp-2">{tpl.description}</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* Action Buttons */}
             <div className="max-w-md mx-auto space-y-3 pt-2">
               <button
@@ -455,12 +332,12 @@ function NewProjectContent() {
                 {loading ? (
                   <>
                     <Loader2 className="animate-spin" size={18} />
-                    <span>{statusMessage || 'Deploying Project...'}</span>
+                    <span>Creating Project...</span>
                   </>
                 ) : (
                   <>
                     <Zap size={17} className="fill-current text-white" />
-                    <span>{selectedTemplate ? `Deploy ${selectedTemplate.tag} (Free)` : 'Create Free Project'}</span>
+                    <span>Create Free Project</span>
                   </>
                 )}
               </button>
@@ -499,7 +376,7 @@ function NewProjectContent() {
                 <span>{name}.code-host.online</span>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 font-bold text-slate-600">
-                {selectedTemplate ? selectedTemplate.name : 'Blank Project'}
+                Free Auto-HTTPS
               </span>
             </div>
 
@@ -645,19 +522,5 @@ function NewProjectContent() {
         initialCredits={topUpCredits}
       />
     </PanelLayout>
-  );
-}
-
-export default function NewProject() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        </div>
-      }
-    >
-      <NewProjectContent />
-    </Suspense>
   );
 }
