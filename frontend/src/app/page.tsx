@@ -607,36 +607,49 @@ export default function Home() {
 
 
       {/* Hero Section */}
-      <header id="hero" ref={heroRef} className="relative pt-28 sm:pt-36 md:pt-56 pb-16 sm:pb-24 px-4 sm:px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
+      <header id="hero" ref={heroRef} className="relative pt-28 sm:pt-36 md:pt-40 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
+            <Link
+              href="#mcp"
+              className="mb-6 inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#2563EB] transition-colors shadow-2xs"
+            >
+              <Sparkles size={13} className="text-[#2563EB]" />
+              <span>NEW · Deploy your app directly using AI (Claude, Cursor &amp; Antigravity)</span>
+              <ArrowRight size={12} />
+            </Link>
 
-          <Link
-            href="#mcp"
-            className="mb-6 inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#2563EB] transition-colors shadow-2xs"
-          >
-            <Sparkles size={13} className="text-[#2563EB]" />
-            <span>NEW · Deploy your app directly using AI (Claude, Cursor &amp; Antigravity)</span>
-            <ArrowRight size={12} />
-          </Link>
-
-          <h1 className="hero-title text-4xl sm:text-6xl md:text-8xl font-black tracking-tightest leading-[1.05] sm:leading-[0.95] max-w-4xl mb-6 sm:mb-10 text-[#0F172A]">
+            <h1 className="hero-title text-4xl sm:text-6xl xl:text-7xl font-black tracking-tightest leading-[1.03] mb-6 text-[#0F172A]">
               <span className="block"><SplitText text="Cloud, Made" /></span>
               <span className="block"><SplitText text="Simple" className="text-brand-gradient" /></span>
-          </h1>
+            </h1>
 
-        <p className="hero-subtext text-base sm:text-lg md:text-xl text-slate-500 font-medium max-w-2xl mb-8 sm:mb-12 px-2">
-           The simplest cloud platform for students &amp; developers. Deploy via GitHub, ZIP, or directly using AI agents — with zero DevOps.
-        </p>
+            <p className="hero-subtext text-base sm:text-lg text-slate-500 font-medium max-w-xl mb-8">
+              The simplest cloud platform for students &amp; developers. Deploy via GitHub, ZIP, or directly using AI agents — with zero DevOps.
+            </p>
 
-        <div className="hero-btns w-full flex flex-col sm:flex-row items-center justify-center space-y-3 sm:space-y-0 sm:space-x-4 mx-auto">
-          <Link href="/signup" className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-[#0F172A] text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition-all flex items-center justify-center space-x-2 active:scale-95 shadow-md">
-             <span>Start Hosting Free</span>
-             <ArrowRight size={16} />
-          </Link>
-          <Link href="#features" className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-white border border-slate-200 text-slate-600 text-sm font-medium rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center justify-center active:scale-95">
-             See how it works
-          </Link>
+            <div className="hero-btns w-full flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-3 sm:space-y-0 sm:space-x-4">
+              <Link href="/signup" className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-[#0F172A] text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition-all flex items-center justify-center space-x-2 active:scale-95 shadow-md">
+                <span>Start Hosting Free</span>
+                <ArrowRight size={16} />
+              </Link>
+              <Link href="#features" className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-white border border-slate-200 text-slate-600 text-sm font-medium rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center justify-center active:scale-95">
+                See how it works
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 flex items-center justify-center">
+            <Image
+              src="/illustrations/hero-cloud-deploy.png"
+              alt="Developers deploying cloud apps on CodeHost"
+              width={680}
+              height={510}
+              priority
+              className="w-full max-w-lg lg:max-w-xl h-auto object-contain mix-blend-multiply animate-gentle-float"
+            />
+          </div>
         </div>
-
       </header>
 
       {/* Metrics & Highlights Bar */}
@@ -1895,7 +1908,7 @@ export default function Home() {
 
             <div className="lg:col-span-5 flex items-center justify-center">
               <Image
-                src="/illustrations/hero-cloud-deploy.png"
+                src="/illustrations/launch-first-server.png"
                 alt="Developers deploying cloud containers on CodeHost"
                 width={520}
                 height={390}
