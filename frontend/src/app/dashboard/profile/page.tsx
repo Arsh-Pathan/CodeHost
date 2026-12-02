@@ -10,14 +10,18 @@ import {
   Mail, 
   Server, 
   Shield, 
-  Loader2, 
   Key, 
   Github, 
   Award,
   ExternalLink,
   Copy,
   Check,
-  Sparkles
+  Sparkles,
+  Calendar,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  X
 } from 'lucide-react';
 import UserAvatar, { GoogleIcon } from '@/components/UserAvatar';
 import McpSetupCard from '@/components/McpSetupCard';
@@ -55,12 +59,18 @@ export default function ProfilePage() {
     qualifyingProject?: string | null;
   } | null>(null);
   const [claimingCert, setClaimingCert] = useState(false);
+  const [certError, setCertError] = useState<string | null>(null);
   const [copiedCertLink, setCopiedCertLink] = useState(false);
+  const [resendingVerify, setResendingVerify] = useState(false);
+  const [verifySent, setVerifySent] = useState(false);
 
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -119,6 +129,7 @@ export default function ProfilePage() {
 
   const handleClaimCertificate = async () => {
     setClaimingCert(true);
+    setCertError(null);
     try {
       const res = await fetchApi('/certificates/claim', { method: 'POST' });
       if (res.success && res.certificate) {
@@ -130,9 +141,22 @@ export default function ProfilePage() {
         window.open(res.certificate.certUrl || `/certificate/${res.certificate.id}`, '_blank');
       }
     } catch (err: unknown) {
-      alert(getErrorMessage(err, 'Failed to claim certificate'));
+      setCertError(getErrorMessage(err, 'Failed to claim certificate'));
     } finally {
       setClaimingCert(false);
+    }
+  };
+
+  const handleResendVerify = async () => {
+    setResendingVerify(true);
+    setCertError(null);
+    try {
+      await fetchApi('/auth/resend-verification', { method: 'POST' });
+      setVerifySent(true);
+    } catch (err: unknown) {
+      setCertError(getErrorMessage(err, 'Failed to resend verification email.'));
+    } finally {
+      setResendingVerify(false);
     }
   };
 
@@ -147,8 +171,13 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <PanelLayout user={user} projectName="Profile">
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="animate-spin text-blue-600" size={32} />
+        <div className="max-w-4xl mx-auto space-y-6 animate-pulse">
+          <div className="h-40 bg-white rounded-3xl border border-slate-200" />
+          <div className="h-44 bg-white rounded-3xl border border-slate-200" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="h-72 bg-white rounded-3xl border border-slate-200" />
+            <div className="h-72 bg-white rounded-3xl border border-slate-200" />
+          </div>
         </div>
       </PanelLayout>
     );
@@ -159,10 +188,21 @@ export default function ProfilePage() {
 
   return (
     <PanelLayout user={user} projectName="Profile">
-      <div className="max-w-4xl mx-auto space-y-8 sm:space-y-10">
+      <div className="max-w-4xl mx-auto space-y-8">
+        {certError && (
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold flex items-center justify-between gap-3">
+            <span className="flex items-center space-x-2">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{certError}</span>
+            </span>
+            <button type="button" onClick={() => setCertError(null)} className="text-rose-400 hover:text-rose-700 cursor-pointer">
+              <X size={16} />
+            </button>
+          </div>
+        )}
         
         {/* Profile Header & Avatar */}
-        <div className="bg-white rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-10 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-8 relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-8 relative overflow-hidden">
           {/* Avatar Display Frame */}
           <div className="flex flex-col items-center shrink-0">
             <UserAvatar user={user} size="xl" />
@@ -172,27 +212,41 @@ export default function ProfilePage() {
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900">{user?.name || user?.username}</h1>
             <p className="text-slate-500 font-medium text-sm">@{user?.username}</p>
 
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
               <span className="px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-widest rounded-full flex items-center">
                 <Shield size={12} className="mr-1.5" />
                 {user?.role}
               </span>
-              <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full flex items-center ${user?.emailVerified ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
-                {user?.emailVerified ? 'Email Verified' : 'Email Unverified'}
-              </span>
+              {user?.emailVerified ? (
+                <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black uppercase tracking-widest rounded-full flex items-center">
+                  Email Verified
+                </span>
+              ) : (
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-black uppercase tracking-widest rounded-full">
+                  <span>Email Unverified</span>
+                  <button
+                    type="button"
+                    onClick={handleResendVerify}
+                    disabled={resendingVerify || verifySent}
+                    className="underline hover:no-underline text-blue-700 cursor-pointer disabled:opacity-60"
+                  >
+                    {verifySent ? 'Sent!' : resendingVerify ? 'Sending...' : 'Resend'}
+                  </button>
+                </div>
+              )}
               {user?.tier && (
                 <span className="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest rounded-full border border-blue-100">
                   {user.tier} Tier
                 </span>
               )}
               {isGoogleConnected && (
-                <span className="px-3 py-1 bg-white border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-xs">
+                <span className="px-3 py-1 bg-white border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-2xs">
                   <GoogleIcon className="w-3 h-3" />
                   <span>Google Account</span>
                 </span>
               )}
               {isGithubConnected && (
-                <span className="px-3 py-1 bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-xs">
+                <span className="px-3 py-1 bg-white border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-full flex items-center gap-1.5 shadow-2xs">
                   <Github size={12} />
                   <span>GitHub Account</span>
                 </span>
@@ -254,7 +308,7 @@ export default function ProfilePage() {
                   <Link
                     href={`/certificate/${certStatus.certificate?.id || ''}`}
                     target="_blank"
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer active:scale-98"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer active:scale-[0.98]"
                   >
                     <span>View Certificate</span>
                     <ExternalLink size={14} />
@@ -293,7 +347,7 @@ export default function ProfilePage() {
 
                 <Link
                   href="/dashboard/new"
-                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shrink-0"
                 >
                   <span>Deploy a Project →</span>
                 </Link>
@@ -304,7 +358,7 @@ export default function ProfilePage() {
 
         {/* Account Details & Authentication */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs">
             <h2 className="text-sm font-black uppercase tracking-widest text-slate-900 mb-6 flex items-center">
               <User size={16} className="mr-2 text-blue-600" />
               Account Details
@@ -326,7 +380,8 @@ export default function ProfilePage() {
               </div>
               <div>
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Member Since</label>
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center space-x-3">
+                  <Calendar size={16} className="text-slate-400 shrink-0" />
                   <span className="text-sm font-bold text-slate-900">
                     {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '—'}
                   </span>
@@ -335,16 +390,16 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs flex flex-col justify-between">
             <div>
               <h2 className="text-sm font-black uppercase tracking-widest text-slate-900 mb-6 flex items-center">
-                <Key size={16} className="mr-2 text-purple-600" />
+                <Key size={16} className="mr-2 text-blue-600" />
                 Authentication
               </h2>
               <div className="space-y-4">
                 {/* Google Account Card */}
                 <div className={`p-4 rounded-2xl border flex items-center justify-between transition-all ${
-                  isGoogleConnected ? 'bg-slate-50 border-slate-200' : 'bg-slate-50/50 border-slate-100 opacity-70'
+                  isGoogleConnected ? 'bg-slate-50 border-slate-200' : 'bg-slate-50/50 border-slate-100 opacity-75'
                 }`}>
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center border border-slate-200 shadow-xs shrink-0">
@@ -353,7 +408,7 @@ export default function ProfilePage() {
                     <div>
                       <span className="text-sm font-bold text-slate-900 block">Google Account</span>
                       <span className="text-xs font-medium text-slate-500">
-                        {isGoogleConnected ? 'Connected' : 'Not Connected'}
+                        {isGoogleConnected ? 'Connected sign-in method' : 'Not linked'}
                       </span>
                     </div>
                   </div>
@@ -364,7 +419,7 @@ export default function ProfilePage() {
 
                 {/* GitHub Account Card */}
                 <div className={`p-4 rounded-2xl border flex items-center justify-between transition-all ${
-                  isGithubConnected ? 'bg-slate-50 border-slate-200' : 'bg-slate-50/50 border-slate-100 opacity-70'
+                  isGithubConnected ? 'bg-slate-50 border-slate-200' : 'bg-slate-50/50 border-slate-100 opacity-75'
                 }`}>
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center border border-slate-200 shadow-xs shrink-0">
@@ -373,7 +428,7 @@ export default function ProfilePage() {
                     <div>
                       <span className="text-sm font-bold text-slate-900 block">GitHub Account</span>
                       <span className="text-xs font-medium text-slate-500">
-                        {isGithubConnected ? 'Connected' : 'Not Connected'}
+                        {isGithubConnected ? 'Connected sign-in method' : 'Not linked'}
                       </span>
                     </div>
                   </div>
@@ -398,33 +453,72 @@ export default function ProfilePage() {
                   </div>
                 )}
                 {!user?.provider && (
-                  <input
-                    type="password"
-                    required
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="Current password"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 outline-none focus:border-blue-500"
-                  />
+                  <div>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Current Password</label>
+                    <div className="relative">
+                      <input
+                        type={showCurrentPw ? 'text' : 'password'}
+                        required
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        placeholder="Enter current password"
+                        className="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 outline-none focus:border-blue-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCurrentPw((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                        aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
+                      >
+                        {showCurrentPw ? <EyeOff size={14} /> : <Eye size={14} />}
+                      </button>
+                    </div>
+                  </div>
                 )}
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="New password (min 6 chars)"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 outline-none focus:border-blue-500"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Confirm new password"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 outline-none focus:border-blue-500"
-                />
+                <div>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">New Password</label>
+                  <div className="relative">
+                    <input
+                      type={showNewPw ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Min 6 characters"
+                      className="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 outline-none focus:border-blue-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPw((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                    >
+                      {showNewPw ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">Confirm Password</label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPw ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter new password"
+                      className="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 outline-none focus:border-blue-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPw((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      aria-label={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                    >
+                      {showConfirmPw ? <EyeOff size={14} /> : <Eye size={14} />}
+                    </button>
+                  </div>
+                </div>
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     type="button"
@@ -439,7 +533,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={passwordLoading}
-                    className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black uppercase tracking-wider transition disabled:opacity-50 cursor-pointer"
+                    className="flex-1 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition disabled:opacity-50 cursor-pointer"
                   >
                     {passwordLoading ? 'Saving...' : 'Update Password'}
                   </button>
@@ -452,7 +546,7 @@ export default function ProfilePage() {
                   setPasswordMessage(null);
                   setShowPasswordModal(true);
                 }}
-                className="mt-8 w-full py-3.5 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all cursor-pointer"
+                className="mt-8 w-full py-3.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-900 rounded-2xl text-xs font-black uppercase tracking-widest transition-all cursor-pointer shadow-2xs"
               >
                 {user?.provider ? 'Set / Change Password' : 'Change Password'}
               </button>

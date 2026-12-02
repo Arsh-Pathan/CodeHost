@@ -101,11 +101,11 @@ export function HeroDemoMockup() {
               type="button"
               onClick={handlePlayIntro}
               disabled={isPlaying}
-              className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-900 hover:bg-blue-600 disabled:opacity-60 text-white text-[10px] font-bold tracking-wide transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-1 rounded-full bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white text-[10px] font-bold tracking-wide transition-colors cursor-pointer shadow-xs"
             >
               {isPlaying ? (
                 <>
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-200 animate-ping" />
                   <span>Deploying...</span>
                 </>
               ) : hasPlayed ? (
@@ -169,18 +169,6 @@ export function HeroDemoMockup() {
 
         {/* Dashboard content area */}
         <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[340px] sm:min-h-[370px] relative">
-          {/* Floating Antigravity-style Play Intro Pill when not yet played */}
-          {!isPlaying && !hasPlayed && (
-            <button
-              type="button"
-              onClick={handlePlayIntro}
-              className="hidden sm:inline-flex items-center space-x-2.5 px-5 py-3 rounded-full bg-white text-slate-900 font-bold text-xs shadow-2xl shadow-slate-900/25 border border-slate-200 hover:scale-105 active:scale-95 transition-all absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 fill-slate-900" />
-              <span>Play intro</span>
-            </button>
-          )}
-
           {/* Left: Terminal / Console */}
           <div className="lg:col-span-7 bg-[#0A0E17] text-white p-4 sm:p-6 font-mono text-[11px] sm:text-xs leading-relaxed overflow-hidden relative flex flex-col justify-between">
             <div>
@@ -447,13 +435,13 @@ export function CodeEditorMockup() {
                 ))}
               </div>
               <div className="flex-1 overflow-x-auto whitespace-nowrap">
-                <div><span className="text-purple-600">import</span> {"{"} <span className="text-slate-800">NextResponse</span> {"}"} <span className="text-purple-600">from</span> <span className="text-amber-700">&apos;next/server&apos;</span>;</div>
+                <div><span className="text-purple-600">import</span> Link <span className="text-purple-600">from</span> <span className="text-amber-700">&apos;next/link&apos;</span>;</div>
                 <div className="h-4" />
                 <div><span className="text-purple-600">export default</span> <span className="text-blue-600">function</span> <span className="text-amber-600">Home</span>() {"{"}</div>
                 <div>  <span className="text-purple-600">return</span> (</div>
                 <div>    <span className="text-slate-400">&lt;</span><span className="text-emerald-600">main</span> <span className="text-blue-600">className</span>=<span className="text-amber-700">&quot;min-h-screen p-8&quot;</span><span className="text-slate-400">&gt;</span></div>
                 <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">h1</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Shipped with CodeHost</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">h1</span><span className="text-slate-400">&gt;</span></div>
-                <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">p</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Zero Dockerfiles or SSH.</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">p</span><span className="text-slate-400">&gt;</span></div>
+                <div>      <span className="text-slate-400">&lt;</span><span className="text-emerald-600">Link</span> <span className="text-blue-600">href</span>=<span className="text-amber-700">&quot;/docs&quot;</span><span className="text-slate-400">&gt;</span><span className="text-slate-800">Zero Dockerfiles or SSH.</span><span className="text-slate-400">&lt;/</span><span className="text-emerald-600">Link</span><span className="text-slate-400">&gt;</span></div>
                 <div>    <span className="text-slate-400">&lt;/</span><span className="text-emerald-600">main</span><span className="text-slate-400">&gt;</span></div>
                 <div>  );</div>
                 <div>{"}"}</div>

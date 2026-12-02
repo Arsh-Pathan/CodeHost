@@ -23,6 +23,7 @@ import {
 import UserAvatar from './UserAvatar';
 import CreditTopUpModal from './CreditTopUpModal';
 import { fetchApi, clearClientAuth } from '@/lib/api';
+import { useSidebarCollapsed, setSidebarCollapsed } from '@/lib/client-hooks';
 
 interface PanelLayoutProps {
   children: React.ReactNode;
@@ -33,7 +34,7 @@ interface PanelLayoutProps {
     name?: string | null;
     avatarUrl?: string | null;
     provider?: string | null;
-    tier?: string;
+    tier?: string | null;
   } | null;
   projectName?: string;
   walletBalance?: number;
@@ -49,7 +50,7 @@ export default function PanelLayout({
 }: PanelLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const isSidebarOpen = !useSidebarCollapsed();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [balance, setBalance] = useState<number>(walletBalance ?? 0);
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
@@ -62,11 +63,18 @@ export default function PanelLayout({
         setIsProfileMenuOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsProfileMenuOpen(false);
+      }
+    };
     if (isProfileMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isProfileMenuOpen]);
 
@@ -103,11 +111,21 @@ export default function PanelLayout({
   };
 
   const navItems: Array<{ name: string; icon: LucideIcon; href: string; badge?: string; disabled?: boolean }> = [
-    { name: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
-    { name: 'New Server', icon: Plus, href: '/dashboard/new' },
+    { name: 'Projects', icon: LayoutDashboard, href: '/dashboard' },
+    { name: 'New Project', icon: Plus, href: '/dashboard/new' },
     { name: 'Billing', icon: CreditCard, href: '/dashboard/billing' },
     { name: 'Refer & Earn', icon: Gift, href: '/dashboard/referrals', badge: 'Bonus' },
   ];
+
+  const isNavActive = (href: string) => {
+    if (href === '/dashboard') {
+      return pathname === '/dashboard' || Boolean(pathname?.startsWith('/dashboard/project/'));
+    }
+    if (href === '/dashboard/billing') {
+      return Boolean(pathname?.startsWith('/dashboard/billing'));
+    }
+    return pathname === href;
+  };
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-[#0F172A] selection:bg-blue-100 selection:text-blue-900 relative overflow-x-hidden">
@@ -146,16 +164,18 @@ export default function PanelLayout({
 
         <nav className="flex-1 px-3 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = isNavActive(item.href);
             const Icon = item.icon;
             
             return (
               <Link
                 key={item.name}
                 href={item.disabled ? '#' : item.href}
+                title={!isSidebarOpen ? item.name : undefined}
                 onClick={() => setIsMobileOpen(false)}
                 className={`
-                  flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all group
+                  flex items-center px-3 py-2.5 rounded-xl transition-all group
+                  ${isSidebarOpen ? 'space-x-3' : 'md:justify-center md:space-x-0 space-x-3'}
                   ${isActive 
                     ? 'bg-blue-50 text-[#2563EB] font-bold shadow-xs' 
                     : 'hover:bg-slate-50 hover:text-[#0F172A]'}
@@ -177,7 +197,7 @@ export default function PanelLayout({
         <div className="p-4 border-t border-slate-100 mt-auto">
           <div className="flex flex-col space-y-3">
             {/* Plan & Credits Status Card */}
-            {isSidebarOpen && (
+            {isSidebarOpen ? (
               <div className="p-3 bg-gradient-to-br from-blue-50/60 to-slate-50 rounded-2xl border border-blue-100/80 shadow-2xs">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 bg-blue-100/70 px-2 py-0.5 rounded-md">
@@ -188,26 +208,32 @@ export default function PanelLayout({
                     <span>{displayBalance ?? 0}</span>
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mb-2.5">
-                  {displayBalance === 0 ? '0 credits remaining. Top up to keep services running.' : `${displayBalance} compute credits available.`}
+                <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
+                  {displayBalance === 0
+                    ? 'Free tier active · Top up anytime for 24/7 uptime.'
+                    : `${displayBalance} compute credits available.`}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setIsTopUpOpen(true)}
-                  className="w-full py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-[10px] uppercase tracking-wider flex items-center justify-center space-x-1 shadow-xs transition-all cursor-pointer"
-                >
-                  <Plus size={11} />
-                  <span>Top Up Credits</span>
-                </button>
               </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsTopUpOpen(true)}
+                title={`${displayBalance ?? 0} credits — Top up`}
+                className="hidden md:flex w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 items-center justify-center transition-colors cursor-pointer"
+              >
+                <Coins size={18} className="text-amber-500" />
+              </button>
             )}
 
             {/* Clickable Profile Card & Popover Menu */}
             <div className="relative" ref={profileMenuRef}>
               <button
                 type="button"
+                aria-expanded={isProfileMenuOpen}
                 onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                className={`w-full p-2.5 sm:p-3 bg-slate-50/80 hover:bg-slate-100 rounded-2xl border border-slate-200/80 flex items-center justify-between text-left transition-all cursor-pointer group active:scale-98 ${
+                className={`w-full p-2.5 sm:p-3 bg-slate-50/80 hover:bg-slate-100 rounded-2xl border border-slate-200/80 flex items-center text-left transition-all cursor-pointer group active:scale-[0.98] ${
+                  isSidebarOpen ? 'justify-between' : 'md:justify-center justify-between'
+                } ${
                   isProfileMenuOpen ? 'ring-2 ring-blue-500/30 border-blue-500/50 bg-blue-50/40' : ''
                 }`}
               >
@@ -294,7 +320,7 @@ export default function PanelLayout({
             </div>
           </div>
           <div className={`mt-4 pt-3 border-t border-slate-100 flex flex-col items-center justify-center space-y-1.5 opacity-60 hover:opacity-100 transition-opacity ${!isSidebarOpen && 'md:hidden'}`}>
-            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center">Core hosted powered by</span>
+            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center">Core infrastructure by</span>
             <div className="flex items-center space-x-1.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/csky-logo.png" alt="CSky Developments" className="h-3.5 w-auto object-contain" />
@@ -320,7 +346,7 @@ export default function PanelLayout({
 
              {/* Desktop Collapse Toggle */}
              <button 
-                onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
+                onClick={() => setSidebarCollapsed(isSidebarOpen)} 
                 className="hidden md:flex p-2 -ml-2 text-slate-400 hover:text-[#0F172A] transition-all hover:bg-slate-100 rounded-lg cursor-pointer"
                 aria-label="Toggle sidebar"
               >
@@ -330,7 +356,9 @@ export default function PanelLayout({
               <div className="flex items-center space-x-1.5 sm:space-x-2 text-xs font-bold truncate">
                  <Link href="/dashboard" className="text-slate-400 hover:text-[#2563EB] transition shrink-0">Console</Link>
                  <ChevronRight size={12} className="text-slate-300 shrink-0" />
-                 <span className="text-[#0F172A] uppercase tracking-widest truncate max-w-[120px] sm:max-w-none">{projectName || 'General'}</span>
+                 <span className="text-[#0F172A] font-bold tracking-tight truncate max-w-[140px] sm:max-w-none">
+                   {!projectName || projectName.toLowerCase() === 'console' ? 'Projects' : projectName}
+                 </span>
               </div>
           </div>
           
@@ -353,10 +381,11 @@ export default function PanelLayout({
             </div>
 
             {user?.role === 'ADMIN' && (
-              <Link href="/admin">
-                <button className="text-[10px] font-black uppercase tracking-widest text-[#2563EB] bg-blue-50 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl hover:bg-blue-100 transition border border-blue-200 shadow-xs cursor-pointer">
-                  Admin
-                </button>
+              <Link
+                href="/admin"
+                className="text-[10px] font-black uppercase tracking-widest text-[#2563EB] bg-blue-50 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl hover:bg-blue-100 transition border border-blue-200 shadow-xs cursor-pointer"
+              >
+                Admin
               </Link>
             )}
             <Link
@@ -375,14 +404,14 @@ export default function PanelLayout({
       </main>
 
       {/* Mobile Bottom Navigation Bar (Native App Feel) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_24px_rgba(0,0,0,0.06)] pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_24px_rgba(0,0,0,0.06)] pb-[max(0.6rem,env(safe-area-inset-bottom))]">
         {[
-          { name: 'Console', icon: LayoutDashboard, href: '/dashboard' },
+          { name: 'Projects', icon: LayoutDashboard, href: '/dashboard' },
+          { name: 'New', icon: Plus, href: '/dashboard/new' },
           { name: 'Billing', icon: CreditCard, href: '/dashboard/billing' },
-          { name: 'Refer & Earn', icon: Gift, href: '/dashboard/referrals', badge: '+50' },
-          { name: 'Profile', icon: Settings, href: '/dashboard/profile' },
+          { name: 'Refer', icon: Gift, href: '/dashboard/referrals', badge: '+50' },
         ].map((tab) => {
-          const isActive = pathname === tab.href;
+          const isActive = isNavActive(tab.href);
           const Icon = tab.icon;
           return (
             <Link
@@ -395,7 +424,7 @@ export default function PanelLayout({
               <div className="relative">
                 <Icon size={19} className={isActive ? 'text-[#2563EB]' : 'text-slate-400'} />
                 {tab.badge && (
-                  <span className="absolute -top-1 -right-3.5 text-[8px] font-black bg-blue-600 text-white px-1 rounded-full leading-tight">
+                  <span className="absolute -top-1.5 -right-3 text-[8px] font-black bg-blue-600 text-white px-1 rounded-full leading-tight">
                     {tab.badge}
                   </span>
                 )}

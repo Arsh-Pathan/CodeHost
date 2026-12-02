@@ -126,6 +126,28 @@ export default function DocsPage() {
             <DocsSearch />
           </Suspense>
 
+          {/* Mobile & Tablet Section Navigation Drawer */}
+          <details className="lg:hidden mb-10 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+            <summary className="text-xs font-black uppercase tracking-widest text-slate-700 cursor-pointer flex items-center justify-between select-none">
+              <span>Jump to Section</span>
+              <span className="text-[10px] font-bold text-[#2563EB]">Tap to expand</span>
+            </summary>
+            <div className="mt-4 pt-3 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs font-semibold text-slate-600">
+              <a href="#what-is-codehost" className="hover:text-[#2563EB]">What is CodeHost?</a>
+              <a href="#getting-started" className="hover:text-[#2563EB]">Quick Start</a>
+              <a href="#authentication" className="hover:text-[#2563EB]">Authentication</a>
+              <a href="#how-to-deploy" className="hover:text-[#2563EB]">How to Deploy</a>
+              <a href="#starter-templates" className="hover:text-[#2563EB]">Starter Templates</a>
+              <a href="#managed-databases" className="hover:text-[#2563EB]">Managed Databases</a>
+              <a href="#scale-to-zero" className="hover:text-[#2563EB]">Scale-to-Zero</a>
+              <a href="#custom-domains" className="hover:text-[#2563EB]">Custom Domains</a>
+              <a href="#supported-technologies" className="hover:text-[#2563EB]">Technologies</a>
+              <a href="#mcp-server" className="hover:text-[#2563EB]">AI Agents &amp; MCP</a>
+              <a href="#billing-pricing" className="hover:text-[#2563EB]">Billing &amp; Credits</a>
+              <a href="#limits" className="hover:text-[#2563EB]">Limits &amp; Quotas</a>
+            </div>
+          </details>
+
           <div className="space-y-20">
             {/* What is CodeHost */}
             <section id="what-is-codehost">
@@ -136,7 +158,7 @@ export default function DocsPage() {
                 <h2 className="text-2xl font-black text-[#0F172A]">What is CodeHost?</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-4">
-                CodeHost is a minimalist cloud hosting platform (PaaS) designed for students and developers who want to deploy their projects online without dealing with servers, terminals, or Docker. Upload a <InlineCode>.zip</InlineCode> file of your project and get a live URL in seconds.
+                CodeHost is a minimalist cloud hosting platform (PaaS) designed for students and developers who want to deploy their projects online without dealing with servers, terminals, or Docker. Upload a <InlineCode>.zip</InlineCode> archive, connect a GitHub repository, or push directly from Claude/Cursor via MCP and get a live HTTPS URL in seconds.
               </p>
               <p className="text-slate-600 leading-relaxed">
                 Under the hood, CodeHost auto-detects your project type, generates a Docker container, builds your app, and routes traffic to it via a reverse proxy — all with zero configuration from you.

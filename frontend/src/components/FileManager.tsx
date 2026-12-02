@@ -11,9 +11,36 @@ import {
   Plus, 
   Loader2,
   RefreshCw,
-  FolderPlus
+  FolderPlus,
+  Search,
+  PanelLeftOpen,
+  X
 } from 'lucide-react';
 import { fetchApi } from '@/lib/api';
+
+function formatBytes(bytes?: number): string {
+  if (typeof bytes !== 'number' || bytes < 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function filterTree(items: FileItem[], query: string): FileItem[] {
+  if (!query) return items;
+  const q = query.toLowerCase();
+  const out: FileItem[] = [];
+  for (const item of items) {
+    if (item.type === 'directory') {
+      const children = item.children ? filterTree(item.children, query) : [];
+      if (item.name.toLowerCase().includes(q) || children.length > 0) {
+        out.push({ ...item, children });
+      }
+    } else if (item.name.toLowerCase().includes(q) || item.path.toLowerCase().includes(q)) {
+      out.push(item);
+    }
+  }
+  return out;
+}
 
 interface FileItem {
   name: string;
@@ -41,6 +68,8 @@ export default function FileManager({ projectId }: FileManagerProps) {
   const [saving, setSaving] = useState(false);
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(['']));
   const [isDeploying, setIsDeploying] = useState(false);
+  const [fileSearch, setFileSearch] = useState('');
+  const [showMobileTree, setShowMobileTree] = useState(false);
   
   // Creation States
   const [showCreateModal, setShowCreateModal] = useState<'file' | 'folder' | null>(null);
@@ -180,63 +209,124 @@ export default function FileManager({ projectId }: FileManagerProps) {
   };
 
   const renderTree = (items: FileItem[], depth = 0) => {
-    return items.map((item) => (
+    const visible = filterTree(items, fileSearch.trim());
+    return visible.map((item) => {
+      const isExpanded = Boolean(fileSearch.trim()) || expandedFolders.has(item.path);
+      return (
       <div key={item.path}>
         <div 
           className={`group flex items-center py-1.5 px-3 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors ${selectedFile === item.path ? 'bg-blue-50 text-blue-600' : 'text-slate-600'}`}
-          style={{ paddingLeft: `${depth * 16 + 12}px` }}
-          onClick={() => item.type === 'directory' ? toggleFolder(item.path) : loadFileContent(item.path)}
+          style={{ paddingLeft: `${depth * 14 + 10}px` }}
+          onClick={() => {
+            if (item.type === 'directory') {
+              toggleFolder(item.path);
+            } else {
+              void loadFileContent(item.path);
+              setShowMobileTree(false);
+            }
+          }}
         >
           {item.type === 'directory' ? (
-            expandedFolders.has(item.path) ? <ChevronDown size={14} className="mr-2" /> : <ChevronRight size={14} className="mr-2" />
+            isExpanded ? <ChevronDown size={14} className="mr-2 shrink-0" /> : <ChevronRight size={14} className="mr-2 shrink-0" />
           ) : (
-            <FileCode size={14} className={`mr-2 ${selectedFile === item.path ? 'text-blue-500' : 'text-slate-400'}`} />
+            <FileCode size={14} className={`mr-2 shrink-0 ${selectedFile === item.path ? 'text-blue-500' : 'text-slate-400'}`} />
           )}
           
-          <span className="text-sm font-medium truncate flex-1">{item.name}</span>
+          <span className="text-xs sm:text-sm font-medium truncate flex-1">{item.name}</span>
+
+          {item.type === 'file' && typeof item.size === 'number' && (
+            <span className="text-[10px] font-mono text-slate-400 mr-1.5 group-hover:hidden shrink-0">
+              {formatBytes(item.size)}
+            </span>
+          )}
           
-          <div className="hidden group-hover:flex items-center space-x-1">
-             <button 
+          <div className="hidden group-hover:flex items-center space-x-0.5 shrink-0">
+            {item.type === 'directory' && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setTargetPath(item.path);
+                  setShowCreateModal('file');
+                }}
+                className="p-1 text-slate-400 hover:text-blue-600 rounded cursor-pointer"
+                title={`New file in ${item.name}`}
+              >
+                <Plus size={12} />
+              </button>
+            )}
+            <button
+              type="button"
               onClick={(e) => { e.stopPropagation(); deleteFile(item.path); }}
-              className="p-1 text-slate-400 hover:text-red-500 rounded"
-             >
-               <Trash2 size={12} />
-             </button>
+              className="p-1 text-slate-400 hover:text-red-500 rounded cursor-pointer"
+              title={`Delete ${item.name}`}
+            >
+              <Trash2 size={12} />
+            </button>
           </div>
         </div>
         
-        {item.type === 'directory' && expandedFolders.has(item.path) && item.children && (
+        {item.type === 'directory' && isExpanded && item.children && (
           <div>{renderTree(item.children, depth + 1)}</div>
         )}
       </div>
-    ));
+      );
+    });
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex h-[600px]">
-      {/* Sidebar */}
-      <div className="w-64 border-r border-slate-100 flex flex-col">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+    <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col md:flex-row h-[620px] relative">
+      {/* Sidebar (desktop fixed width, mobile collapsible drawer) */}
+      <div className={`${showMobileTree ? 'flex absolute inset-y-0 left-0 z-20 bg-white shadow-xl' : 'hidden md:flex'} w-64 shrink-0 border-r border-slate-100 flex-col`}>
+        <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Project Files</h4>
            <div className="flex items-center space-x-1">
               <button 
+                type="button"
                 onClick={() => { setTargetPath(''); setShowCreateModal('file'); }}
-                className="p-1 hover:bg-slate-100 rounded text-slate-400" 
+                className="p-1 hover:bg-slate-100 rounded text-slate-500 cursor-pointer" 
                 title="New File"
               >
                 <Plus size={14} />
               </button>
               <button 
+                type="button"
                 onClick={() => { setTargetPath(''); setShowCreateModal('folder'); }}
-                className="p-1 hover:bg-slate-100 rounded text-slate-400" 
+                className="p-1 hover:bg-slate-100 rounded text-slate-500 cursor-pointer" 
                 title="New Folder"
               >
                 <FolderPlus size={14} />
               </button>
-              <button onClick={fetchFiles} className="p-1 hover:bg-slate-100 rounded text-slate-400" title="Refresh">
+              <button type="button" onClick={fetchFiles} className="p-1 hover:bg-slate-100 rounded text-slate-500 cursor-pointer" title="Refresh">
                 <RefreshCw size={14} />
               </button>
+              {showMobileTree && (
+                <button type="button" onClick={() => setShowMobileTree(false)} className="md:hidden p-1 hover:bg-slate-100 rounded text-slate-500 cursor-pointer" title="Close Files">
+                  <X size={14} />
+                </button>
+              )}
            </div>
+        </div>
+        <div className="px-3 py-2 border-b border-slate-100">
+          <div className="relative">
+            <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={fileSearch}
+              onChange={(e) => setFileSearch(e.target.value)}
+              placeholder="Filter files..."
+              className="w-full pl-7 pr-6 py-1.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-blue-400"
+            />
+            {fileSearch && (
+              <button
+                type="button"
+                onClick={() => setFileSearch('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X size={12} />
+              </button>
+            )}
+          </div>
         </div>
         <div className="flex-1 overflow-y-auto p-2 scrollbar-thin scrollbar-thumb-slate-200">
            {loading ? (
@@ -251,7 +341,21 @@ export default function FileManager({ projectId }: FileManagerProps) {
       </div>
 
       {/* Editor Area */}
-      <div className="flex-1 flex flex-col bg-slate-50/30">
+      <div className="flex-1 flex flex-col bg-slate-50/30 min-w-0">
+        {/* Mobile tree toggle strip */}
+        <div className="md:hidden px-4 py-2.5 bg-white border-b border-slate-100 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => setShowMobileTree(true)}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+          >
+            <PanelLeftOpen size={14} />
+            <span>Files</span>
+          </button>
+          {selectedFile && (
+            <span className="text-xs font-mono font-bold text-slate-600 truncate ml-3">{selectedFile}</span>
+          )}
+        </div>
         {statusMessage && (
           <div
             className={`px-6 py-2.5 text-xs font-bold flex items-center justify-between border-b ${
@@ -337,9 +441,23 @@ export default function FileManager({ projectId }: FileManagerProps) {
                 value={isLoadingFile ? 'Loading...' : fileLoadError ? `Error: ${fileLoadError}` : fileContent}
                 readOnly={isLoadingFile || Boolean(fileLoadError)}
                 onChange={(e) => setFileContent(e.target.value)}
-                className="absolute inset-0 w-full h-full p-8 font-mono text-sm bg-transparent outline-none resize-none text-slate-700 leading-relaxed"
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    void saveFile();
+                  }
+                }}
+                className="absolute inset-0 w-full h-full p-6 sm:p-8 font-mono text-xs sm:text-sm bg-transparent outline-none resize-none text-slate-700 leading-relaxed"
                 spellCheck={false}
               />
+            </div>
+            <div className="px-6 py-2 bg-white border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span>
+                {fileContent.split('\n').length} lines &middot; {fileContent.length} chars
+              </span>
+              <span>
+                {selectedFile.includes('.') ? selectedFile.split('.').pop()?.toUpperCase() : 'TEXT'} &middot; Ctrl+S to save
+              </span>
             </div>
           </>
         ) : (
@@ -355,7 +473,11 @@ export default function FileManager({ projectId }: FileManagerProps) {
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 animate-in fade-in duration-200">
            <div className="bg-white rounded-3xl p-8 shadow-2xl w-[400px] border border-slate-200">
               <h3 className="text-lg font-black text-slate-900 mb-2">Create New {showCreateModal === 'file' ? 'File' : 'Folder'}</h3>
-              <p className="text-xs text-slate-500 mb-6">Enter a name for your new {showCreateModal}.</p>
+              <p className="text-xs text-slate-500 mb-6">
+                {targetPath
+                  ? <>Creating inside <span className="font-mono font-bold text-slate-700">{targetPath}/</span></>
+                  : <>Enter a name for your new {showCreateModal}.</>}
+              </p>
               
               <input 
                  autoFocus

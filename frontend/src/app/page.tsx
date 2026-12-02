@@ -838,7 +838,7 @@ export default function Home() {
       </section>
 
       {/* 1-CLICK STARTER TEMPLATE MARKETPLACE */}
-      <section id="templates" className="py-16 sm:py-24 md:py-28 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-16">
+      <section id="templates" className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-16">
         <div className="text-center mb-10 sm:mb-16">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-[11px] font-black uppercase tracking-widest">
             <Rocket size={13} className="text-blue-600" />
@@ -1651,7 +1651,7 @@ export default function Home() {
              </div>
 
              {/* Pro Tier */}
-             <div className="pricing-card bg-white rounded-3xl p-7 border-2 border-blue-600 ring-4 ring-blue-500/10 shadow-xl shadow-blue-500/10 flex flex-col justify-between lg:-translate-y-1.5 transition-all relative">
+             <div className="pricing-card bg-white rounded-3xl p-7 border-2 border-blue-600 ring-4 ring-blue-500/10 shadow-xl shadow-blue-500/10 flex flex-col justify-between transition-all relative">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 bg-blue-600 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-sm">
                    Most Popular
                 </div>
@@ -1734,7 +1734,7 @@ export default function Home() {
                 <span>Hackathon Special</span>
               </div>
               <h3 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-slate-900">
-                Weekend Hackathon Pass — Just ₹49 for 72 Hours
+                Weekend Hackathon Pass — Just ₹49 for <span className="whitespace-nowrap">72 Hours</span>
               </h3>
               <p className="text-slate-600 text-xs sm:text-sm font-medium leading-relaxed">
                 Competing in a college hackathon or presenting an MVP to investors? Get instant Pro power (2 vCPUs, 512MB RAM, 5GB NVMe, up to 5 projects, +50 bonus credits, unlimited fast builds) for 3 full days with zero recurring commitments.

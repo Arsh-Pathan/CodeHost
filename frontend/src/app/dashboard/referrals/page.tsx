@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import PanelLayout from '@/components/PanelLayout';
-import { fetchApi, getErrorStatus } from '@/lib/api';
+import { fetchApi, getErrorStatus, clearClientAuth } from '@/lib/api';
 import { 
   Gift, 
   Copy, 
@@ -12,7 +12,11 @@ import {
   Users, 
   Coins, 
   Sparkles, 
-  CheckCircle2
+  CheckCircle2,
+  MessageCircle,
+  Send,
+  Mail,
+  Globe
 } from 'lucide-react';
 
 interface ReferralStats {
@@ -69,6 +73,7 @@ export default function ReferralsPage() {
       } catch (err: unknown) {
         const status = getErrorStatus(err);
         if (status === 401 || status === 403) {
+          clearClientAuth();
           router.replace('/login');
           return;
         }
@@ -115,8 +120,24 @@ export default function ReferralsPage() {
     email: `mailto:?subject=${encodeURIComponent(`Join CodeHost & get ${stats?.bonusForReferee || 25} free cloud credits`)}&body=${encodeURIComponent(promoMessage)}`,
   };
 
+  if (loading) {
+    return (
+      <PanelLayout user={user} projectName="Refer & Earn">
+        <div className="max-w-6xl mx-auto space-y-6 pb-12 animate-pulse">
+          <div className="h-16 bg-white rounded-3xl border border-slate-200" />
+          <div className="h-44 bg-white rounded-3xl border border-slate-200" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-32 bg-white rounded-3xl border border-slate-200" />
+            ))}
+          </div>
+        </div>
+      </PanelLayout>
+    );
+  }
+
   return (
-    <PanelLayout user={user}>
+    <PanelLayout user={user} projectName="Refer & Earn">
       <div className="max-w-6xl mx-auto space-y-8 pb-12">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-6">
@@ -128,7 +149,7 @@ export default function ReferralsPage() {
               <h1 className="text-2xl font-black tracking-tight text-[#0F172A]">Refer & Earn</h1>
             </div>
             <p className="text-sm font-medium text-slate-500">
-              Invite friends and colleagues to CodeHost. They get {stats?.bonusForReferee || 25} bonus credits on signup, and you earn {stats?.rewardPerReferral || 50} credits for every friend who joins.
+              Invite friends to CodeHost. They get {stats?.bonusForReferee ?? 25} bonus credits when they sign up and verify their email, and you earn {stats?.rewardPerReferral ?? 50} credits.
             </p>
           </div>
           {stats?.referredBy && (
@@ -140,7 +161,7 @@ export default function ReferralsPage() {
         </div>
 
         {/* Share Invite Link Card */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
           <div className="max-w-3xl">
             <h2 className="text-lg font-bold text-[#0F172A] mb-1">Your Personal Invite Link</h2>
             <p className="text-xs text-slate-500 mb-5">
@@ -152,14 +173,13 @@ export default function ReferralsPage() {
                 <input
                   type="text"
                   readOnly
-                  value={stats?.referralUrl || (loading ? 'Generating link...' : '')}
+                  value={stats?.referralUrl || ''}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 select-all"
                 />
               </div>
               <button
                 onClick={handleCopyLink}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow-xs cursor-pointer active:scale-98 shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition shadow-xs cursor-pointer active:scale-[0.98] shrink-0"
               >
                 {copiedLink ? (
                   <>
@@ -176,9 +196,8 @@ export default function ReferralsPage() {
 
               <button
                 onClick={handleCopyPromo}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold rounded-xl transition cursor-pointer active:scale-98 shrink-0 border border-slate-200"
-                title="Copy ready-to-paste promo message with emojis"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold rounded-xl transition cursor-pointer active:scale-[0.98] shrink-0 border border-slate-200"
+                title="Copy ready-to-paste promo message"
               >
                 {copiedPromo ? (
                   <>
@@ -195,7 +214,7 @@ export default function ReferralsPage() {
             </div>
 
             {/* Quick Share Buttons */}
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-2 flex items-center gap-1">
                 <Share2 size={13} /> Share via:
               </span>
@@ -203,47 +222,53 @@ export default function ReferralsPage() {
                 href={shareLinks.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-1.5 bg-slate-100 hover:bg-[#25D366]/10 hover:text-[#25D366] text-slate-700 text-xs font-bold rounded-lg border border-slate-200 hover:border-[#25D366]/30 transition inline-flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-slate-50 hover:bg-[#25D366]/10 hover:text-[#25D366] text-slate-700 text-xs font-bold rounded-xl border border-slate-200 hover:border-[#25D366]/30 transition inline-flex items-center gap-1.5"
               >
-                WhatsApp
+                <MessageCircle size={13} />
+                <span>WhatsApp</span>
               </a>
               <a
                 href={shareLinks.twitter}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-bold rounded-lg border border-slate-200 hover:border-slate-800 transition inline-flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-slate-50 hover:bg-blue-50 hover:text-[#2563EB] text-slate-700 text-xs font-bold rounded-xl border border-slate-200 hover:border-blue-200 transition inline-flex items-center gap-1.5"
               >
-                X (Twitter)
+                <Share2 size={13} />
+                <span>X (Twitter)</span>
               </a>
               <a
                 href={shareLinks.telegram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-1.5 bg-slate-100 hover:bg-[#0088cc]/10 hover:text-[#0088cc] text-slate-700 text-xs font-bold rounded-lg border border-slate-200 hover:border-[#0088cc]/30 transition inline-flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-slate-50 hover:bg-[#0088cc]/10 hover:text-[#0088cc] text-slate-700 text-xs font-bold rounded-xl border border-slate-200 hover:border-[#0088cc]/30 transition inline-flex items-center gap-1.5"
               >
-                Telegram
+                <Send size={13} />
+                <span>Telegram</span>
               </a>
               <a
                 href={shareLinks.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-1.5 bg-slate-100 hover:bg-[#0077b5]/10 hover:text-[#0077b5] text-slate-700 text-xs font-bold rounded-lg border border-slate-200 hover:border-[#0077b5]/30 transition inline-flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-slate-50 hover:bg-[#0077b5]/10 hover:text-[#0077b5] text-slate-700 text-xs font-bold rounded-xl border border-slate-200 hover:border-[#0077b5]/30 transition inline-flex items-center gap-1.5"
               >
-                LinkedIn
+                <Globe size={13} />
+                <span>LinkedIn</span>
               </a>
               <a
                 href={shareLinks.reddit}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-1.5 bg-slate-100 hover:bg-[#FF4500]/10 hover:text-[#FF4500] text-slate-700 text-xs font-bold rounded-lg border border-slate-200 hover:border-[#FF4500]/30 transition inline-flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-slate-50 hover:bg-[#FF4500]/10 hover:text-[#FF4500] text-slate-700 text-xs font-bold rounded-xl border border-slate-200 hover:border-[#FF4500]/30 transition inline-flex items-center gap-1.5"
               >
-                Reddit
+                <Sparkles size={13} />
+                <span>Reddit</span>
               </a>
               <a
                 href={shareLinks.email}
-                className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition inline-flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition inline-flex items-center gap-1.5"
               >
-                Email
+                <Mail size={13} />
+                <span>Email</span>
               </a>
 
               <div className="sm:ml-auto flex items-center gap-2 mt-2 sm:mt-0">
@@ -266,7 +291,7 @@ export default function ReferralsPage() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Friends Referred</span>
               <div className="p-2 bg-blue-50 text-[#2563EB] rounded-xl">
@@ -277,11 +302,11 @@ export default function ReferralsPage() {
               <div className="text-3xl font-black text-[#0F172A] tracking-tight">
                 {stats?.totalReferred ?? 0}
               </div>
-              <p className="text-xs text-slate-400 mt-1 font-medium">Successful signups</p>
+              <p className="text-xs text-slate-400 mt-1 font-medium">Verified signups</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Credits Earned</span>
               <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -296,10 +321,10 @@ export default function ReferralsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Reward / Friend</span>
-              <div className="p-2 bg-purple-50 text-purple-600 rounded-xl">
+              <div className="p-2 bg-blue-50 text-[#2563EB] rounded-xl">
                 <Sparkles size={18} />
               </div>
             </div>
@@ -307,11 +332,11 @@ export default function ReferralsPage() {
               <div className="text-3xl font-black text-[#0F172A] tracking-tight">
                 +{stats?.rewardPerReferral ?? 50}
               </div>
-              <p className="text-xs text-slate-400 mt-1 font-medium">Credits deposited instantly</p>
+              <p className="text-xs text-slate-400 mt-1 font-medium">Credited upon verification</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Friend Bonus</span>
               <div className="p-2 bg-amber-50 text-amber-600 rounded-xl">
@@ -328,43 +353,43 @@ export default function ReferralsPage() {
         </div>
 
         {/* 3 Step Visual Explainer */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
           <h2 className="text-lg font-bold text-[#0F172A] mb-6">How the Referral Program Works</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            <div className="flex flex-col space-y-2 p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <div className="flex flex-col space-y-2 p-4 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-black text-sm">
                 1
               </div>
               <h3 className="font-bold text-sm text-[#0F172A] pt-1">Send Your Invite</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Copy your referral link or share via WhatsApp, Twitter, or LinkedIn with developers, teammates, and communities.
+                Copy your referral link or share via WhatsApp, Twitter, or LinkedIn with classmates, teammates, and hackathon groups.
               </p>
             </div>
 
-            <div className="flex flex-col space-y-2 p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <div className="flex flex-col space-y-2 p-4 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-black text-sm">
                 2
               </div>
               <h3 className="font-bold text-sm text-[#0F172A] pt-1">They Get {stats?.bonusForReferee ?? 25} Credits</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                When your friend registers via email or Google/GitHub OAuth, {stats?.bonusForReferee ?? 25} free credits are credited straight to their wallet.
+                When your friend signs up and verifies their email (or joins via Google/GitHub), {stats?.bonusForReferee ?? 25} free credits unlock in their wallet.
               </p>
             </div>
 
-            <div className="flex flex-col space-y-2 p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <div className="flex flex-col space-y-2 p-4 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-sm">
                 3
               </div>
               <h3 className="font-bold text-sm text-[#0F172A] pt-1">You Earn {stats?.rewardPerReferral ?? 50} Credits</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                You immediately receive {stats?.rewardPerReferral ?? 50} credits in your wallet balance to deploy servers, run databases, or upgrade tiers with zero cost.
+                You automatically receive {stats?.rewardPerReferral ?? 50} credits in your wallet upon their verification—ready for servers, databases, or Pro upgrades.
               </p>
             </div>
           </div>
         </div>
 
         {/* Referrals History Table */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
           <div className="p-6 border-b border-slate-200 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-[#0F172A]">Referral Activity</h2>
@@ -382,7 +407,7 @@ export default function ReferralsPage() {
               </div>
               <h3 className="text-sm font-bold text-[#0F172A]">No referrals yet</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-5">
-                Share your unique link with fellow developers to earn 50 credits for every person who signs up and verifies their email!
+                Share your unique link with fellow developers to earn {stats?.rewardPerReferral ?? 50} credits for every friend who signs up and verifies their email!
               </p>
               <button
                 onClick={handleCopyLink}

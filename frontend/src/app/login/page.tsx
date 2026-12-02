@@ -7,7 +7,7 @@ import { fetchApi, getErrorMessage, notifyAuthStateChanged } from '@/lib/api';
 import { sanitizeRedirectPath } from '@/lib/utils';
 import OAuthButtons from '@/components/oauth-buttons';
 import { LogoWithText } from '@/components/Logo';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import { Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -15,11 +15,13 @@ function LoginForm() {
   const verified = searchParams.get('verified') === 'true';
   const oauthError = searchParams.get('error');
   const templateParam = searchParams.get('template') || '';
+  const refParam = searchParams.get('ref') || '';
   const safeRedirectParam = sanitizeRedirectPath(searchParams.get('redirect'));
   const resetTokenParam = searchParams.get('reset') || '';
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(oauthError ? 'OAuth sign-in failed. Please try again.' : '');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,6 +30,8 @@ function LoginForm() {
   const [forgotEmail, setForgotEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
 
   const nextDestination = templateParam
     ? `/dashboard/new?template=${encodeURIComponent(templateParam)}`
@@ -109,20 +113,20 @@ function LoginForm() {
     }
   };
 
-  const signupHref = templateParam
-    ? `/signup?template=${encodeURIComponent(templateParam)}`
-    : safeRedirectParam
-      ? `/signup?redirect=${encodeURIComponent(safeRedirectParam)}`
-      : '/signup';
+  const signupQuery = new URLSearchParams();
+  if (templateParam) signupQuery.set('template', templateParam);
+  if (safeRedirectParam) signupQuery.set('redirect', safeRedirectParam);
+  if (refParam) signupQuery.set('ref', refParam);
+  const signupHref = signupQuery.toString() ? `/signup?${signupQuery.toString()}` : '/signup';
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 pt-24 pb-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 bg-white p-8 rounded-xl shadow-sm border border-slate-100">
+      <div className="w-full max-w-md space-y-7 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
         <div>
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center mb-5">
             <LogoWithText />
           </div>
-          <h2 className="text-center text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-center text-3xl font-black tracking-tight text-slate-900">
             {mode === 'forgot'
               ? 'Reset your password'
               : mode === 'reset'
@@ -130,11 +134,11 @@ function LoginForm() {
                 : 'Sign in to your account'}
           </h2>
           {mode === 'login' && (
-            <p className="mt-2 text-center text-sm text-slate-600">
+            <p className="mt-2 text-center text-sm text-slate-500 font-medium">
               Or{' '}
               <Link
                 href={signupHref}
-                className="font-medium text-blue-600 hover:text-blue-500"
+                className="font-bold text-[#2563EB] hover:text-blue-500"
               >
                 create a new account
               </Link>
@@ -143,42 +147,42 @@ function LoginForm() {
         </div>
 
         {verified && (
-          <div className="p-3 bg-emerald-50 text-emerald-700 rounded-md text-sm text-center border border-emerald-100 font-medium">
+          <div className="p-3 bg-emerald-50 text-emerald-700 rounded-xl text-sm text-center border border-emerald-200 font-medium">
             Email verified! You can now access all features.
           </div>
         )}
 
         {notice && (
-          <div className="p-3 bg-emerald-50 text-emerald-700 rounded-md text-sm text-center border border-emerald-100 font-medium">
+          <div className="p-3 bg-emerald-50 text-emerald-700 rounded-xl text-sm text-center border border-emerald-200 font-medium">
             {notice}
           </div>
         )}
 
         {error && (
-          <div className="p-3 bg-red-50 text-red-600 rounded-md text-sm text-center">
+          <div className="p-3.5 bg-red-50 text-red-600 rounded-xl text-sm text-center border border-red-200 font-medium">
             {error}
           </div>
         )}
 
         {mode === 'login' && (
           <>
-            <OAuthButtons />
+            <OAuthButtons referralCode={refParam || undefined} />
 
-            <form className="space-y-6" onSubmit={handleSubmit}>
+            <form className="space-y-5" onSubmit={handleSubmit}>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Email or Username</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email or Username</label>
                 <input
                   type="text"
                   required
-                  className="relative block w-full rounded-md border-0 py-2.5 px-3 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:z-10 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6"
+                  className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
                   placeholder="you@example.com or username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                 />
               </div>
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-sm font-medium text-slate-700">Password</label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">Password</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -186,28 +190,39 @@ function LoginForm() {
                       setError('');
                       setNotice('');
                     }}
-                    className="text-xs font-medium text-blue-600 hover:text-blue-500 cursor-pointer"
+                    className="text-xs font-semibold text-[#2563EB] hover:text-blue-500 cursor-pointer"
                   >
                     Forgot password?
                   </button>
                 </div>
-                <input
-                  type="password"
-                  required
-                  className="relative block w-full rounded-md border-0 py-2.5 px-3 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:z-10 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    className="block w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-10 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
 
               <div>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group relative flex w-full justify-center rounded-md bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 transition"
+                  className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-xs disabled:opacity-50 transition cursor-pointer"
                 >
-                  {loading ? 'Signing in...' : 'Sign in'}
+                  {loading && <Loader2 size={16} className="animate-spin" />}
+                  <span>{loading ? 'Signing in...' : 'Sign in'}</span>
                 </button>
               </div>
             </form>
@@ -220,11 +235,11 @@ function LoginForm() {
               Enter your registered email address and we will send you a 1-hour password reset link.
             </p>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Email address</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email address</label>
               <input
                 type="email"
                 required
-                className="relative block w-full rounded-md border-0 py-2.5 px-3 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm"
+                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
                 placeholder="you@example.com"
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
@@ -233,9 +248,10 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full justify-center rounded-md bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50 transition"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 transition cursor-pointer"
             >
-              {loading ? 'Sending reset link...' : 'Send reset link'}
+              {loading && <Loader2 size={16} className="animate-spin" />}
+              <span>{loading ? 'Sending reset link...' : 'Send reset link'}</span>
             </button>
             <button
               type="button"
@@ -255,37 +271,58 @@ function LoginForm() {
         {mode === 'reset' && (
           <form className="space-y-5" onSubmit={handleResetSubmit}>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">New Password</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                maxLength={128}
-                className="relative block w-full rounded-md border-0 py-2.5 px-3 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm"
-                placeholder="Min. 6 characters"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">New Password</label>
+              <div className="relative">
+                <input
+                  type={showNewPw ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  maxLength={128}
+                  className="block w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-10 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                  placeholder="Min. 6 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPw((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                >
+                  {showNewPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Confirm New Password</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                maxLength={128}
-                className="relative block w-full rounded-md border-0 py-2.5 px-3 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm"
-                placeholder="Repeat new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Confirm New Password</label>
+              <div className="relative">
+                <input
+                  type={showConfirmPw ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  maxLength={128}
+                  className="block w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-10 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                  placeholder="Repeat new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPw((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                >
+                  {showConfirmPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full justify-center rounded-md bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50 transition"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 transition cursor-pointer"
             >
-              {loading ? 'Resetting password...' : 'Update Password'}
+              {loading && <Loader2 size={16} className="animate-spin" />}
+              <span>{loading ? 'Resetting password...' : 'Update Password'}</span>
             </button>
           </form>
         )}

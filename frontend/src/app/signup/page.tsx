@@ -7,7 +7,7 @@ import { fetchApi, getErrorMessage, notifyAuthStateChanged } from '@/lib/api';
 import { sanitizeRedirectPath } from '@/lib/utils';
 import OAuthButtons from '@/components/oauth-buttons';
 import { LogoWithText } from '@/components/Logo';
-import { Gift, CheckCircle2, Tag, ChevronDown } from 'lucide-react';
+import { Gift, CheckCircle2, Tag, ChevronDown, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 function SignupForm() {
   const router = useRouter();
@@ -22,13 +22,13 @@ function SignupForm() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState('');
   const [name, setName] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
   const [referralCode, setReferralCode] = useState(initialRef);
   const [showReferralInput, setShowReferralInput] = useState(Boolean(initialRef));
   const [acceptedTos, setAcceptedTos] = useState(true);
-  const [marketingEmails, setMarketingEmails] = useState(true);
+  const [marketingEmails, setMarketingEmails] = useState(false);
   const [referrerDetails, setReferrerDetails] = useState<{
     valid: boolean;
     referrerName?: string;
@@ -96,7 +96,6 @@ function SignupForm() {
           password, 
           username, 
           name, 
-          phoneNumber,
           referralCode: referralCode.trim() || undefined,
           acceptedTos,
           marketingEmails,
@@ -122,7 +121,7 @@ function SignupForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 pt-24 pb-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-lg space-y-7 bg-white p-8 rounded-2xl shadow-xs border border-slate-200">
+      <div className="w-full max-w-md space-y-7 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
         <div>
           <div className="flex justify-center mb-5">
             <LogoWithText />
@@ -162,69 +161,68 @@ function SignupForm() {
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           {error && (
-            <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm text-center border border-red-100 font-medium">
+            <div className="p-3.5 bg-red-50 text-red-600 rounded-xl text-sm text-center border border-red-200 font-medium">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
-              <input
-                type="text"
-                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:text-sm"
-                placeholder="John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-
-            <div className="sm:col-span-1">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username *</label>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Username *</label>
               <input
                 type="text"
                 required
-                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:text-sm"
-                placeholder="johndoe"
+                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                placeholder="arshdev"
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase())}
               />
             </div>
 
-            <div className="sm:col-span-1">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Full Name (Optional)</label>
               <input
-                type="tel"
-                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:text-sm"
-                placeholder="+1 (555) 000-0000"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
+                type="text"
+                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                placeholder="Arsh Pathan"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
               />
             </div>
 
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email address *</label>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Email address *</label>
               <input
                 type="email"
                 required
-                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:text-sm"
+                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
 
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password *</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:text-sm"
-                placeholder="Min. 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+            <div>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Password *</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  className="block w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-10 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                  placeholder="Min. 6 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -324,9 +322,10 @@ function SignupForm() {
             <button
               type="submit"
               disabled={loading}
-              className="group relative flex w-full justify-center rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-xs disabled:opacity-50 transition-all cursor-pointer"
+              className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-xs disabled:opacity-50 transition-all cursor-pointer"
             >
-              {loading ? 'Creating account...' : 'Create my account'}
+              {loading && <Loader2 size={16} className="animate-spin" />}
+              <span>{loading ? 'Creating account...' : 'Create my account'}</span>
             </button>
           </div>
         </form>
@@ -338,8 +337,8 @@ function SignupForm() {
 export default function Signup() {
   return (
     <Suspense fallback={
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
       </div>
     }>
       <SignupForm />

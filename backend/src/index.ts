@@ -241,7 +241,7 @@ io.on('connection', (socket) => {
       const [project, liveUser] = await Promise.all([
         prisma.project.findUnique({
           where: { id: projectId },
-          select: { userId: true },
+          select: { userId: true, status: true },
         }),
         getLiveUserAuthState(socket.data.userId),
       ]);
@@ -256,6 +256,13 @@ io.on('connection', (socket) => {
       }
       socket.join(`project:${projectId}`);
       logger.info(`Client ${socket.id} joined logs for ${projectId}`);
+      if (project.status === 'running') {
+        RunnerService.getStats(projectId)
+          .then((initialStats) => {
+            if (initialStats) socket.emit('stats', initialStats);
+          })
+          .catch(() => {});
+      }
     } catch {
       // Ignore transient lookup errors
     }

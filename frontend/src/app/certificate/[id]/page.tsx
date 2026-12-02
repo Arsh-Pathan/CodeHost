@@ -524,7 +524,7 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
 
             <Link
               href={referralSignupUrl}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white hover:bg-slate-100 text-[#2563EB] font-black text-sm rounded-xl shadow-sm transition transform active:scale-98 shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white hover:bg-slate-100 text-[#2563EB] font-black text-sm rounded-xl shadow-sm transition transform active:scale-[0.98] shrink-0 cursor-pointer"
             >
               <span>Deploy Free &amp; Claim 25 Credits</span>
               <ArrowRight size={16} />

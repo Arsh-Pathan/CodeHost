@@ -35,3 +35,33 @@ export function useIsMounted(): boolean {
     () => false
   );
 }
+
+const SIDEBAR_STORAGE_KEY = 'codehost_sidebar_collapsed';
+
+function subscribeSidebarState(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('storage', callback);
+  window.addEventListener('codehost-sidebar-change', callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('codehost-sidebar-change', callback);
+  };
+}
+
+export function setSidebarCollapsed(collapsed: boolean) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? '1' : '0');
+    window.dispatchEvent(new Event('codehost-sidebar-change'));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function useSidebarCollapsed(): boolean {
+  return useSyncExternalStore(
+    subscribeSidebarState,
+    () => (typeof window !== 'undefined' ? localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1' : false),
+    () => false
+  );
+}

@@ -21,7 +21,8 @@ import {
   Layers,
   ArrowLeft,
   Calendar,
-  MessageSquare
+  MessageSquare,
+  AlertTriangle
 } from 'lucide-react';
 
 interface ServiceStatus {
@@ -362,7 +363,7 @@ export default function StatusPage() {
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-semibold text-slate-400">
           <Link href="/" className="inline-flex items-center space-x-1.5 hover:text-slate-700 transition-colors">
             <ArrowLeft size={13} />
-            <span>Back to Code Host Home</span>
+            <span>Back to CodeHost Home</span>
           </Link>
           <div className="flex items-center space-x-3 self-end sm:self-auto">
             <div className="flex items-center space-x-1.5 text-slate-500">
@@ -398,7 +399,7 @@ export default function StatusPage() {
                   {allOperational ? 'All Systems Operational' : 'Partial Service Degradation'}
                 </h1>
                 <p className="text-sm font-medium text-slate-500 max-w-2xl">
-                  Real-time telemetry continuously verified across Code Host Anycast edge, Node.js API controllers, PostgreSQL clusters, and isolated student container runners.
+                  Real-time telemetry continuously verified across CodeHost Anycast edge, Node.js API controllers, PostgreSQL clusters, and isolated student container runners.
                 </p>
               </div>
             </div>
@@ -499,19 +500,38 @@ export default function StatusPage() {
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : 'bg-amber-50 text-amber-700 border border-amber-200'
                     }`}>
-                      <CheckCircle2 size={12} className={service.status === 'operational' ? 'text-emerald-600' : 'text-amber-600'} />
+                      {service.status === 'operational' ? (
+                        <CheckCircle2 size={12} className="text-emerald-600" />
+                      ) : (
+                        <AlertTriangle size={12} className="text-amber-600" />
+                      )}
                       {service.status === 'operational' ? 'Operational' : 'Degraded'}
                     </span>
                   </div>
                 </div>
 
-                {/* 90-Day Uptime Heatmap Bars */}
+                {/* 90-Day (30-Day on narrow mobile) Uptime Heatmap Bars */}
                 <div className="pt-2">
                   <div className="relative">
-                    <div className="grid grid-cols-[repeat(90,minmax(0,1fr))] gap-[2px] sm:gap-[3px] h-8 sm:h-9 items-end py-1">
+                    <div className="grid grid-cols-[repeat(30,minmax(0,1fr))] sm:grid-cols-[repeat(90,minmax(0,1fr))] gap-[3px] sm:gap-[2px] md:gap-[3px] h-8 sm:h-9 items-end py-1">
                       {service.days.map((day, idx) => (
-                        <div
+                        <button
+                          type="button"
                           key={idx}
+                          aria-label={`${day.date}: ${day.uptime}% uptime`}
+                          onClick={() =>
+                            setActiveTooltip((prev) =>
+                              prev?.serviceId === service.id && prev.dayIndex === idx
+                                ? null
+                                : {
+                                    serviceId: service.id,
+                                    dayIndex: idx,
+                                    date: day.date,
+                                    uptime: day.uptime,
+                                    status: day.status,
+                                  }
+                            )
+                          }
                           onMouseEnter={() =>
                             setActiveTooltip({
                               serviceId: service.id,
@@ -522,7 +542,7 @@ export default function StatusPage() {
                             })
                           }
                           onMouseLeave={() => setActiveTooltip(null)}
-                          className={`w-full h-full rounded-[2px] transition-all cursor-pointer hover:scale-125 hover:z-20 ${
+                          className={`${idx < 60 ? 'hidden sm:block' : 'block'} w-full h-full rounded-[2px] transition-all cursor-pointer hover:scale-125 hover:z-20 ${
                             day.status === 'operational'
                               ? 'bg-emerald-500 hover:bg-emerald-400'
                               : 'bg-amber-400 hover:bg-amber-300'
@@ -533,7 +553,12 @@ export default function StatusPage() {
 
                     {/* Tooltip Overlay */}
                     {activeTooltip && activeTooltip.serviceId === service.id && (
-                      <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 z-30 px-3 py-1.5 bg-slate-900 text-white rounded-lg text-[11px] font-mono shadow-xl pointer-events-none whitespace-nowrap">
+                      <div
+                        className="absolute -top-10 transform -translate-x-1/2 z-30 px-3 py-1.5 bg-slate-900 text-white rounded-lg text-[11px] font-mono shadow-xl pointer-events-none whitespace-nowrap"
+                        style={{
+                          left: `${Math.min(Math.max((activeTooltip.dayIndex / 89) * 100, 18), 82)}%`,
+                        }}
+                      >
                         <span className="font-bold">{activeTooltip.date}</span>: {activeTooltip.uptime}% uptime ({activeTooltip.status})
                       </div>
                     )}
@@ -541,8 +566,9 @@ export default function StatusPage() {
 
                   {/* Continuum Footer */}
                   <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-2">
-                    <span>90 days ago</span>
-                    <span className="hidden sm:inline text-slate-500 lowercase font-medium">hover over any day bar for details</span>
+                    <span className="sm:hidden">30 days ago</span>
+                    <span className="hidden sm:inline">90 days ago</span>
+                    <span className="hidden sm:inline text-slate-500 lowercase font-medium">hover or tap any day bar for details</span>
                     <span>Today</span>
                   </div>
                 </div>
@@ -629,7 +655,7 @@ export default function StatusPage() {
                 Live Connection Diagnostic Benchmark
               </h3>
               <p className="text-xs font-medium text-slate-500">
-                Run an end-to-end round-trip latency test from your browser directly to the Code Host orchestration cluster.
+                Run an end-to-end round-trip latency test from your browser directly to the CodeHost orchestration cluster.
               </p>
             </div>
 
@@ -644,25 +670,41 @@ export default function StatusPage() {
           </div>
 
           {benchmarkResult ? (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Minimum Latency</span>
-                <p className="text-2xl font-black text-[#0F172A] mt-1">{benchmarkResult.min} ms</p>
-                <span className="text-[10px] font-bold text-emerald-600">Fastest Packet</span>
+            benchmarkResult.pings.length === 0 ? (
+              <div className="p-6 bg-rose-50 rounded-2xl border border-rose-200 text-center space-y-1">
+                <p className="text-sm font-black text-rose-800 flex items-center justify-center space-x-1.5">
+                  <AlertTriangle size={16} className="text-rose-600" />
+                  <span>Benchmark Unreachable</span>
+                </p>
+                <p className="text-xs text-rose-700">
+                  All 3 diagnostic probes failed at {benchmarkResult.testedAt}. Check your network connection or API availability.
+                </p>
               </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Minimum Latency</span>
+                  <p className="text-2xl font-black text-[#0F172A] mt-1">{benchmarkResult.min} ms</p>
+                  <span className="text-[10px] font-bold text-emerald-600">Fastest Packet</span>
+                </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-blue-200 text-center shadow-xs">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-500">Average RTT</span>
-                <p className="text-2xl font-black text-blue-600 mt-1">{benchmarkResult.avg} ms</p>
-                <span className="text-[10px] font-bold text-blue-700">Excellent Client Route</span>
-              </div>
+                <div className="p-4 rounded-2xl bg-white border border-blue-200 text-center shadow-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-500">Average RTT</span>
+                  <p className="text-2xl font-black text-blue-600 mt-1">{benchmarkResult.avg} ms</p>
+                  <span className={`text-[10px] font-bold ${
+                    benchmarkResult.avg < 120 ? 'text-emerald-600' : benchmarkResult.avg < 300 ? 'text-blue-700' : 'text-amber-600'
+                  }`}>
+                    {benchmarkResult.avg < 120 ? 'Excellent Client Route' : benchmarkResult.avg < 300 ? 'Good Client Route' : 'Elevated Latency'}
+                  </span>
+                </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Peak Latency</span>
-                <p className="text-2xl font-black text-[#0F172A] mt-1">{benchmarkResult.max} ms</p>
-                <span className="text-[10px] font-bold text-slate-400">Completed at {benchmarkResult.testedAt}</span>
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Peak Latency</span>
+                  <p className="text-2xl font-black text-[#0F172A] mt-1">{benchmarkResult.max} ms</p>
+                  <span className="text-[10px] font-bold text-slate-400">Completed at {benchmarkResult.testedAt}</span>
+                </div>
               </div>
-            </div>
+            )
           ) : (
             <div className="p-6 bg-white rounded-2xl border border-dashed border-slate-200 text-center">
               <p className="text-xs font-semibold text-slate-500">
@@ -726,25 +768,30 @@ export default function StatusPage() {
           </div>
         </div>
 
-        {/* Subscribe / Stay Informed Footer Callout */}
-        <div className="bg-gradient-to-br from-slate-900 to-[#0F172A] rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xl">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-blue-400 block mb-1">
-              Real-Time Incident Notifications
-            </span>
-            <h3 className="text-lg sm:text-xl font-black tracking-tight">
-              Get notified of scheduled maintenance &amp; updates
-            </h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-xl">
-              Join the official Code Host Discord community for real-time infrastructure maintenance announcements and developer assistance.
-            </p>
+        {/* Subscribe / Stay Informed Footer Callout (Clean White Card) */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xs">
+          <div className="flex items-start space-x-4">
+            <div className="w-11 h-11 rounded-2xl bg-[#5865F2]/10 border border-[#5865F2]/20 text-[#5865F2] flex items-center justify-center shrink-0">
+              <MessageSquare size={20} />
+            </div>
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 block mb-1">
+                Real-Time Incident Notifications
+              </span>
+              <h3 className="text-lg sm:text-xl font-black tracking-tight text-slate-900">
+                Get notified of scheduled maintenance &amp; updates
+              </h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-xl">
+                Join the official CodeHost Discord community for real-time infrastructure announcements and student developer support.
+              </p>
+            </div>
           </div>
           <div className="flex items-center space-x-3 flex-shrink-0">
             <Link
               href="https://discord.gg/gsh2qpEXT4"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center space-x-2"
+              className="px-5 py-2.5 bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 flex items-center space-x-2"
             >
               <span>Join Discord</span>
               <ExternalLink size={13} />
@@ -758,30 +805,30 @@ export default function StatusPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
           <div>
             <LogoWithText className="mb-6" />
-            <p className="text-slate-400 text-sm max-w-sm">The simplest cloud platform for modern web applications. From code to live URL in under 60 seconds.</p>
+            <p className="text-slate-500 text-sm max-w-sm">The simplest cloud platform for modern web applications. From code to live URL in under 60 seconds.</p>
           </div>
           <div className="flex items-center space-x-6">
             <Link href="https://discord.gg/gsh2qpEXT4" target="_blank" rel="noopener noreferrer" aria-label="CodeHost Discord">
-              <MessageSquare className="hover:text-[#5865F2] transition-colors cursor-pointer" />
+              <MessageSquare className="text-slate-500 hover:text-[#5865F2] transition-colors cursor-pointer" />
             </Link>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto mt-20 pt-10 border-t border-slate-50 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-bold text-slate-300">
+        <div className="max-w-7xl mx-auto mt-20 pt-10 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-bold text-slate-500">
           <div className="flex flex-col md:flex-row items-center gap-4">
             <p>&copy; 2026 Arsh Pathan. All rights reserved.</p>
             <div className="hidden md:block w-px h-4 bg-slate-200"></div>
-            <div className="flex items-center space-x-1.5 text-slate-400">
-              <span>Core hosted powered by</span>
+            <div className="flex items-center space-x-1.5 text-slate-500">
+              <span>Core infrastructure by</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/csky-logo.png" alt="CSky Developments" className="h-4 w-auto inline-block object-contain" />
-              <span className="font-bold text-slate-500">CSky Developments</span>
+              <span className="font-bold text-slate-700">CSky Developments</span>
             </div>
           </div>
           <div className="flex space-x-6">
-            <Link href="/terms" className="hover:text-slate-500 transition-colors">Terms</Link>
-            <Link href="/privacy" className="hover:text-slate-500 transition-colors">Privacy</Link>
-            <Link href="/docs" className="hover:text-slate-500 transition-colors">Docs</Link>
-            <Link href="/status" className="hover:text-blue-600 transition-colors font-bold">Status</Link>
+            <Link href="/terms" className="hover:text-slate-800 transition-colors">Terms</Link>
+            <Link href="/privacy" className="hover:text-slate-800 transition-colors">Privacy</Link>
+            <Link href="/docs" className="hover:text-slate-800 transition-colors">Docs</Link>
+            <Link href="/status" className="text-blue-600 transition-colors font-bold">Status</Link>
           </div>
         </div>
       </footer>

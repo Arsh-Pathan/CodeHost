@@ -212,9 +212,9 @@ export default function McpSetupCard({
           type="button"
           onClick={() => void copyWithFeedback('config')}
           disabled={generating}
-          className={`${compact ? 'w-full py-2.5' : 'px-4 py-3'} rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50`}
+          className={`${compact ? 'w-full py-2.5' : 'px-4 py-3'} rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50`}
         >
-          {copiedType === 'config' ? <Check size={14} className="text-emerald-400" /> : <Terminal size={14} />}
+          {copiedType === 'config' ? <Check size={14} className="text-emerald-600" /> : <Terminal size={14} className="text-slate-500" />}
           <span>{copiedType === 'config' ? 'MCP JSON Copied!' : 'Copy MCP Config JSON'}</span>
         </button>
 
@@ -222,7 +222,7 @@ export default function McpSetupCard({
           type="button"
           onClick={() => void copyWithFeedback('token')}
           disabled={generating}
-          className={`${compact ? 'w-full py-2.5' : 'px-4 py-3'} rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50`}
+          className={`${compact ? 'w-full py-2.5' : 'px-4 py-3'} rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50`}
         >
           {copiedType === 'token' ? <Check size={14} className="text-emerald-600" /> : <Key size={14} />}
           <span>{copiedType === 'token' ? 'Token Copied!' : 'Copy Bearer Token'}</span>
@@ -277,7 +277,7 @@ export default function McpSetupCard({
         </button>
 
         {showPreview && (
-          <pre className="mt-2 p-3.5 rounded-2xl bg-slate-900 text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap border border-slate-800">
+          <pre className="mt-2 p-3.5 rounded-2xl bg-slate-50 text-slate-800 font-mono text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap border border-slate-200">
             {previewText}
           </pre>
         )}
