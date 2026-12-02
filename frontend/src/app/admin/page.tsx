@@ -248,6 +248,7 @@ export default function AdminPage() {
 
   // Admin Email Composer Modal state
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; from?: string } | null>(null);
   const [emailTarget, setEmailTarget] = useState<'user' | 'all' | 'marketing'>('user');
   const [emailRecipient, setEmailRecipient] = useState('');
   const [emailSubject, setEmailSubject] = useState('');
@@ -279,12 +280,13 @@ export default function AdminPage() {
       // Must succeed; if non-admin or unauthorized, will throw 401/403
       const statsRes = await fetchApi('/admin/stats');
 
-      const [healthRes, projectsRes, usersRes, metricsRes, revenueRes] = await Promise.all([
+      const [healthRes, projectsRes, usersRes, metricsRes, revenueRes, smtpRes] = await Promise.all([
         fetchApi('/admin/health').catch(() => null),
         fetchApi('/admin/projects').catch(() => ({ projects: [] })),
         fetchApi('/admin/users').catch(() => ({ users: [] })),
         fetchApi('/admin/system/metrics').catch(() => null),
         fetchApi('/admin/revenue/analytics').catch(() => null),
+        fetchApi('/admin/emails/status').catch(() => null),
       ]);
 
       if (statsRes) {
@@ -298,6 +300,7 @@ export default function AdminPage() {
       if (usersRes?.users) setUsers(usersRes.users);
       if (metricsRes) setSystemMetrics(metricsRes);
       if (revenueRes) setRevenueData(revenueRes);
+      if (smtpRes) setSmtpStatus(smtpRes);
     } catch (err: unknown) {
       const status = getErrorStatus(err);
       if (status === 403 || status === 401) {
@@ -1953,18 +1956,31 @@ export default function AdminPage() {
                             </td>
 
                             <td className="px-5 py-4 text-right">
-                              <button
-                                onClick={() => handleDeleteUser(u.id, u.email)}
-                                disabled={actionLoading === `delete-user-${u.id}`}
-                                className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-all disabled:opacity-50"
-                                title="Delete user"
-                              >
-                                {actionLoading === `delete-user-${u.id}` ? (
-                                  <Loader2 size={14} className="animate-spin" />
-                                ) : (
-                                  <Trash2 size={14} />
-                                )}
-                              </button>
+                              <div className="inline-flex items-center justify-end space-x-1.5">
+                                <button
+                                  onClick={() => {
+                                    setEmailTarget('user');
+                                    setEmailRecipient(u.email);
+                                    setIsEmailModalOpen(true);
+                                  }}
+                                  className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 transition-all cursor-pointer"
+                                  title={`Email ${u.email}`}
+                                >
+                                  <Mail size={14} />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteUser(u.id, u.email)}
+                                  disabled={actionLoading === `delete-user-${u.id}`}
+                                  className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-all disabled:opacity-50"
+                                  title="Delete user"
+                                >
+                                  {actionLoading === `delete-user-${u.id}` ? (
+                                    <Loader2 size={14} className="animate-spin" />
+                                  ) : (
+                                    <Trash2 size={14} />
+                                  )}
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -2347,8 +2363,23 @@ export default function AdminPage() {
                   <Mail size={18} />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-[#0F172A]">Send Platform Email</h3>
-                  <p className="text-[11px] text-slate-500">Uses CodeHost branded HTML email service</p>
+                  <div className="flex items-center space-x-2">
+                    <h3 className="text-base font-extrabold text-[#0F172A]">Send Platform Email</h3>
+                    {smtpStatus && (
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${
+                          smtpStatus.configured
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}
+                      >
+                        {smtpStatus.configured ? 'SMTP Active' : 'SMTP Not Configured'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Uses CodeHost branded HTML email service{smtpStatus?.from ? ` (${smtpStatus.from})` : ''}
+                  </p>
                 </div>
               </div>
               <button type="button" onClick={() => setIsEmailModalOpen(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer">

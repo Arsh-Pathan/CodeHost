@@ -6,6 +6,10 @@ export function setSocketServer(io: Server) {
   socketServer = io;
 }
 
+export function getSocketServer(): Server | null {
+  return socketServer;
+}
+
 /**
  * Disconnect all active WebSocket connections belonging to a user
  * (used upon password reset/change, admin role demotion, or user deletion).

@@ -852,6 +852,16 @@ async function executeToolCall(
         }
         const { RunnerService } = await import('../services/runner.js');
         const imageName = `codehost-project-${project.id.toLowerCase()}:${lastSuccess.id}`;
+        if (!(await RunnerService.imageExists(imageName))) {
+          return toolResult(
+            {
+              error: 'Saved container image was pruned. Call manage_project with action="redeploy" to rebuild from saved files.',
+              needsRedeploy: true,
+            },
+            true
+          );
+        }
+        await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
         await RunnerService.startContainer(project.id, lastSuccess.id, imageName);
         return toolResult({ success: true, projectId: project.id, status: 'running', liveUrl: getLiveUrl(project) });
       }

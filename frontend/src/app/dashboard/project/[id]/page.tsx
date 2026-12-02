@@ -492,11 +492,15 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
     try {
       const res = await fetchApi(`/projects/${params.id}/renew`, { method: 'POST' });
       await fetchProjectData();
-      showSuccess(
-        res?.started
-          ? 'Server started and renewed for 7 more days!'
-          : 'Server uptime timer renewed for 7 more days!'
-      );
+      if (res?.needsRedeploy) {
+        showSuccess(res.message || '7-day timer renewed. Click Redeploy to rebuild your container image.');
+      } else {
+        showSuccess(
+          res?.started
+            ? 'Server started and renewed for 7 more days!'
+            : 'Server uptime timer renewed for 7 more days!'
+        );
+      }
     } catch (err: unknown) {
       setError(getErrorMessage(err));
     } finally {

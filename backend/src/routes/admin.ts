@@ -919,6 +919,11 @@ router.post('/projects/:id/restart', async (req: AuthRequest, res) => {
         return res.status(400).json({ error: 'Container not found and no successful deployment exists to recreate.' });
       }
       const imageName = `codehost-project-${project.id.toLowerCase()}:${lastSuccess.id}`;
+      if (!(await RunnerService.imageExists(imageName))) {
+        return res.status(409).json({
+          error: 'Saved Docker image was pruned during maintenance. Redeploy the project to rebuild.',
+        });
+      }
       await RunnerService.startContainer(project.id, lastSuccess.id, imageName);
     }
 
@@ -976,6 +981,11 @@ router.post('/projects/:id/start', async (req: AuthRequest, res) => {
         return res.status(400).json({ error: 'No successful deployment available to start for this project.' });
       }
       const imageName = `codehost-project-${project.id.toLowerCase()}:${lastSuccess.id}`;
+      if (!(await RunnerService.imageExists(imageName))) {
+        return res.status(409).json({
+          error: 'Saved Docker image was pruned during maintenance. Redeploy the project to rebuild.',
+        });
+      }
       await RunnerService.startContainer(project.id, lastSuccess.id, imageName, { skipStatusEmail: true });
     }
 

@@ -4,7 +4,8 @@ import { docker, demuxDockerLogBuffer, createDockerLogDemuxer } from '@codehost/
 import { logger } from '@codehost/logger';
 import { prisma } from '@codehost/database';
 import { env, RESOURCE_TIERS } from '@codehost/config';
-import { io } from '../index.js';
+import { redis } from '@codehost/redis';
+import { getSocketServer } from '../lib/socket-registry.js';
 import { sendServerStatusEmail } from '../lib/email.js';
 import { sanitizeUserEnvVars, validateCustomDomain } from '../lib/validation.js';
 import { getEffectiveUserTier } from './billing-guard.js';
@@ -38,6 +39,26 @@ export class RunnerService {
     return this.activeLogStreams.has(projectId);
   }
 
+  public static async imageExists(imageName: string): Promise<boolean> {
+    if (!imageName) return false;
+    try {
+      await docker.getImage(imageName).inspect();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public static async containerExists(projectId: string): Promise<boolean> {
+    if (!projectId) return false;
+    try {
+      await docker.getContainer(`codehost-run-${projectId}`).inspect();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   public static async startContainer(
     projectId: string,
     deploymentId: string,
@@ -51,6 +72,8 @@ export class RunnerService {
     const emitLog = (message: string, bypassThrottle = false) => {
       const trimmed = message.trim();
       if (!trimmed) return;
+      const io = getSocketServer();
+      if (!io) return;
       if (!bypassThrottle) {
         const room = io.sockets.adapter.rooms.get(`project:${projectId}`);
         if (!room || room.size === 0) return;
@@ -84,6 +107,15 @@ export class RunnerService {
 
     let oldImageToPrune: string | null = null;
     try {
+      const hasImage = await this.imageExists(imageName);
+      if (!hasImage) {
+        const missingErr: any = new Error(
+          'Saved container image is no longer available. Click Redeploy to rebuild from your saved code.'
+        );
+        missingErr.code = 'IMAGE_MISSING';
+        throw missingErr;
+      }
+
       const containerName = `codehost-run-${projectId}`;
 
       try {
@@ -339,6 +371,8 @@ export class RunnerService {
         }
       });
 
+      await redis.del(`free-renew-warn:${projectId}`).catch(() => {});
+
       if (!options?.skipStatusEmail) {
         prisma.project.findUnique({
           where: { id: projectId },
@@ -356,6 +390,12 @@ export class RunnerService {
 
       return { containerId: container.id, port: mappedPort };
     } catch (error: any) {
+      if (error?.code === 'IMAGE_MISSING') {
+        emitLog(`> ${error.message}`, true);
+        logger.warn(`Runner skipped for project ${projectId}: missing Docker image ${imageName}`);
+        throw error;
+      }
+
       emitLog(`> Failed to launch app: ${error.message || 'Unknown error'}`, true);
       logger.error(`Runner failed for project ${projectId}`, error);
       // Clean up failed container & image if different from prior working image
@@ -366,18 +406,20 @@ export class RunnerService {
       await prisma.project.update({ where: { id: projectId }, data: { status: 'failed', containerId: null } }).catch(() => {});
       await prisma.deployment.update({ where: { id: deploymentId }, data: { status: 'failed' } }).catch(() => {});
 
-      prisma.project.findUnique({
-        where: { id: projectId },
-        include: { user: { select: { email: true } } }
-      }).then((p) => {
-        if (p?.user?.email) {
-          sendServerStatusEmail(p.user.email, {
-            projectName: p.name,
-            status: 'failed',
-            projectId: p.id
-          }).catch(() => {});
-        }
-      }).catch(() => {});
+      if (!options?.skipStatusEmail) {
+        prisma.project.findUnique({
+          where: { id: projectId },
+          include: { user: { select: { email: true } } }
+        }).then((p) => {
+          if (p?.user?.email) {
+            sendServerStatusEmail(p.user.email, {
+              projectName: p.name,
+              status: 'failed',
+              projectId: p.id
+            }).catch(() => {});
+          }
+        }).catch(() => {});
+      }
 
       throw error;
     }

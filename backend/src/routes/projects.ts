@@ -281,6 +281,13 @@ router.post('/:id/restart', async (req: AuthRequest, res) => {
     }
 
     const imageName = `codehost-project-${project.id.toLowerCase()}:${lastDeployment.id}`;
+    const hasImage = await RunnerService.imageExists(imageName);
+    if (!hasImage) {
+      return res.status(409).json({
+        error: 'Saved container image expired during maintenance. Click Redeploy to rebuild from your saved code.',
+        needsRedeploy: true,
+      });
+    }
 
     await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
     await RunnerService.startContainer(project.id, lastDeployment.id, imageName, { skipStatusEmail: true });
@@ -364,6 +371,7 @@ router.post('/:id/renew', async (req: AuthRequest, res) => {
     await redis.del(`free-renew-warn:${project.id}`).catch(() => {});
 
     let started = false;
+    let needsRedeploy = false;
     if (project.status !== 'running' && project.deployments[0]) {
       const billingCheck = await ensureProjectBillingCurrent(project.id, req.user!.id);
       if (!billingCheck.ok) {
@@ -371,8 +379,13 @@ router.post('/:id/renew', async (req: AuthRequest, res) => {
       }
       const lastDeployment = project.deployments[0];
       const imageName = `codehost-project-${project.id.toLowerCase()}:${lastDeployment.id}`;
-      await RunnerService.startContainer(project.id, lastDeployment.id, imageName, { skipStatusEmail: true });
-      started = true;
+      const hasImage = await RunnerService.imageExists(imageName);
+      if (hasImage) {
+        await RunnerService.startContainer(project.id, lastDeployment.id, imageName, { skipStatusEmail: true });
+        started = true;
+      } else {
+        needsRedeploy = true;
+      }
     }
 
     const renewedUntil = new Date(Date.now() + DEFAULT_FREE_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
@@ -385,8 +398,18 @@ router.post('/:id/renew', async (req: AuthRequest, res) => {
       }).catch(() => {});
     }
 
-    logger.info(`Project ${project.id} (${project.name}) renewed for ${DEFAULT_FREE_EXPIRY_DAYS} days (started=${started})`);
-    res.json({ success: true, renewedUntil: renewedUntil.toISOString(), started });
+    logger.info(`Project ${project.id} (${project.name}) renewed for ${DEFAULT_FREE_EXPIRY_DAYS} days (started=${started}, needsRedeploy=${needsRedeploy})`);
+    res.json({
+      success: true,
+      renewedUntil: renewedUntil.toISOString(),
+      started,
+      ...(needsRedeploy
+        ? {
+            needsRedeploy: true,
+            message: '7-day timer renewed. Click Redeploy to rebuild your container image.',
+          }
+        : {}),
+    });
   } catch (error) {
     logger.error({ error }, 'Renew project error');
     res.status(500).json({ error: 'Failed to renew project' });

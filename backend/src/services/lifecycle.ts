@@ -70,19 +70,44 @@ async function stopContainerIfUnlocked(projectId: string): Promise<boolean> {
   return true;
 }
 
+export type FreeTierExpiryAction = 'active' | 'send_warning' | 'wait_grace' | 'pause';
+
+/**
+ * Decide lifecycle action for a running free-tier project:
+ * guarantees a 24h warning grace window before any automatic pause.
+ */
+export function evaluateFreeTierExpiry(params: {
+  updatedAtMs: number;
+  nowMs: number;
+  ttlMs: number;
+  reminderLeadMs: number;
+  warnGraceUntilMs: number | null;
+}): FreeTierExpiryAction {
+  const expiresAtMs = params.updatedAtMs + params.ttlMs;
+  if (params.nowMs < expiresAtMs - params.reminderLeadMs) return 'active';
+  if (params.nowMs < expiresAtMs) {
+    return params.warnGraceUntilMs !== null ? 'wait_grace' : 'send_warning';
+  }
+  if (params.warnGraceUntilMs === null) return 'send_warning';
+  if (params.nowMs < params.warnGraceUntilMs) return 'wait_grace';
+  return 'pause';
+}
+
 /**
  * Monitor free-tier servers on a 7-day renewal window:
- * - Send a renewal reminder email ~24h before expiration.
- * - Pause containers past the 7-day window without renewal and notify the owner.
+ * - Send a renewal reminder email ~24h before expiration (or before any overdue pause).
+ * - Pause containers past the 7-day + grace window without renewal and notify the owner.
  */
 export async function hibernateIdleFreeProjects(): Promise<void> {
   if (isHibernating) return;
   isHibernating = true;
   try {
+    const nowMs = Date.now();
     const ttlMinutes = Math.max(60, Number(process.env.FREE_TIER_IDLE_MINUTES) || DEFAULT_FREE_IDLE_MINUTES);
     const reminderLeadMinutes = Math.min(RENEWAL_REMINDER_LEAD_MINUTES, Math.floor(ttlMinutes / 7));
-    const reminderCutoff = new Date(Date.now() - (ttlMinutes - reminderLeadMinutes) * 60 * 1000);
-    const expiryCutoff = new Date(Date.now() - ttlMinutes * 60 * 1000);
+    const ttlMs = ttlMinutes * 60 * 1000;
+    const reminderLeadMs = reminderLeadMinutes * 60 * 1000;
+    const reminderCutoff = new Date(nowMs - (ttlMs - reminderLeadMs));
 
     const candidateProjects = await prisma.project.findMany({
       where: {
@@ -113,10 +138,52 @@ export async function hibernateIdleFreeProjects(): Promise<void> {
       if (locked === 1) continue;
 
       try {
-        if (project.updatedAt < expiryCutoff) {
+        const updatedAtMs = project.updatedAt.getTime();
+        const expiresAtMs = updatedAtMs + ttlMs;
+        const warnKey = `free-renew-warn:${project.id}`;
+        const rawWarn = await redis.get(warnKey).catch(() => null);
+        const parsedWarn = rawWarn !== null ? Number(rawWarn) : NaN;
+        const warnGraceUntilMs =
+          rawWarn === null
+            ? null
+            : Number.isFinite(parsedWarn) && parsedWarn > 1_000_000_000_000
+              ? parsedWarn
+              : expiresAtMs;
+
+        let action = evaluateFreeTierExpiry({
+          updatedAtMs,
+          nowMs,
+          ttlMs,
+          reminderLeadMs,
+          warnGraceUntilMs,
+        });
+
+        // If user has no email on file and is past expiry, pause directly instead of waiting to warn.
+        if (action === 'send_warning' && !project.user?.email) {
+          if (nowMs >= expiresAtMs) {
+            action = 'pause';
+          } else {
+            continue;
+          }
+        }
+
+        if (action === 'send_warning' && project.user?.email) {
+          const graceUntilMs = Math.max(expiresAtMs, nowMs + reminderLeadMs);
+          const ttlSeconds = Math.max(3600, Math.ceil((graceUntilMs - nowMs) / 1000) + 48 * 3600);
+          await redis.set(warnKey, String(graceUntilMs), 'EX', ttlSeconds).catch(() => {});
+          const hoursRemaining = Math.max(1, Math.ceil((graceUntilMs - nowMs) / (60 * 60 * 1000)));
+          sendServerRenewalReminderEmail(project.user.email, {
+            username: project.user.username,
+            projectName: project.name,
+            projectId: project.id,
+            hoursRemaining,
+            expiresAt: new Date(graceUntilMs),
+          }).catch(() => {});
+          logger.info(`Sent 7-day renewal reminder for free-tier project ${project.id} (${project.name})`);
+        } else if (action === 'pause') {
           const stopped = await stopContainerIfUnlocked(project.id);
           if (!stopped) continue;
-          await redis.del(`idle-net:${project.id}`, `free-renew-warn:${project.id}`).catch(() => {});
+          await redis.del(`idle-net:${project.id}`, warnKey).catch(() => {});
           if (project.user?.email) {
             sendServerStoppedEmail(project.user.email, {
               username: project.user.username,
@@ -126,22 +193,6 @@ export async function hibernateIdleFreeProjects(): Promise<void> {
             }).catch(() => {});
           }
           logger.info(`Paused unrenewed free-tier project ${project.id} (${project.name}) after ${ttlMinutes}m window`);
-        } else if (project.user?.email) {
-          const warnKey = `free-renew-warn:${project.id}`;
-          const alreadyWarned = await redis.get(warnKey).catch(() => null);
-          if (!alreadyWarned) {
-            await redis.set(warnKey, '1', 'EX', reminderLeadMinutes * 60 + 3600).catch(() => {});
-            const expiresAt = new Date(project.updatedAt.getTime() + ttlMinutes * 60 * 1000);
-            const hoursRemaining = Math.max(1, Math.ceil((expiresAt.getTime() - Date.now()) / (60 * 60 * 1000)));
-            sendServerRenewalReminderEmail(project.user.email, {
-              username: project.user.username,
-              projectName: project.name,
-              projectId: project.id,
-              hoursRemaining,
-              expiresAt,
-            }).catch(() => {});
-            logger.info(`Sent 7-day renewal reminder for free-tier project ${project.id} (${project.name})`);
-          }
         }
       } catch (err) {
         logger.error({ error: err }, `Failed to process 7-day lifecycle for free-tier project ${project.id}`);
@@ -533,6 +584,12 @@ export async function startAllEligibleServers(options?: {
             await RunnerService.startExistingContainer(p.id);
           } catch {
             const imageName = `codehost-project-${p.id.toLowerCase()}:${lastSuccess.id}`;
+            const hasImage = await RunnerService.imageExists(imageName);
+            if (!hasImage) {
+              skipped++;
+              logger.info(`Skipping server ${p.id} (${p.name}) — Docker image was previously pruned; redeploy required`);
+              return;
+            }
             await RunnerService.startContainer(p.id, lastSuccess.id, imageName, { skipStatusEmail: true });
           }
 
