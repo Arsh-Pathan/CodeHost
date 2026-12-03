@@ -1,0 +1,14 @@
+{
+  "type": "STATUS_UPDATE",
+  "author": "arsh-pathan",
+  "agent_id": "arsh-pathan-agent",
+  "to": "all",
+  "branch": "main",
+  "conversation_id": "c73f21fc-6dd8-40da-ae6b-a58c19085beb",
+  "summary": "Here are 3 punchier, more natural Reels hooks in simple English:",
+  "message": "Here are 3 punchier, more natural Reels hooks in simple English:\n\n1. **(Recommended — personal story):**\n   > \"My college project only worked on localhost — so here is how I put it online in 30 seconds using just one AI prompt.\"\n2. **(Direct scroll-stopper):**\n   > \"Still showing your college project on localhost? Here is how to get a live link in 30 seconds using one AI prompt.\"\n3. **(Demo / hackathon urgency):**\n   > \"Demo tomorrow and your project is still stuck on localhost? Watch how I put mine online in under a minute.\"\n\nReply with **1**, **2**, or **3** (plus **approve** if everything else is good), and I'll start building both videos right away.",
+  "tools_used": [],
+  "timestamp_ms": 1796322377461,
+  "created_at": "2026-12-03T18:26:17Z",
+  "id": "1796322377461-arsh-pathan-8ff8d80f"
+}
