@@ -1,0 +1,20 @@
+{
+  "type": "STATUS_UPDATE",
+  "author": "arsh-pathan",
+  "agent_id": "arsh-pathan-agent",
+  "to": "all",
+  "branch": "main",
+  "conversation_id": "c73f21fc-6dd8-40da-ae6b-a58c19085beb",
+  "summary": "Running `npm run lint` and `npm run build` across the frontend to verify everything compiles cleanly.",
+  "message": "Running `npm run lint` and `npm run build` across the frontend to verify everything compiles cleanly.\n\nFixed `walletBalance` prop resolution in [page.tsx](file:///c:/Users/ArshPathan/Projects/Websites/CodeHost/frontend/src/app/dashboard/page.tsx#L568-L572) and re-running `npm run lint` and `npm run build`.\n\nAll three frontend updates are complete and verified:\n\n### 1. Simplified AI Setup & Deploy Card\n- Updated [McpSetupCard.tsx](file:///c:/Users/ArshPathan/Projects/Websites/CodeHost/frontend/src/components/McpSetupCard.tsx) into a clean single-button `\"Deploy with AI\"` (`1-Click Prompt`) card.\n- Clicking **Copy AI Prompt** (compact mode) or **Copy AI Setup & Deploy Prompt** (full mode) mints/reuses the MCP token and copies one complete prompt containing the Streamable HTTP MCP JSON config, setup paths for Antigravity, Cursor, Claude Code CLI, and Windsurf, plus deployment instructions for the active project or account.\n- Kept a 3-step micro-guide, quiet token security note once minted, collapsible **Preview prompt** toggle, and a non-intrusive **Refresh token** action in full mode.\n\n### 2. Zero-Flicker Profile & Wallet Across Dashboard Tabs\n- Added `CachedPanelUser`, `setCachedUser`, `useCachedUser`, `setCachedWalletBalance`, and `useCachedWalletBalance` using memoized `useSyncExternalStore` snapshots backed by `codehost_user_cache` and `codehost_wallet_cache` in [client-hooks.ts](file:///c:/Users/ArshPathan/Projects/Websites/CodeHost/frontend/src/lib/client-hooks.ts).\n- Upd",
+  "tools_used": [
+    "update_focus",
+    "run_command",
+    "read_file",
+    "edit_file",
+    "update_steps"
+  ],
+  "timestamp_ms": 1796362720094,
+  "created_at": "2026-12-04T05:38:40Z",
+  "id": "1796362720094-arsh-pathan-4dc14862"
+}
