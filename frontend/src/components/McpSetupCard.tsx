@@ -3,14 +3,9 @@
 import React, { useState } from 'react';
 import {
   Sparkles,
-  Copy,
   Check,
-  Key,
-  Eye,
-  EyeOff,
   Loader2,
   RefreshCw,
-  Terminal,
   ChevronDown,
   ChevronUp,
   ShieldAlert,
@@ -32,8 +27,7 @@ export default function McpSetupCard({
 
   const [mcpToken, setMcpToken] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
-  const [showToken, setShowToken] = useState(false);
-  const [copiedType, setCopiedType] = useState<'prompt' | 'config' | 'token' | null>(null);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +53,7 @@ export default function McpSetupCard({
       return sessionToken;
     }
 
-    setError('Please sign in again to generate an MCP token.');
+    setError('Please sign in again to prepare your AI setup prompt.');
     return null;
   };
 
@@ -81,62 +75,64 @@ export default function McpSetupCard({
 
   const buildAgentPrompt = (token: string) => {
     const configBlock = buildConfigJson(token);
-    if (projectId && projectName) {
-      return [
-        `Set up the CodeHost MCP server (if not already configured) and deploy this workspace to my CodeHost project "${projectName}" (projectId: "${projectId}").`,
-        '',
-        '1. MCP Server Configuration (Streamable HTTP):',
-        `   - URL: ${mcpEndpoint}`,
-        `   - Header: Authorization: Bearer ${token}`,
-        '',
-        '   Add this to your MCP config (e.g. ~/.gemini/antigravity/mcp_config.json, ~/.cursor/mcp.json, claude_desktop_config.json, or .mcp.json):',
-        '```json',
-        configBlock,
-        '```',
-        '',
-        '2. Deploy Instructions:',
-        `   - Use the \`write_project_files\` MCP tool with \`projectId: "${projectId}"\` to upload the project source files (skip node_modules, .git, .next, dist, and .env secrets).`,
-        `   - Call \`deploy_files\` with \`projectId: "${projectId}"\` to build and launch the container.`,
-        `   - Call \`get_project_logs\` with \`projectId: "${projectId}"\` to monitor build progress and verify the app starts cleanly.`,
-        `   - Once running, confirm the live URL: https://${projectName.toLowerCase()}.code-host.online`,
-      ].join('\n');
-    }
-
-    return [
-      'Set up the CodeHost MCP server (if not already configured) and deploy this project to CodeHost.',
-      '',
-      '1. MCP Server Configuration (Streamable HTTP):',
-      `   - URL: ${mcpEndpoint}`,
+    const setupSection = [
+      '1. Connect CodeHost MCP (skip if the `codehost` MCP tools are already connected):',
+      `   - Streamable HTTP URL: ${mcpEndpoint}`,
       `   - Header: Authorization: Bearer ${token}`,
       '',
-      '   Add this to your MCP config (e.g. ~/.gemini/antigravity/mcp_config.json, ~/.cursor/mcp.json, claude_desktop_config.json, or .mcp.json):',
+      '   Add this server to your coding agent MCP config if needed:',
+      '   - Antigravity: ~/.gemini/antigravity/mcp_config.json',
+      '   - Cursor: ~/.cursor/mcp.json (or project .cursor/mcp.json)',
+      `   - Claude Code CLI: claude mcp add --transport http codehost ${mcpEndpoint} --header "Authorization: Bearer ${token}" (or .mcp.json)`,
+      '   - Windsurf: ~/.codeium/windsurf/mcp_config.json',
+      '',
       '```json',
       configBlock,
       '```',
       '',
-      '2. Deploy Instructions:',
-      '   - Call `list_projects` to see existing projects, or call `create_project` (with a unique lowercase subdomain name and tier="free") to create one.',
-      '   - Either call `deploy_github` if deploying a public GitHub repo, OR upload local workspace files with `write_project_files` (excluding node_modules, .git, .next, dist, and .env) followed by `deploy_files`.',
-      '   - Call `get_project_logs` to monitor the build and confirm the container is healthy and live.',
+      '   Security: Keep this token private and never commit it to Git.',
+    ];
+
+    if (projectId && projectName) {
+      const liveUrl = `https://${projectName.toLowerCase()}.code-host.online`;
+      return [
+        `Connect CodeHost MCP (if not already set up) and deploy this workspace to my CodeHost project "${projectName}" (projectId: "${projectId}").`,
+        '',
+        ...setupSection,
+        '',
+        '2. Deploy Workspace:',
+        `   - Call \`write_project_files\` with \`projectId: "${projectId}"\` to upload the project source files (skip node_modules, .git, .next, dist, build, __pycache__, and .env files).`,
+        `   - Call \`deploy_files\` with \`projectId: "${projectId}"\` to build and launch the container.`,
+        `   - Call \`get_project_logs\` with \`projectId: "${projectId}"\` to verify the app starts cleanly.`,
+        `   - Once live, share the URL: ${liveUrl}`,
+      ].join('\n');
+    }
+
+    return [
+      'Connect CodeHost MCP (if not already set up) and deploy this project to CodeHost.',
+      '',
+      ...setupSection,
+      '',
+      '2. Deploy Workspace:',
+      '   - Call `list_projects` to view existing projects, or call `create_project` with a unique lowercase slug `name` and `tier: "free"` to create one.',
+      '   - Upload this workspace with `write_project_files` (skip node_modules, .git, .next, dist, build, __pycache__, and .env files) and call `deploy_files`, OR call `deploy_github` for a public GitHub repository.',
+      '   - Call `get_project_logs` to monitor startup and return the live `https://<name>.code-host.online` URL.',
     ].join('\n');
   };
 
-  const copyWithFeedback = async (type: 'prompt' | 'config' | 'token', forceRefresh = false) => {
+  const handleCopyPrompt = async (forceRefresh = false) => {
     const token = await mintOrReuseToken(forceRefresh);
     if (!token) return;
 
-    const text =
-      type === 'prompt'
-        ? buildAgentPrompt(token)
-        : type === 'config'
-          ? buildConfigJson(token)
-          : token;
-
-    await navigator.clipboard.writeText(text);
-    setCopiedType(type);
-    setTimeout(() => {
-      setCopiedType((prev) => (prev === type ? null : prev));
-    }, 2500);
+    try {
+      await navigator.clipboard.writeText(buildAgentPrompt(token));
+      setCopiedPrompt(true);
+      setTimeout(() => {
+        setCopiedPrompt(false);
+      }, 2800);
+    } catch {
+      setError('Clipboard permission blocked. Use Preview prompt below to copy manually.');
+    }
   };
 
   const previewText = buildAgentPrompt(mcpToken || 'YOUR_90_DAY_MCP_TOKEN');
@@ -149,39 +145,33 @@ export default function McpSetupCard({
           : 'bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5'
       }
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start space-x-3">
-          {!compact && (
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <Sparkles size={20} />
-            </div>
-          )}
-          <div>
-            <div className="flex items-center space-x-2">
-              <h3 className={compact ? 'text-xs font-black uppercase tracking-widest text-slate-900' : 'text-sm font-black uppercase tracking-widest text-slate-900'}>
-                AI Agent &amp; MCP Deployment
-              </h3>
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100">
-                90-Day Token
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Copy a ready-to-paste prompt for Cursor, Claude Code, Antigravity, or Windsurf to connect MCP and deploy automatically.
-            </p>
-          </div>
-        </div>
-
+      <div className="flex items-start space-x-3">
         {!compact && (
-          <button
-            type="button"
-            onClick={() => void mintOrReuseToken(true)}
-            disabled={generating}
-            className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer shrink-0 self-start sm:self-auto disabled:opacity-50"
-          >
-            {generating ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-            <span>{mcpToken ? 'Regenerate Token' : 'Generate Token'}</span>
-          </button>
+          <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <Sparkles size={20} />
+          </div>
         )}
+        <div className="min-w-0">
+          <div className="flex items-center flex-wrap gap-2">
+            <h3
+              className={
+                compact
+                  ? 'text-xs font-black uppercase tracking-widest text-slate-900'
+                  : 'text-sm font-black uppercase tracking-widest text-slate-900'
+              }
+            >
+              Deploy with AI
+            </h3>
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100">
+              1-Click Prompt
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+            {projectId && projectName
+              ? 'Paste one prompt into Antigravity, Cursor, or Claude Code — setup and deployment are both included.'
+              : 'Paste one prompt into Antigravity, Cursor, or Claude Code to connect CodeHost and deploy projects.'}
+          </p>
+        </div>
       </div>
 
       {error && (
@@ -190,94 +180,76 @@ export default function McpSetupCard({
         </div>
       )}
 
-      {/* Primary Action Buttons */}
-      <div className={compact ? 'space-y-2' : 'flex flex-wrap items-center gap-2.5'}>
-        <button
-          type="button"
-          onClick={() => void copyWithFeedback('prompt')}
-          disabled={generating}
-          className={`${compact ? 'w-full py-3' : 'px-5 py-3'} rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-blue-500/15 transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50`}
-        >
-          {generating ? (
+      {/* Single Primary Copy Prompt Action */}
+      <button
+        type="button"
+        onClick={() => void handleCopyPrompt(false)}
+        disabled={generating}
+        className={`w-full ${compact ? 'py-3 px-4' : 'py-3.5 px-5'} rounded-xl ${
+          copiedPrompt
+            ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-500/20'
+            : 'bg-blue-600 hover:bg-blue-500 shadow-blue-500/15'
+        } text-white text-xs font-black uppercase tracking-wider shadow-md transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50`}
+      >
+        {generating ? (
+          <>
             <Loader2 size={15} className="animate-spin" />
-          ) : copiedType === 'prompt' ? (
+            <span>Preparing Prompt...</span>
+          </>
+        ) : copiedPrompt ? (
+          <>
             <Check size={15} />
-          ) : (
+            <span>Copied! Paste in your AI chat</span>
+          </>
+        ) : (
+          <>
             <Sparkles size={15} />
-          )}
-          <span>{copiedType === 'prompt' ? 'Prompt + Token Copied!' : 'Copy Prompt for Coding Agent'}</span>
-        </button>
+            <span>{compact ? 'Copy AI Prompt' : 'Copy AI Setup & Deploy Prompt'}</span>
+          </>
+        )}
+      </button>
 
-        <button
-          type="button"
-          onClick={() => void copyWithFeedback('config')}
-          disabled={generating}
-          className={`${compact ? 'w-full py-2.5' : 'px-4 py-3'} rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50`}
-        >
-          {copiedType === 'config' ? <Check size={14} className="text-emerald-600" /> : <Terminal size={14} className="text-slate-500" />}
-          <span>{copiedType === 'config' ? 'MCP JSON Copied!' : 'Copy MCP Config JSON'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => void copyWithFeedback('token')}
-          disabled={generating}
-          className={`${compact ? 'w-full py-2.5' : 'px-4 py-3'} rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50`}
-        >
-          {copiedType === 'token' ? <Check size={14} className="text-emerald-600" /> : <Key size={14} />}
-          <span>{copiedType === 'token' ? 'Token Copied!' : 'Copy Bearer Token'}</span>
-        </button>
+      {/* Compact 3-step micro-guide */}
+      <div className="grid grid-cols-3 gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl p-2 text-[11px] font-semibold text-slate-600 text-center">
+        <span className="truncate">1. Copy prompt</span>
+        <span className="truncate border-x border-slate-200/80 px-1">2. Paste in AI chat</span>
+        <span className="truncate">3. Press Enter</span>
       </div>
 
-      {/* Masked Token Display */}
       {mcpToken && (
-        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-              MCP Bearer Token (Expires in 90 days)
-            </span>
-            <div className="flex items-center space-x-2">
-              <button
-                type="button"
-                onClick={() => setShowToken((v) => !v)}
-                className="text-xs font-bold text-slate-500 hover:text-slate-900 flex items-center space-x-1 cursor-pointer"
-              >
-                {showToken ? <EyeOff size={13} /> : <Eye size={13} />}
-                <span>{showToken ? 'Hide' : 'Reveal'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void copyWithFeedback('token')}
-                className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center space-x-1 cursor-pointer"
-              >
-                {copiedType === 'token' ? <Check size={13} /> : <Copy size={13} />}
-                <span>Copy</span>
-              </button>
-            </div>
-          </div>
-          <div className="font-mono text-xs text-slate-800 bg-white px-3 py-2 rounded-xl border border-slate-200 break-all select-all">
-            {showToken ? mcpToken : `${mcpToken.slice(0, 14)}${'•'.repeat(24)}${mcpToken.slice(-8)}`}
-          </div>
-          <p className="text-[11px] text-amber-700 font-medium flex items-center space-x-1.5">
-            <ShieldAlert size={13} className="shrink-0" />
-            <span>Keep this token private—treat it like a password and never commit it to Git.</span>
-          </p>
-        </div>
+        <p className="text-[11px] text-slate-500 flex items-center space-x-1.5">
+          <ShieldAlert size={13} className="shrink-0 text-amber-600" />
+          <span>Includes your private 90-day setup token — paste only in your AI agent and never commit to Git.</span>
+        </p>
       )}
 
-      {/* Prompt Preview Toggle */}
+      {/* Prompt Preview & Optional Quiet Token Refresh */}
       <div>
-        <button
-          type="button"
-          onClick={() => setShowPreview((v) => !v)}
-          className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
-        >
-          {showPreview ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          <span>{showPreview ? 'Hide Agent Prompt Preview' : 'Preview Agent Prompt'}</span>
-        </button>
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setShowPreview((v) => !v)}
+            className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
+          >
+            {showPreview ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            <span>{showPreview ? 'Hide prompt' : 'Preview prompt'}</span>
+          </button>
+
+          {!compact && mcpToken && (
+            <button
+              type="button"
+              onClick={() => void handleCopyPrompt(true)}
+              disabled={generating}
+              className="inline-flex items-center space-x-1 text-xs font-bold text-slate-500 hover:text-blue-600 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={12} className={generating ? 'animate-spin' : ''} />
+              <span>Refresh token</span>
+            </button>
+          )}
+        </div>
 
         {showPreview && (
-          <pre className="mt-2 p-3.5 rounded-2xl bg-slate-50 text-slate-800 font-mono text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap border border-slate-200">
+          <pre className="mt-2 p-3.5 max-h-64 overflow-y-auto rounded-2xl bg-slate-50 text-slate-800 font-mono text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap border border-slate-200">
             {previewText}
           </pre>
         )}

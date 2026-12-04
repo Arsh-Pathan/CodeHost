@@ -18,6 +18,9 @@ import {
   useHasAuthToken,
   useIsMounted,
   useMinuteClock,
+  setCachedUser,
+  setCachedWalletBalance,
+  useCachedWalletBalance,
 } from '@/lib/client-hooks';
 import PanelLayout from '@/components/PanelLayout';
 import CreditTopUpModal from '@/components/CreditTopUpModal';
@@ -46,7 +49,9 @@ export default function Dashboard() {
   const [projects, setProjects] = useState<DashboardProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [walletBalance, setWalletBalance] = useState<number | undefined>(undefined);
+  const cachedWalletBalance = useCachedWalletBalance();
+  const resolvedWalletBalance = walletBalance ?? cachedWalletBalance ?? 0;
 
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
   const [topUpInitialCredits, setTopUpInitialCredits] = useState<number | undefined>(undefined);
@@ -100,10 +105,11 @@ export default function Dashboard() {
       setProjects(projData.projects);
       if (walletData?.wallet?.balance !== undefined) {
         setWalletBalance(walletData.wallet.balance);
+        setCachedWalletBalance(walletData.wallet.balance);
       }
 
       if (typeof window !== 'undefined') {
-        localStorage.setItem('codehost_user_cache', JSON.stringify(meData.user));
+        setCachedUser(meData.user);
         if (effectiveScope === 'mine') {
           localStorage.setItem('codehost_projects_cache', JSON.stringify(projData.projects));
         }
@@ -145,7 +151,10 @@ export default function Dashboard() {
             setProjects(JSON.parse(cachedProjects));
           }
           if (cachedWallet) {
-            setWalletBalance(JSON.parse(cachedWallet)?.balance ?? 0);
+            const parsedBal = JSON.parse(cachedWallet)?.balance;
+            if (typeof parsedBal === 'number') {
+              setWalletBalance(parsedBal);
+            }
           }
         } catch {
           // Ignore JSON parse errors
@@ -225,7 +234,7 @@ export default function Dashboard() {
 
   const handleUnlockSlot = async () => {
     setBannerError('');
-    if (walletBalance < 25) {
+    if (resolvedWalletBalance < 25) {
       openTopUpModal(50);
       return;
     }
@@ -235,9 +244,12 @@ export default function Dashboard() {
       const data = await fetchApi('/billing/unlock-slot', { method: 'POST' });
       if (typeof data?.balance === 'number') {
         setWalletBalance(data.balance);
+        setCachedWalletBalance(data.balance);
       }
       if (typeof data?.serverLimit === 'number' && user) {
-        setUser({ ...user, serverLimit: data.serverLimit });
+        const updatedUser = { ...user, serverLimit: data.serverLimit };
+        setUser(updatedUser);
+        setCachedUser(updatedUser);
       }
       showNotice('Unlocked +1 server slot. You can now create a new server.');
     } catch (err: unknown) {
@@ -556,7 +568,7 @@ export default function Dashboard() {
             <OverviewMetricsBar
               projects={projects}
               serverLimit={serverLimit}
-              walletBalance={walletBalance}
+              walletBalance={resolvedWalletBalance}
               unlockingSlot={unlockingSlot}
               onUnlockSlot={handleUnlockSlot}
               onOpenTopUp={() => openTopUpModal(100)}

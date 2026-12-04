@@ -25,7 +25,14 @@ import {
 import UserAvatar from './UserAvatar';
 import CreditTopUpModal from './CreditTopUpModal';
 import { fetchApi, clearClientAuth } from '@/lib/api';
-import { useSidebarCollapsed, setSidebarCollapsed } from '@/lib/client-hooks';
+import {
+  useSidebarCollapsed,
+  setSidebarCollapsed,
+  useCachedUser,
+  setCachedUser,
+  useCachedWalletBalance,
+  setCachedWalletBalance,
+} from '@/lib/client-hooks';
 
 interface PanelLayoutProps {
   children: React.ReactNode;
@@ -60,11 +67,27 @@ export default function PanelLayout({
   const pathname = usePathname();
   const router = useRouter();
   const isSidebarOpen = !useSidebarCollapsed();
+  const cachedUser = useCachedUser();
+  const cachedBalance = useCachedWalletBalance();
+  const effectiveUser = user ?? cachedUser;
+  const hasEffectiveUser = Boolean(effectiveUser);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [balance, setBalance] = useState<number>(walletBalance ?? 0);
+  const [balance, setBalance] = useState<number | null>(null);
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (user) {
+      setCachedUser(user);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (walletBalance !== undefined) {
+      setCachedWalletBalance(walletBalance);
+    }
+  }, [walletBalance]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -87,22 +110,24 @@ export default function PanelLayout({
     };
   }, [isProfileMenuOpen]);
 
-  const displayBalance = walletBalance !== undefined ? walletBalance : balance;
+  const displayBalance: number | null = walletBalance !== undefined ? walletBalance : (balance ?? cachedBalance);
 
   useEffect(() => {
-    if (user && walletBalance === undefined) {
+    if (hasEffectiveUser && walletBalance === undefined) {
       fetchApi('/billing/wallet')
         .then((data) => {
           if (data?.wallet?.balance !== undefined) {
             setBalance(data.wallet.balance);
+            setCachedWalletBalance(data.wallet.balance);
           }
         })
         .catch(() => {});
     }
-  }, [user, walletBalance]);
+  }, [hasEffectiveUser, walletBalance]);
 
   const handleTopUpSuccess = (newBalance: number) => {
     setBalance(newBalance);
+    setCachedWalletBalance(newBalance);
     onBalanceUpdate?.(newBalance);
   };
 
@@ -184,7 +209,7 @@ export default function PanelLayout({
     );
   };
 
-  const tierLabel = user?.tier ? user.tier.toUpperCase() : 'FREE';
+  const tierLabel = effectiveUser ? (effectiveUser.tier || 'FREE').toUpperCase() : null;
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] flex font-sans text-[#0F172A] selection:bg-blue-100 selection:text-blue-900 relative overflow-x-hidden">
@@ -260,19 +285,31 @@ export default function PanelLayout({
           {isSidebarOpen ? (
             <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 bg-white border border-slate-200/90 px-1.5 py-0.5 rounded-md">
-                  {tierLabel}
-                </span>
-                <div className="flex items-center space-x-1 text-slate-900 font-mono font-bold text-xs tabular-nums">
-                  <Coins size={12} className="text-amber-500 fill-amber-500 shrink-0" />
-                  <span>{displayBalance ?? 0}</span>
-                  <span className="text-[10px] font-medium text-slate-400">cr</span>
-                </div>
+                {tierLabel ? (
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-700 bg-white border border-slate-200/90 px-1.5 py-0.5 rounded-md">
+                    {tierLabel}
+                  </span>
+                ) : (
+                  <span className="h-5 w-11 rounded-md bg-slate-200/80 animate-pulse" aria-hidden="true" />
+                )}
+                {displayBalance !== null ? (
+                  <div className="flex items-center space-x-1 text-slate-900 font-mono font-bold text-xs tabular-nums">
+                    <Coins size={12} className="text-amber-500 fill-amber-500 shrink-0" />
+                    <span>{displayBalance}</span>
+                    <span className="text-[10px] font-medium text-slate-400">cr</span>
+                  </div>
+                ) : (
+                  <span className="h-4 w-12 rounded bg-slate-200/80 animate-pulse" aria-hidden="true" />
+                )}
               </div>
               <div className="mt-2.5 flex items-center justify-between text-[11px]">
-                <span className="text-slate-500 truncate">
-                  {displayBalance === 0 ? 'Free tier active' : 'Prepaid wallet'}
-                </span>
+                {displayBalance !== null ? (
+                  <span className="text-slate-500 truncate">
+                    {displayBalance === 0 ? 'Free tier active' : 'Prepaid wallet'}
+                  </span>
+                ) : (
+                  <span className="h-3.5 w-20 rounded bg-slate-200/80 animate-pulse" aria-hidden="true" />
+                )}
                 <button
                   type="button"
                   onClick={() => setIsTopUpOpen(true)}
@@ -286,7 +323,7 @@ export default function PanelLayout({
             <button
               type="button"
               onClick={() => setIsTopUpOpen(true)}
-              title={`${displayBalance ?? 0} credits — Top up`}
+              title={displayBalance !== null ? `${displayBalance} credits — Top up` : 'Top up credits'}
               className="hidden md:flex w-full py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 items-center justify-center transition-colors cursor-pointer"
             >
               <Coins size={16} className="text-amber-500 fill-amber-500" />
@@ -304,15 +341,27 @@ export default function PanelLayout({
               } ${isProfileMenuOpen ? 'ring-2 ring-blue-500/20 border-blue-500/40' : ''}`}
             >
               <div className="flex items-center space-x-2.5 min-w-0">
-                <UserAvatar user={user} size="sm" />
-                <div className={`flex flex-col min-w-0 ${!isSidebarOpen && 'md:hidden'}`}>
-                  <span className="text-xs font-semibold text-slate-900 truncate group-hover:text-[#2563EB] transition-colors">
-                    {user?.name || user?.username || 'Developer'}
-                  </span>
-                  <span className="text-[11px] text-slate-400 truncate">
-                    {user?.email}
-                  </span>
-                </div>
+                {effectiveUser ? (
+                  <>
+                    <UserAvatar user={effectiveUser} size="sm" />
+                    <div className={`flex flex-col min-w-0 ${!isSidebarOpen && 'md:hidden'}`}>
+                      <span className="text-xs font-semibold text-slate-900 truncate group-hover:text-[#2563EB] transition-colors">
+                        {effectiveUser.name || effectiveUser.username}
+                      </span>
+                      <span className="text-[11px] text-slate-400 truncate">
+                        {effectiveUser.email}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-8 h-8 rounded-full bg-slate-200/80 animate-pulse shrink-0" aria-hidden="true" />
+                    <div className={`flex flex-col gap-1.5 min-w-0 ${!isSidebarOpen && 'md:hidden'}`}>
+                      <span className="h-3.5 w-24 rounded bg-slate-200/80 animate-pulse" aria-hidden="true" />
+                      <span className="h-2.5 w-32 rounded bg-slate-200/70 animate-pulse" aria-hidden="true" />
+                    </div>
+                  </>
+                )}
               </div>
               <div className={`text-slate-400 group-hover:text-slate-600 transition-colors ${!isSidebarOpen && 'md:hidden'}`}>
                 <ChevronRight
@@ -325,18 +374,32 @@ export default function PanelLayout({
             {isProfileMenuOpen && (
               <div className="absolute bottom-full left-0 mb-2 w-64 bg-white rounded-xl border border-slate-200/90 shadow-lg p-3 z-50 animate-fadeIn">
                 <div className="flex items-center space-x-2.5 pb-2.5 mb-2 border-b border-slate-100">
-                  <UserAvatar user={user} size="sm" />
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-semibold text-slate-900 truncate">
-                      {user?.name || user?.username || 'Developer'}
-                    </span>
-                    <span className="text-[11px] text-slate-400 truncate">
-                      {user?.email}
-                    </span>
-                    <span className="inline-block mt-1 text-[9px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded w-fit">
-                      {tierLabel} PLAN
-                    </span>
-                  </div>
+                  {effectiveUser ? (
+                    <>
+                      <UserAvatar user={effectiveUser} size="sm" />
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-xs font-semibold text-slate-900 truncate">
+                          {effectiveUser.name || effectiveUser.username}
+                        </span>
+                        <span className="text-[11px] text-slate-400 truncate">
+                          {effectiveUser.email}
+                        </span>
+                        {tierLabel && (
+                          <span className="inline-block mt-1 text-[9px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded w-fit">
+                            {tierLabel} PLAN
+                          </span>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="w-8 h-8 rounded-full bg-slate-200/80 animate-pulse shrink-0" aria-hidden="true" />
+                      <div className="flex flex-col gap-1.5 min-w-0">
+                        <span className="h-3.5 w-28 rounded bg-slate-200/80 animate-pulse" aria-hidden="true" />
+                        <span className="h-2.5 w-36 rounded bg-slate-200/70 animate-pulse" aria-hidden="true" />
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="space-y-0.5">
@@ -445,10 +508,16 @@ export default function PanelLayout({
             <div className="inline-flex items-center bg-white border border-slate-200/90 rounded-lg overflow-hidden shadow-2xs">
               <div className="flex items-center space-x-1.5 px-2.5 py-1.5">
                 <Coins size={13} className="text-amber-500 fill-amber-500 shrink-0" />
-                <span className="text-xs font-mono font-bold text-slate-900 tabular-nums">
-                  {displayBalance ?? 0}
-                </span>
-                <span className="text-[11px] font-medium text-slate-400 hidden sm:inline">cr</span>
+                {displayBalance !== null ? (
+                  <>
+                    <span className="text-xs font-mono font-bold text-slate-900 tabular-nums">
+                      {displayBalance}
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-400 hidden sm:inline">cr</span>
+                  </>
+                ) : (
+                  <span className="h-3.5 w-10 rounded bg-slate-200/80 animate-pulse" aria-hidden="true" />
+                )}
               </div>
               <button
                 type="button"
@@ -460,7 +529,7 @@ export default function PanelLayout({
               </button>
             </div>
 
-            {user?.role === 'ADMIN' && (
+            {effectiveUser?.role === 'ADMIN' && (
               <Link
                 href="/admin"
                 className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200/80 cursor-pointer"
@@ -474,7 +543,11 @@ export default function PanelLayout({
               title="View Profile"
               className="hover:opacity-90 transition-opacity inline-flex items-center justify-center rounded-full"
             >
-              <UserAvatar user={user} size="sm" />
+              {effectiveUser ? (
+                <UserAvatar user={effectiveUser} size="sm" />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-slate-200/80 animate-pulse border border-slate-200/80" aria-hidden="true" />
+              )}
             </Link>
           </div>
         </header>

@@ -6,15 +6,19 @@ export const runtime = 'nodejs';
 async function getCertificate(id: string) {
   try {
     const candidateUrls = [
+      process.env.NEXT_PUBLIC_API_URL
+        ? `${process.env.NEXT_PUBLIC_API_URL}/certificates/verify/${encodeURIComponent(id)}`
+        : null,
       `https://api.code-host.online/certificates/verify/${encodeURIComponent(id)}`,
       `http://localhost:4000/certificates/verify/${encodeURIComponent(id)}`,
-    ];
+    ].filter(Boolean) as string[];
 
     for (const url of candidateUrls) {
       try {
         const res = await fetch(url, {
           next: { revalidate: 3600 },
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(3000),
         });
         if (res.ok) {
           const json = await res.json();
@@ -50,16 +54,16 @@ export async function GET(
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#F8FAFC',
+            backgroundColor: '#FFFEFA',
             fontFamily: 'sans-serif',
-            color: '#0F172A',
+            color: '#0B1F4B',
           }}
         >
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#64748B', letterSpacing: '3px', textTransform: 'uppercase', marginBottom: '12px' }}>
             CodeHost Verification Registry
           </div>
-          <div style={{ fontSize: '42px', fontWeight: 900, color: '#0F172A' }}>
-            Certificate Not Found — Unverified
+          <div style={{ fontSize: '42px', fontWeight: 900, color: '#0B1F4B' }}>
+            Certificate Not Found
           </div>
         </div>
       ),
@@ -68,7 +72,9 @@ export async function GET(
   }
 
   const recipientName = cert.recipientName || 'Cloud Developer';
-  const certNumber = cert.certNumber || (id.length > 12 ? `${id.slice(0, 4).toUpperCase()}-${id.slice(-4).toUpperCase()}` : id.toUpperCase());
+  const certNumber =
+    cert.certNumber ||
+    (id.length > 12 ? `${id.slice(0, 4).toUpperCase()}-${id.slice(-4).toUpperCase()}` : id.toUpperCase());
   const issuedDate = cert.issuedAt
     ? new Date(cert.issuedAt).toLocaleDateString('en-US', {
         month: 'long',
@@ -84,15 +90,11 @@ export async function GET(
           width: '1200px',
           height: '630px',
           display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#F1F5F9',
-          padding: '24px 32px',
+          backgroundColor: '#E9EEF5',
+          padding: '20px 26px',
           fontFamily: 'sans-serif',
         }}
       >
-        {/* Certificate Card Frame */}
         <div
           style={{
             width: '100%',
@@ -100,15 +102,14 @@ export async function GET(
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            backgroundColor: '#F8FAFC',
-            border: '3px solid #0F172A',
-            borderRadius: '16px',
-            padding: '26px 40px',
+            backgroundColor: '#FFFEFA',
+            border: '2px solid #C59B38',
+            padding: '30px 56px 26px 56px',
             position: 'relative',
             overflow: 'hidden',
           }}
         >
-          {/* Inner concentric border (Blue) */}
+          {/* Inner Navy Hairline Frame */}
           <div
             style={{
               position: 'absolute',
@@ -116,258 +117,169 @@ export async function GET(
               left: '12px',
               right: '12px',
               bottom: '12px',
-              border: '1px solid #2563EB',
-              borderRadius: '10px',
+              border: '1px solid rgba(11, 31, 75, 0.22)',
+              display: 'flex',
             }}
           />
 
-          {/* Inner concentric border (Slate) */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '18px',
-              left: '18px',
-              right: '18px',
-              bottom: '18px',
-              border: '1px solid #CBD5E1',
-              borderRadius: '8px',
-            }}
-          />
+          {/* Top-Left Corner Ribbon */}
+          <svg width="165" height="165" viewBox="0 0 220 220" style={{ position: 'absolute', top: 0, left: 0 }}>
+            <polygon points="0,0 205,0 0,205" fill="#0B1F4B" />
+            <polygon points="0,0 165,0 0,165" fill="#14326E" />
+            <polygon points="182,0 208,0 0,208 0,182" fill="#C59B38" />
+          </svg>
 
-          {/* Stepped Corner Brackets */}
-          <div style={{ position: 'absolute', top: '12px', left: '12px', width: '16px', height: '16px', borderTop: '3px solid #2563EB', borderLeft: '3px solid #2563EB' }} />
-          <div style={{ position: 'absolute', top: '12px', right: '12px', width: '16px', height: '16px', borderTop: '3px solid #2563EB', borderRight: '3px solid #2563EB' }} />
-          <div style={{ position: 'absolute', bottom: '12px', left: '12px', width: '16px', height: '16px', borderBottom: '3px solid #2563EB', borderLeft: '3px solid #2563EB' }} />
-          <div style={{ position: 'absolute', bottom: '12px', right: '12px', width: '16px', height: '16px', borderBottom: '3px solid #2563EB', borderRight: '3px solid #2563EB' }} />
+          {/* Bottom-Right Corner Ribbon */}
+          <svg width="165" height="165" viewBox="0 0 220 220" style={{ position: 'absolute', bottom: 0, right: 0 }}>
+            <polygon points="220,220 15,220 220,15" fill="#0B1F4B" />
+            <polygon points="220,220 55,220 220,55" fill="#14326E" />
+            <polygon points="38,220 12,220 220,12 220,38" fill="#C59B38" />
+          </svg>
 
-          {/* Faded Watermark Center Logo */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '0',
-              left: '0',
-              right: '0',
-              bottom: '0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: 0.05,
-            }}
+          {/* Subtle Central Rosette Watermark */}
+          <svg
+            width="380"
+            height="380"
+            viewBox="0 0 400 400"
+            style={{ position: 'absolute', top: '105px', left: '384px', opacity: 0.05 }}
           >
-            <svg width="420" height="420" viewBox="0 0 1024 1024" strokeWidth="70" strokeLinecap="round" strokeLinejoin="round">
-              <defs>
-                <linearGradient id="cert-wm-a" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#4d9dff"/>
-                  <stop offset="100%" stopColor="#2e6fe5"/>
-                </linearGradient>
-                <linearGradient id="cert-wm-b" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#124bb3"/>
-                  <stop offset="100%" stopColor="#0a3280"/>
-                </linearGradient>
-                <linearGradient id="cert-wm-c" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#08245c"/>
-                  <stop offset="100%" stopColor="#051433"/>
-                </linearGradient>
-              </defs>
-              <polygon points="512,520 820,730 512,920 204,730" fill="url(#cert-wm-c)" stroke="url(#cert-wm-c)" />
-              <polygon points="512,320 820,530 512,720 204,530" fill="url(#cert-wm-b)" stroke="url(#cert-wm-b)" />
-              <polygon points="512,120 820,320 512,520 204,320" fill="url(#cert-wm-a)" stroke="url(#cert-wm-a)" />
-            </svg>
-          </div>
+            <circle cx="200" cy="200" r="170" fill="none" stroke="#0B1F4B" strokeWidth="1.5" />
+            <circle cx="200" cy="200" r="135" fill="none" stroke="#C59B38" strokeWidth="1.5" />
+            <circle cx="200" cy="200" r="95" fill="none" stroke="#0B1F4B" strokeWidth="1" />
+          </svg>
 
-          {/* ─── HEADER ─── */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textAlign: 'center',
-              zIndex: 10,
-            }}
-          >
-            {/* Official CodeHost 3-Stack Logo */}
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '4px' }}>
-              <svg width="44" height="44" viewBox="0 0 1024 1024" strokeWidth="70" strokeLinecap="round" strokeLinejoin="round">
-                <defs>
-                  <linearGradient id="cert-jsx-a" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#4d9dff"/>
-                    <stop offset="100%" stopColor="#2e6fe5"/>
-                  </linearGradient>
-                  <linearGradient id="cert-jsx-b" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#124bb3"/>
-                    <stop offset="100%" stopColor="#0a3280"/>
-                  </linearGradient>
-                  <linearGradient id="cert-jsx-c" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#08245c"/>
-                    <stop offset="100%" stopColor="#051433"/>
-                  </linearGradient>
-                </defs>
-                <polygon points="512,520 820,730 512,920 204,730" fill="url(#cert-jsx-c)" stroke="url(#cert-jsx-c)" />
-                <polygon points="512,320 820,530 512,720 204,530" fill="url(#cert-jsx-b)" stroke="url(#cert-jsx-b)" />
-                <polygon points="512,120 820,320 512,520 204,320" fill="url(#cert-jsx-a)" stroke="url(#cert-jsx-a)" />
+          {/* Header */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+              <svg width="34" height="34" viewBox="0 0 1024 1024" strokeWidth="70" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="512,520 820,730 512,920 204,730" fill="#08245c" stroke="#08245c" />
+                <polygon points="512,320 820,530 512,720 204,530" fill="#124bb3" stroke="#124bb3" />
+                <polygon points="512,120 820,320 512,520 204,320" fill="#4d9dff" stroke="#4d9dff" />
               </svg>
+              <span style={{ fontSize: '18px', fontWeight: 900, color: '#0B1F4B', letterSpacing: '4px' }}>
+                CODEHOST
+              </span>
             </div>
 
             <div
               style={{
-                fontSize: '11px',
+                fontSize: '46px',
                 fontWeight: 900,
-                color: '#2563EB',
-                letterSpacing: '3px',
-                textTransform: 'uppercase',
-                marginBottom: '2px',
-              }}
-            >
-              CodeHost Developer Community
-            </div>
-
-            <div
-              style={{
-                fontSize: '28px',
-                fontWeight: 900,
-                color: '#0F172A',
-                letterSpacing: '-0.5px',
-                textTransform: 'uppercase',
+                color: '#0B1F4B',
+                letterSpacing: '6px',
                 fontFamily: 'serif',
-                marginBottom: '2px',
+                lineHeight: 1.05,
               }}
             >
-              Certificate of Cloud Deployment
+              CERTIFICATE
             </div>
 
-            <div
-              style={{
-                fontSize: '10px',
-                fontWeight: 700,
-                color: '#64748B',
-                letterSpacing: '2px',
-                textTransform: 'uppercase',
-              }}
-            >
-              Student &amp; Developer Recognition
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
+              <div style={{ width: '48px', height: '1px', backgroundColor: '#C59B38' }} />
+              <span style={{ fontSize: '12px', fontWeight: 800, color: '#9A7420', letterSpacing: '4px' }}>
+                OF CLOUD DEPLOYMENT
+              </span>
+              <div style={{ width: '48px', height: '1px', backgroundColor: '#C59B38' }} />
             </div>
           </div>
 
-          {/* ─── RECIPIENT CONFERRAL ─── */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textAlign: 'center',
-              zIndex: 10,
-              margin: '4px 0',
-            }}
-          >
-            <div
-              style={{
-                fontSize: '11px',
-                fontWeight: 600,
-                color: '#64748B',
-                letterSpacing: '2px',
-                textTransform: 'uppercase',
-                marginBottom: '2px',
-              }}
-            >
-              This certificate is proudly awarded to
+          {/* Recipient Centerpiece */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+            <div style={{ fontSize: '17px', fontStyle: 'italic', color: '#475569', fontFamily: 'serif', marginBottom: '4px' }}>
+              This is to certify that
             </div>
-
-            {/* Recipient Name in Big Bold Serif */}
             <div
               style={{
-                fontSize: '40px',
+                fontSize: '50px',
                 fontWeight: 900,
-                color: '#0F172A',
+                color: '#0B1F4B',
                 fontFamily: 'serif',
-                letterSpacing: '-0.5px',
                 textTransform: 'capitalize',
-                marginBottom: '2px',
+                lineHeight: 1.1,
               }}
             >
               {recipientName}
             </div>
-
-            {/* Diamond flourish */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <div style={{ width: '60px', height: '1px', backgroundColor: '#2563EB' }} />
-              <div style={{ width: '6px', height: '6px', backgroundColor: '#2563EB', transform: 'rotate(45deg)' }} />
-              <div style={{ width: '60px', height: '1px', backgroundColor: '#2563EB' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px', marginBottom: '10px' }}>
+              <div style={{ width: '140px', height: '2px', backgroundColor: '#C59B38' }} />
+              <div style={{ width: '8px', height: '8px', backgroundColor: '#C59B38', transform: 'rotate(45deg)' }} />
+              <div style={{ width: '140px', height: '2px', backgroundColor: '#C59B38' }} />
             </div>
-
             <div
               style={{
-                fontSize: '13px',
-                color: '#475569',
-                fontWeight: 500,
-                maxWidth: '680px',
-                textAlign: 'center',
-                lineHeight: '1.4',
+                fontSize: '12px',
+                fontWeight: 800,
+                color: '#0B1F4B',
+                backgroundColor: '#FAF5E6',
+                border: '1px solid #C59B38',
+                borderRadius: '999px',
+                padding: '5px 18px',
+                letterSpacing: '3px',
+                marginBottom: '8px',
               }}
             >
-              for taking the leap to build and successfully launch their project live on the CodeHost cloud platform.
+              CERTIFIED CLOUD DEPLOYER
             </div>
-
-            {/* Key highlights */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '16px',
-                padding: '6px 20px',
-                borderTop: '1px solid #E2E8F0',
-                borderBottom: '1px solid #E2E8F0',
-                marginTop: '8px',
-                fontSize: '11px',
-                fontWeight: 700,
-                color: '#334155',
-              }}
-            >
-              <span>Live on the Cloud</span>
-              <span style={{ color: '#CBD5E1' }}>•</span>
-              <span>Automatic HTTPS</span>
-              <span style={{ color: '#CBD5E1' }}>•</span>
-              <span>Public Web Access</span>
+            <div style={{ fontSize: '15px', color: '#475569', maxWidth: '760px', textAlign: 'center' }}>
+              has successfully built and launched a live HTTPS-secured web application on CodeHost Cloud Infrastructure.
             </div>
           </div>
 
-          {/* ─── BOTTOM METADATA ROW ─── */}
+          {/* 3-Column Bottom Bar */}
           <div
             style={{
               display: 'flex',
-              alignItems: 'center',
+              alignItems: 'flex-end',
               justifyContent: 'space-between',
-              borderTop: '1px solid #E2E8F0',
-              paddingTop: '12px',
-              zIndex: 10,
+              borderTop: '1px solid rgba(197, 155, 56, 0.4)',
+              paddingTop: '14px',
             }}
           >
-            {/* Metadata Grid */}
-            <div style={{ display: 'flex', gap: '36px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '8px', fontWeight: 800, color: '#94A3B8', letterSpacing: '1px', textTransform: 'uppercase' }}>Certificate ID</span>
-                <span style={{ fontSize: '12px', fontWeight: 900, color: '#0F172A', fontFamily: 'monospace' }}>{certNumber}</span>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '8px', fontWeight: 800, color: '#94A3B8', letterSpacing: '1px', textTransform: 'uppercase' }}>Date Issued</span>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A' }}>{issuedDate}</span>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '8px', fontWeight: 800, color: '#94A3B8', letterSpacing: '1px', textTransform: 'uppercase' }}>Issued By</span>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#0F172A' }}>Code Host</span>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '8px', fontWeight: 800, color: '#94A3B8', letterSpacing: '1px', textTransform: 'uppercase' }}>Status</span>
-                <span style={{ fontSize: '12px', fontWeight: 800, color: '#059669' }}>Active &amp; Verified</span>
-              </div>
+            {/* Left Signature */}
+            <div style={{ display: 'flex', flexDirection: 'column', width: '280px' }}>
+              <svg width="130" height="34" viewBox="0 0 210 56" fill="none">
+                <path
+                  d="M14 44 C20 22, 32 8, 37 12 C40 16, 27 37, 25 42 C24 44, 34 31, 44 30 C49 30, 46 39, 51 39 C57 39, 63 26, 69 27 C73 28, 69 39, 75 39 C82 39, 91 20, 96 14 C100 10, 91 39, 97 41 C102 42, 114 29, 124 28 C131 28, 128 38, 134 38 C142 38, 151 28, 160 29 C167 30, 164 37, 173 36 C183 35, 193 32, 200 33"
+                  stroke="#0B1F4B"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <div style={{ width: '170px', height: '1px', backgroundColor: '#0B1F4B', marginBottom: '4px' }} />
+              <span style={{ fontSize: '13px', fontWeight: 800, color: '#0B1F4B' }}>Arsh Pathan</span>
+              <span style={{ fontSize: '10px', fontWeight: 700, color: '#64748B', letterSpacing: '1px' }}>
+                FOUNDER, CODEHOST
+              </span>
             </div>
 
-            {/* Official Registry Badge */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#0F172A' }}>Official Verified Credential</span>
-              <span style={{ fontSize: '10px', color: '#2563EB', fontWeight: 700, fontFamily: 'monospace' }}>code-host.online</span>
+            {/* Center Seal */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="86" height="86" viewBox="0 0 128 128">
+                <circle cx="64" cy="64" r="50" fill="#C59B38" />
+                <circle cx="64" cy="64" r="38" fill="#0B1F4B" stroke="#F3DC99" strokeWidth="2.5" />
+                <g transform="translate(46, 36) scale(0.035)">
+                  <polygon points="512,520 820,730 512,920 204,730" fill="#60A5FA" />
+                  <polygon points="512,320 820,530 512,720 204,530" fill="#93C5FD" />
+                  <polygon points="512,120 820,320 512,520 204,320" fill="#F3DC99" />
+                </g>
+              </svg>
+            </div>
+
+            {/* Right Ledger */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', width: '280px', paddingRight: '24px' }}>
+              <span style={{ fontSize: '10px', fontWeight: 700, color: '#94A3B8', letterSpacing: '1.5px' }}>
+                CERTIFICATE ID
+              </span>
+              <span style={{ fontSize: '15px', fontWeight: 900, color: '#0B1F4B', fontFamily: 'monospace', marginBottom: '4px' }}>
+                {certNumber}
+              </span>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                Issued {issuedDate} · Verified
+              </span>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: '#1D4ED8', fontFamily: 'monospace', marginTop: '2px' }}>
+                code-host.online
+              </span>
             </div>
           </div>
         </div>

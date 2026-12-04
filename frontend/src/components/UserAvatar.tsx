@@ -34,7 +34,7 @@ export default function UserAvatar({
   showBadge = true,
   className = '',
 }: UserAvatarProps) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   const username = user?.username || 'user';
   const initial = (user?.name || user?.username || user?.email || 'U').charAt(0).toUpperCase();
@@ -43,14 +43,12 @@ export default function UserAvatar({
   const isGithub = user?.provider === 'github';
   const isDirect = !isGoogle && !isGithub;
 
-  let imgSrc: string | null = null;
-  if (!imageFailed) {
-    if (user?.avatarUrl) {
-      imgSrc = user.avatarUrl;
-    } else if (isGithub) {
-      imgSrc = `https://github.com/${encodeURIComponent(username)}.png`;
-    }
-  }
+  const candidateSrc = user?.avatarUrl
+    ? user.avatarUrl
+    : isGithub
+      ? `https://github.com/${encodeURIComponent(username)}.png`
+      : null;
+  const imgSrc = candidateSrc && failedSrc !== candidateSrc ? candidateSrc : null;
 
   const sizeClasses = {
     xs: 'w-6 h-6 text-[10px]',
@@ -92,7 +90,7 @@ export default function UserAvatar({
             src={imgSrc}
             alt={user?.username || 'User Avatar'}
             className="w-full h-full object-cover"
-            onError={() => setImageFailed(true)}
+            onError={() => setFailedSrc(candidateSrc)}
             loading="lazy"
           />
         ) : (

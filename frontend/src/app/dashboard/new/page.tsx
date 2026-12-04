@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchApi, getErrorMessage, getErrorStatus, clearClientAuth } from '@/lib/api';
+import { useCachedWalletBalance } from '@/lib/client-hooks';
 import PanelLayout from '@/components/PanelLayout';
 import CreditTopUpModal from '@/components/CreditTopUpModal';
 import {
@@ -76,7 +77,9 @@ export default function NewProject() {
   const [tiers, setTiers] = useState<TierInfo[]>([]);
   const [tiersLoading, setTiersLoading] = useState(true);
   const [projectCount, setProjectCount] = useState<number>(0);
-  const [walletBalance, setWalletBalance] = useState(0);
+  const [walletBalance, setWalletBalance] = useState<number | undefined>(undefined);
+  const cachedWalletBalance = useCachedWalletBalance();
+  const resolvedWalletBalance = walletBalance ?? cachedWalletBalance ?? 0;
   const [unlockingSlot, setUnlockingSlot] = useState(false);
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
   const [topUpCredits, setTopUpCredits] = useState<number | undefined>(undefined);
@@ -119,7 +122,7 @@ export default function NewProject() {
 
   const handleUnlockSlot = async () => {
     setError('');
-    if (walletBalance < 25) {
+    if (resolvedWalletBalance < 25) {
       setTopUpCredits(50);
       setIsTopUpOpen(true);
       return;
@@ -365,7 +368,7 @@ export default function NewProject() {
             <div className="text-center mb-6">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Choose a Plan</h2>
               <p className="mt-2 text-sm text-slate-500 font-medium">
-                Wallet balance: <span className="font-black text-slate-900">{walletBalance} credits</span>
+                Wallet balance: <span className="font-black text-slate-900">{resolvedWalletBalance} credits</span>
               </p>
             </div>
 
@@ -396,7 +399,7 @@ export default function NewProject() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 {tiers.map((t) => {
                   const isSelected = tier === t.id;
-                  const canAfford = t.creditsPerMonth === 0 || walletBalance >= t.creditsPerMonth;
+                  const canAfford = t.creditsPerMonth === 0 || resolvedWalletBalance >= t.creditsPerMonth;
                   return (
                     <div
                       key={t.id}
@@ -457,7 +460,7 @@ export default function NewProject() {
                           <button
                             type="button"
                             onClick={() => {
-                              setTopUpCredits(t.creditsPerMonth - walletBalance);
+                              setTopUpCredits(t.creditsPerMonth - resolvedWalletBalance);
                               setIsTopUpOpen(true);
                             }}
                             className="inline-flex items-center space-x-1 text-[10px] font-black uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
@@ -473,18 +476,18 @@ export default function NewProject() {
               </div>
             )}
 
-            {selectedTier && selectedTier.creditsPerMonth > 0 && walletBalance < selectedTier.creditsPerMonth && (
+            {selectedTier && selectedTier.creditsPerMonth > 0 && resolvedWalletBalance < selectedTier.creditsPerMonth && (
               <div className="max-w-lg mx-auto mb-6 p-4 bg-amber-50 rounded-2xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div>
                   <p className="font-bold text-amber-900">Insufficient credits for {selectedTier.label} tier</p>
                   <p className="text-amber-700 font-medium mt-0.5">
-                    Requires {selectedTier.creditsPerMonth} credits/mo. You need {selectedTier.creditsPerMonth - walletBalance} more credits.
+                    Requires {selectedTier.creditsPerMonth} credits/mo. You need {selectedTier.creditsPerMonth - resolvedWalletBalance} more credits.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    setTopUpCredits(selectedTier.creditsPerMonth - walletBalance);
+                    setTopUpCredits(selectedTier.creditsPerMonth - resolvedWalletBalance);
                     setIsTopUpOpen(true);
                   }}
                   className="px-3.5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0"
@@ -505,7 +508,7 @@ export default function NewProject() {
               <button
                 type="button"
                 onClick={() => handleCreate()}
-                disabled={loading || isLimitReached || (selectedTier && selectedTier.creditsPerMonth > 0 && walletBalance < selectedTier.creditsPerMonth)}
+                disabled={loading || isLimitReached || (selectedTier && selectedTier.creditsPerMonth > 0 && resolvedWalletBalance < selectedTier.creditsPerMonth)}
                 className="flex-1 rounded-2xl bg-[#2563EB] px-6 py-3.5 text-sm font-black uppercase tracking-wider text-white shadow-sm hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2 cursor-pointer"
               >
                 {loading ? <Loader2 className="animate-spin" size={18} /> : <span>Create Project</span>}
