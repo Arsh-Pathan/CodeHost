@@ -1202,6 +1202,45 @@ export async function sendSevenDayPolicyAnnouncementEmail(
   );
 }
 
+export async function sendAccountBannedEmail(
+  to: string,
+  username: string,
+  reason = 'Violation of CodeHost Terms of Service (automated or disposable-email account policy).'
+): Promise<boolean> {
+  const safeUser = escapeHtml(username || 'User');
+  const safeReason = escapeHtml(reason);
+
+  const body = `
+    <h1 style="color:#0F172A;margin:0 0 12px;font-size:22px;font-weight:800;letter-spacing:-0.4px;">
+      Account Permanently Suspended
+    </h1>
+    <p style="margin:0 0 16px;color:#475569;font-size:14px;line-height:1.6;">
+      Hello ${safeUser}, your CodeHost account has been permanently banned and removed from the platform.
+    </p>
+    <div style="background-color:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:16px 18px;margin-bottom:18px;">
+      <p style="margin:0 0 6px;color:#991B1B;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
+        Enforcement Reason
+      </p>
+      <p style="margin:0;color:#7F1D1D;font-size:13px;font-weight:600;line-height:1.5;">
+        ${safeReason}
+      </p>
+    </div>
+    <p style="margin:0 0 16px;color:#475569;font-size:13px;line-height:1.6;">
+      All associated projects, containers, and stored deployments have been terminated. If you believe this action was taken in error, you may contact platform support from a permanent personal, student, or organization email address.
+    </p>
+    ${ctaButton('View Terms of Service', `${appBaseUrl}/terms`)}
+  `;
+
+  return sendMail(
+    to,
+    'Account Banned - CodeHost',
+    wrapEmail('Account Banned', body, {
+      badge: 'Account Notice',
+      previewText: 'Your CodeHost account has been permanently banned and removed from the platform.',
+    })
+  );
+}
+
 export const EmailService = {
   isConfigured: isEmailServiceConfigured,
   wrapEmail,
@@ -1227,4 +1266,5 @@ export const EmailService = {
   sendCustom: sendCustomEmail,
   sendBulk: sendBulkEmail,
   sendSevenDayPolicyAnnouncement: sendSevenDayPolicyAnnouncementEmail,
+  sendAccountBanned: sendAccountBannedEmail,
 };

@@ -11,6 +11,7 @@ import { requireAuth, AuthRequest, invalidateUserAuthCache } from '../middleware
 import { requireAdmin } from '../middleware/admin.js';
 import { logger } from '@codehost/logger';
 import { disconnectUserSockets } from '../lib/socket-registry.js';
+import { getUserRiskFlags } from '../lib/disposable-email.js';
 import { generateUniqueReferralCode } from '../services/referral.js';
 import { z } from 'zod';
 import { RunnerService } from '../services/runner.js';
@@ -18,6 +19,7 @@ import { startAllEligibleServers } from '../services/lifecycle.js';
 import { getEffectiveUserTier, recalculateUserServerLimit } from '../services/billing-guard.js';
 import {
   isEmailServiceConfigured,
+  sendAccountBannedEmail,
   sendBulkEmail,
   sendCustomEmail,
   sendServerDeletedEmail,
@@ -348,7 +350,12 @@ router.get('/users', async (req: AuthRequest, res) => {
       take: limit,
     });
 
-    res.json({ users });
+    res.json({
+      users: users.map((u) => ({
+        ...u,
+        riskFlags: getUserRiskFlags(u.email, u.username),
+      })),
+    });
   } catch (error) {
     logger.error({ error }, 'Admin users error');
     res.status(500).json({ error: 'Internal server error' });
@@ -399,6 +406,66 @@ router.put('/users/:id/role', async (req: AuthRequest, res) => {
   }
 });
 
+/**
+ * Stops containers, removes storage/images, and purges all records for a single user.
+ * Throws `{ status, message }` when preconditions (missing user / active deploy lock) block deletion.
+ */
+async function purgeUserAndAssets(userId: string, adminEmail: string): Promise<string> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { projects: { include: { deployments: { select: { id: true } } } } },
+  });
+  if (!user) {
+    throw Object.assign(new Error('User not found'), { status: 404 });
+  }
+
+  for (const project of user.projects) {
+    const locked = await redis.exists(`deploy-lock:${project.id}`).catch(() => 0);
+    if (locked === 1) {
+      throw Object.assign(
+        new Error(`Project ${project.name} has an active deployment. Please wait briefly before deleting user.`),
+        { status: 409 }
+      );
+    }
+  }
+
+  invalidateUserAuthCache(user.id);
+  disconnectUserSockets(user.id);
+
+  for (const project of user.projects) {
+    try {
+      await RunnerService.stopContainer(project.id);
+    } catch {
+      /* ignore */
+    }
+    await fs.promises
+      .rm(path.join(process.cwd(), 'storage', 'projects', project.id), { recursive: true, force: true })
+      .catch(() => {});
+    await Promise.allSettled(
+      project.deployments.map((d) =>
+        docker.getImage(`codehost-project-${project.id.toLowerCase()}:${d.id}`).remove({ force: true })
+      )
+    );
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.certificate.deleteMany({ where: { userId: user.id } });
+    await tx.referral.deleteMany({ where: { OR: [{ referrerId: user.id }, { refereeId: user.id }] } });
+    await tx.deployment.deleteMany({ where: { project: { userId: user.id } } });
+    await tx.project.deleteMany({ where: { userId: user.id } });
+    await tx.session.deleteMany({ where: { userId: user.id } });
+    const wallet = await tx.wallet.findUnique({ where: { userId: user.id } });
+    if (wallet) {
+      await tx.transaction.deleteMany({ where: { walletId: wallet.id } });
+      await tx.wallet.delete({ where: { id: wallet.id } });
+    }
+    await tx.user.delete({ where: { id: user.id } });
+  });
+
+  logger.info(`Admin ${adminEmail} deleted user ${user.email}`);
+  return user.email;
+}
+
 // Delete user
 router.delete('/users/:id', async (req: AuthRequest, res) => {
   try {
@@ -406,52 +473,75 @@ router.delete('/users/:id', async (req: AuthRequest, res) => {
       return res.status(400).json({ error: 'Cannot delete yourself' });
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: req.params.id },
-      include: { projects: { include: { deployments: { select: { id: true } } } } }
-    });
-    if (!user) return res.status(404).json({ error: 'User not found' });
-
-    for (const project of user.projects) {
-      const locked = await redis.exists(`deploy-lock:${project.id}`).catch(() => 0);
-      if (locked === 1) {
-        return res.status(409).json({ error: `Project ${project.name} has an active deployment. Please wait briefly before deleting user.` });
-      }
-    }
-
-    invalidateUserAuthCache(user.id);
-    disconnectUserSockets(user.id);
-
-    // Stop and clean up all user's containers, images, and storage directories
-    for (const project of user.projects) {
-      try { await RunnerService.stopContainer(project.id); } catch { /* ignore */ }
-      await fs.promises.rm(path.join(process.cwd(), 'storage', 'projects', project.id), { recursive: true, force: true }).catch(() => {});
-      await Promise.allSettled(
-        project.deployments.map((d) =>
-          docker.getImage(`codehost-project-${project.id.toLowerCase()}:${d.id}`).remove({ force: true })
-        )
-      );
-    }
-
-    await prisma.$transaction(async (tx) => {
-      await tx.certificate.deleteMany({ where: { userId: user.id } });
-      await tx.referral.deleteMany({ where: { OR: [{ referrerId: user.id }, { refereeId: user.id }] } });
-      await tx.deployment.deleteMany({ where: { project: { userId: user.id } } });
-      await tx.project.deleteMany({ where: { userId: user.id } });
-      await tx.session.deleteMany({ where: { userId: user.id } });
-      const wallet = await tx.wallet.findUnique({ where: { userId: user.id } });
-      if (wallet) {
-        await tx.transaction.deleteMany({ where: { walletId: wallet.id } });
-        await tx.wallet.delete({ where: { id: wallet.id } });
-      }
-      await tx.user.delete({ where: { id: user.id } });
-    });
-
-    logger.info(`Admin ${req.user!.email} deleted user ${user.email}`);
+    await purgeUserAndAssets(req.params.id, req.user!.email);
     res.json({ success: true });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.status === 404 || error?.status === 409) {
+      return res.status(error.status).json({ error: error.message });
+    }
     logger.error({ error }, 'Admin delete user error');
     res.status(500).json({ error: 'Failed to delete user' });
+  }
+});
+
+// Bulk delete non-admin users (for cleaning up spam/disposable accounts)
+router.post('/users/bulk-delete', async (req: AuthRequest, res) => {
+  try {
+    const rawIds = req.body?.userIds;
+    if (!Array.isArray(rawIds) || rawIds.length === 0) {
+      return res.status(400).json({ error: 'userIds must be a non-empty array' });
+    }
+
+    const userIds = Array.from(
+      new Set(rawIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0))
+    ).slice(0, 50);
+
+    const targets = await prisma.user.findMany({
+      where: { id: { in: userIds } },
+      select: { id: true, role: true, email: true, username: true },
+    });
+
+    const notifyBanned = req.body?.notifyBanned !== false;
+    const banReason =
+      typeof req.body?.reason === 'string' && req.body.reason.trim()
+        ? req.body.reason.trim().slice(0, 300)
+        : 'Automated or disposable-email account policy violation.';
+
+    const deleted: string[] = [];
+    const skipped: Array<{ id: string; reason: string }> = [];
+
+    for (const target of targets) {
+      if (target.id === req.user!.id) {
+        skipped.push({ id: target.id, reason: 'Cannot delete yourself' });
+        continue;
+      }
+      if (target.role === 'ADMIN') {
+        skipped.push({ id: target.id, reason: 'Cannot bulk-delete admin accounts' });
+        continue;
+      }
+      try {
+        await purgeUserAndAssets(target.id, req.user!.email);
+        deleted.push(target.id);
+        if (notifyBanned) {
+          sendAccountBannedEmail(target.email, target.username, banReason).catch(() => {});
+        }
+      } catch (err: any) {
+        skipped.push({ id: target.id, reason: err?.message || 'Delete failed' });
+      }
+    }
+
+    if (notifyBanned && deleted.length > 0 && req.body?.sendCopyToAdmin !== false && req.user?.email) {
+      sendAccountBannedEmail(
+        req.user.email,
+        req.user.email.split('@')[0] || 'Admin',
+        `[Admin Copy] ${banReason}`
+      ).catch(() => {});
+    }
+
+    res.json({ success: true, deletedCount: deleted.length, deleted, skipped });
+  } catch (error) {
+    logger.error({ error }, 'Admin bulk delete users error');
+    res.status(500).json({ error: 'Failed to bulk delete users' });
   }
 });
 

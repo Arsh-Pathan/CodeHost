@@ -151,6 +151,7 @@ interface AdminUser {
   provider: string | null;
   referralCode?: string | null;
   createdAt: string;
+  riskFlags?: string[];
   wallet: { balance: number } | null;
   _count: { projects: number; referralsMade?: number };
 }
@@ -233,6 +234,7 @@ export default function AdminPage() {
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('all');
   const [userTierFilter, setUserTierFilter] = useState('all');
+  const [userRiskFilter, setUserRiskFilter] = useState<'all' | 'flagged'>('all');
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [newUser, setNewUser] = useState({ email: '', username: '', password: '', serverLimit: 1, role: 'USER' });
 
@@ -591,6 +593,31 @@ export default function AdminPage() {
     }
   };
 
+  const handlePurgeFlaggedUsers = async () => {
+    const targets = users.filter((u) => (u.riskFlags?.length ?? 0) > 0 && u.role !== 'ADMIN');
+    if (targets.length === 0) return;
+    if (
+      !confirm(
+        `Delete ${targets.length} flagged disposable/bot account(s) and all of their projects/containers? Admin accounts are never deleted.`
+      )
+    ) {
+      return;
+    }
+    setActionLoading('purge-flagged-users');
+    try {
+      const res = await fetchApi('/admin/users/bulk-delete', {
+        method: 'POST',
+        body: JSON.stringify({ userIds: targets.map((u) => u.id) }),
+      });
+      showToast('success', `Removed ${res.deletedCount ?? targets.length} flagged account(s)`);
+      fetchAllData(true);
+    } catch (e: unknown) {
+      showToast('error', getErrorMessage(e, 'Failed to purge flagged users'));
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleSaveUserTier = async () => {
     if (!tierModalUser) return;
     setActionLoading('save-tier');
@@ -720,13 +747,16 @@ export default function AdminPage() {
     return matchesSearch && matchesStatus && matchesTier;
   });
 
+  const flaggedUsers = users.filter((u) => (u.riskFlags?.length ?? 0) > 0 && u.role !== 'ADMIN');
+
   const filteredUsers = users.filter((u) => {
     const matchesSearch =
       u.email.toLowerCase().includes(userSearch.toLowerCase()) ||
       u.username.toLowerCase().includes(userSearch.toLowerCase());
     const matchesRole = userRoleFilter === 'all' || u.role === userRoleFilter;
     const matchesTier = userTierFilter === 'all' || (u.tier || 'free').toLowerCase() === userTierFilter;
-    return matchesSearch && matchesRole && matchesTier;
+    const matchesRisk = userRiskFilter === 'all' || (u.riskFlags?.length ?? 0) > 0;
+    return matchesSearch && matchesRole && matchesTier && matchesRisk;
   });
 
   // Helpers
@@ -1849,6 +1879,36 @@ export default function AdminPage() {
                   <option value="business">Business</option>
                 </select>
 
+                {flaggedUsers.length > 0 && (
+                  <>
+                    <button
+                      onClick={() => setUserRiskFilter((prev) => (prev === 'flagged' ? 'all' : 'flagged'))}
+                      className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all whitespace-nowrap ${
+                        userRiskFilter === 'flagged'
+                          ? 'bg-amber-600 text-white border-amber-600'
+                          : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                      }`}
+                    >
+                      <AlertTriangle size={13} />
+                      <span>Suspect ({flaggedUsers.length})</span>
+                    </button>
+
+                    <button
+                      onClick={handlePurgeFlaggedUsers}
+                      disabled={actionLoading === 'purge-flagged-users'}
+                      className="flex items-center space-x-1.5 px-3 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold transition-all whitespace-nowrap disabled:opacity-50"
+                      title="Delete all accounts flagged with disposable emails or bot username patterns"
+                    >
+                      {actionLoading === 'purge-flagged-users' ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={13} />
+                      )}
+                      <span>Purge Flagged</span>
+                    </button>
+                  </>
+                )}
+
                 <button
                   onClick={() => setShowAddUserModal(true)}
                   className="flex items-center space-x-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-blue-500/20 whitespace-nowrap"
@@ -1890,10 +1950,20 @@ export default function AdminPage() {
                               <div className="flex items-center space-x-3">
                                 <UserAvatar user={u} size="sm" />
                                 <div>
-                                  <div className="font-bold text-[#0F172A] flex items-center space-x-1.5">
+                                  <div className="font-bold text-[#0F172A] flex flex-wrap items-center gap-1.5">
                                     <span>{u.username}</span>
                                     {u.emailVerified && (
                                       <CheckCircle2 size={12} className="text-blue-600" />
+                                    )}
+                                    {u.riskFlags?.includes('disposable-email') && (
+                                      <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-extrabold uppercase tracking-wider">
+                                        Temp Email
+                                      </span>
+                                    )}
+                                    {u.riskFlags?.includes('bot-username') && (
+                                      <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9px] font-extrabold uppercase tracking-wider">
+                                        Bot Pattern
+                                      </span>
                                     )}
                                   </div>
                                   <div className="text-[10px] text-slate-400">{u.email}</div>

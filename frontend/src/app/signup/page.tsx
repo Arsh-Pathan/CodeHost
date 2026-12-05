@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
+import Script from 'next/script';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -30,6 +31,11 @@ function SignupForm() {
   const [showReferralInput, setShowReferralInput] = useState(Boolean(initialRef));
   const [acceptedTos, setAcceptedTos] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
+  const [companyWebsite, setCompanyWebsite] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileScriptReady, setTurnstileScriptReady] = useState(false);
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
   const [referrerDetails, setReferrerDetails] = useState<{
     valid: boolean;
     referrerName?: string;
@@ -68,12 +74,48 @@ function SignupForm() {
     return () => clearTimeout(timer);
   }, [referralCode]);
 
+  useEffect(() => {
+    if (!turnstileSiteKey || !turnstileScriptReady || !turnstileContainerRef.current) return;
+    const w = window as unknown as {
+      turnstile?: {
+        render: (
+          el: HTMLElement,
+          opts: {
+            sitekey: string;
+            callback: (token: string) => void;
+            'expired-callback'?: () => void;
+            'error-callback'?: () => void;
+          }
+        ) => string;
+        remove?: (widgetId: string) => void;
+      };
+    };
+    if (!w.turnstile) return;
+    const widgetId = w.turnstile.render(turnstileContainerRef.current, {
+      sitekey: turnstileSiteKey,
+      callback: (token: string) => setTurnstileToken(token),
+      'expired-callback': () => setTurnstileToken(''),
+      'error-callback': () => setTurnstileToken(''),
+    });
+    return () => {
+      if (widgetId && w.turnstile?.remove) {
+        w.turnstile.remove(widgetId);
+      }
+    };
+  }, [turnstileSiteKey, turnstileScriptReady]);
+
   const activeReferrerDetails = referralCode.trim() ? referrerDetails : null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+
+    if (turnstileSiteKey && !turnstileToken) {
+      setError('Please complete the human verification check before continuing.');
+      setLoading(false);
+      return;
+    }
 
     // Pre-validation
     if (!acceptedTos) {
@@ -100,6 +142,8 @@ function SignupForm() {
           referralCode: referralCode.trim() || undefined,
           acceptedTos,
           marketingEmails,
+          companyWebsite,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
 
@@ -200,7 +244,31 @@ function SignupForm() {
 
         <OAuthButtons referralCode={referralCode.trim()} />
 
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        {turnstileSiteKey && (
+          <Script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            strategy="afterInteractive"
+            onLoad={() => setTurnstileScriptReady(true)}
+          />
+        )}
+
+        <form className="space-y-4 relative" onSubmit={handleSubmit}>
+          {/* Off-screen honeypot trap for automated signup scripts */}
+          <div
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-px w-px overflow-hidden opacity-0 pointer-events-none"
+          >
+            <label htmlFor="companyWebsite">Company Website</label>
+            <input
+              id="companyWebsite"
+              name="companyWebsite"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={companyWebsite}
+              onChange={(e) => setCompanyWebsite(e.target.value)}
+            />
+          </div>
           {error && (
             <div className="p-3.5 bg-red-50 text-red-600 rounded-xl text-sm text-center border border-red-200 font-medium">
               {error}
@@ -358,6 +426,12 @@ function SignupForm() {
               </span>
             </label>
           </div>
+
+          {turnstileSiteKey && (
+            <div className="pt-1 flex justify-center">
+              <div ref={turnstileContainerRef} />
+            </div>
+          )}
 
           <div className="pt-2">
             <button

@@ -49,6 +49,9 @@ export const envSchema = z.object({
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
+  TURNSTILE_SECRET_KEY: z.string().optional(),
+  BLOCKED_EMAIL_DOMAINS: z.string().default(''),
+  SIGNUP_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(4),
 });
 
 export const env = envSchema.parse(process.env);

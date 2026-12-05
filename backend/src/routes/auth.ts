@@ -21,6 +21,11 @@ import {
 import { disconnectUserSockets } from '../lib/socket-registry.js';
 import { RESERVED_PROJECT_NAMES } from '../lib/validation.js';
 import {
+  isDisposableEmail,
+  verifyEmailDomainDeliverability,
+  verifyTurnstileToken,
+} from '../lib/disposable-email.js';
+import {
   completePendingReferral,
   generateUniqueReferralCode,
   isConfiguredAdminEmail,
@@ -48,6 +53,14 @@ const resendLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
   message: { error: 'Please wait before requesting another security email.' },
+});
+
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: env.SIGNUP_RATE_LIMIT_MAX,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many accounts created from this network. Please try again later.' },
 });
 
 export const generateTokens = (user: {
@@ -104,9 +117,31 @@ export const generateMcpToken = (user: {
   );
 };
 
-router.post('/register', authLimiter, async (req, res) => {
+router.post('/register', authLimiter, registerLimiter, async (req, res) => {
   try {
-    const { email: rawEmail, password, username, name, phoneNumber, referralCode, acceptedTos, marketingEmails } = req.body;
+    const {
+      email: rawEmail,
+      password,
+      username,
+      name,
+      phoneNumber,
+      referralCode,
+      acceptedTos,
+      marketingEmails,
+      companyWebsite,
+      website,
+      turnstileToken,
+      'cf-turnstile-response': cfTurnstileResponse,
+    } = req.body;
+
+    // Silent honeypot check for automated form-filling bots
+    if (
+      (typeof companyWebsite === 'string' && companyWebsite.trim().length > 0) ||
+      (typeof website === 'string' && website.trim().length > 0)
+    ) {
+      logger.warn({ ip: req.ip }, 'Blocked automated signup via honeypot field');
+      return res.status(400).json({ error: 'Unable to complete registration' });
+    }
 
     if (!rawEmail || !password || !username) {
       return res.status(400).json({ error: 'Email, password and username are required' });
@@ -126,6 +161,29 @@ router.post('/register', authLimiter, async (req, res) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email) || email.length > 254) {
       return res.status(400).json({ error: 'Invalid email format' });
+    }
+
+    // Optional Turnstile verification when TURNSTILE_SECRET_KEY is configured
+    const turnstileOk = await verifyTurnstileToken(turnstileToken ?? cfTurnstileResponse, req.ip);
+    if (!turnstileOk) {
+      return res.status(400).json({ error: 'Security verification failed. Please try again.' });
+    }
+
+    // Block known disposable / burner email providers
+    if (isDisposableEmail(email)) {
+      logger.warn({ email, ip: req.ip }, 'Blocked disposable email signup');
+      return res.status(400).json({
+        error: 'Disposable or temporary email addresses are not permitted. Please use a permanent personal, student, or work email.',
+      });
+    }
+
+    // Verify domain DNS/MX records and catch rotating burner domains routed to temp-mail MX hosts
+    const deliverability = await verifyEmailDomainDeliverability(email);
+    if (!deliverability.allowed) {
+      logger.warn({ email, ip: req.ip, reason: deliverability.reason }, 'Blocked non-deliverable or burner MX signup');
+      return res.status(400).json({
+        error: deliverability.reason || 'Please use a valid permanent email address.',
+      });
     }
 
     // Validate password length (6..128 avoids weak passwords and bcrypt 72-byte DoS)
@@ -408,6 +466,11 @@ router.post('/resend-verification', requireAuth, resendLimiter, async (req: Auth
 
     if (!user) return res.status(404).json({ error: 'User not found' });
     if (user.emailVerified) return res.status(400).json({ error: 'Email already verified' });
+    if (isDisposableEmail(user.email)) {
+      return res.status(403).json({
+        error: 'Disposable email addresses cannot be verified. Please register with a permanent email address.',
+      });
+    }
 
     const verificationToken = crypto.randomBytes(32).toString('hex');
 
