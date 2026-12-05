@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -31,6 +31,7 @@ import { useHasAuthToken } from '@/lib/client-hooks';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { MobileFloatingIsland } from '@/components/MobileFloatingIsland';
 import { DeployFlowMockup, CodeEditorMockup } from '@/components/HeroDemoMockup';
+import HomeMcpPromptCard from '@/components/HomeMcpPromptCard';
 import {
   NextjsIcon,
   ReactIcon,
@@ -91,7 +92,7 @@ const STARTER_TEMPLATES = [
 export default async function Page() {
   return (
     <main className="min-h-screen bg-slate-900 text-white p-8">
-      <h1 className="text-3xl font-black">⚡ Live on CodeHost</h1>
+      <h1 className="text-3xl font-black">âš¡ Live on CodeHost</h1>
       <p className="text-slate-400 mt-2">Zero DevOps. Production ready.</p>
     </main>
   );
@@ -171,7 +172,7 @@ import "github.com/gofiber/fiber/v2"
 func main() {
     app := fiber.New()
     app.Get("/", func(c *fiber.Ctx) error {
-        return c.SendString("⚡ 0.2ms Latency on CodeHost")
+        return c.SendString("âš¡ 0.2ms Latency on CodeHost")
     })
     app.Listen(":3000")
 }`,
@@ -615,7 +616,7 @@ export default function Home() {
               className="mb-6 inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#2563EB] transition-colors shadow-2xs"
             >
               <Sparkles size={13} className="text-[#2563EB]" />
-              <span>NEW · Deploy your app directly using AI (Claude, Cursor &amp; Antigravity)</span>
+              <span>NEW Â· Deploy your app directly using AI (Claude, Cursor &amp; Antigravity)</span>
               <ArrowRight size={12} />
             </Link>
 
@@ -625,7 +626,7 @@ export default function Home() {
             </h1>
 
             <p className="hero-subtext text-base sm:text-lg text-slate-500 font-medium max-w-xl mb-8">
-              The simplest cloud platform for students &amp; developers. Deploy via GitHub, ZIP, or directly using AI agents — with zero DevOps.
+              The simplest cloud platform for students &amp; developers. Deploy via GitHub, ZIP, or directly using AI agents â€” with zero DevOps.
             </p>
 
             <div className="hero-btns w-full flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-3 sm:space-y-0 sm:space-x-4">
@@ -847,7 +848,7 @@ export default function Home() {
                 Write Code, Not Config
               </h3>
               <p className="text-sm sm:text-base text-slate-500 font-medium leading-relaxed">
-                Focus on your hackathon project or college assignment. No Nginx configs, no SSH keys, and no surprise cloud bills—ever.
+                Focus on your hackathon project or college assignment. No Nginx configs, no SSH keys, and no surprise cloud billsâ€”ever.
               </p>
             </div>
           </div>
@@ -992,7 +993,7 @@ export default function Home() {
             Everything you need to <span className="text-brand-gradient">ship.</span>
           </h2>
           <p className="text-slate-500 font-medium text-sm sm:text-base max-w-xl mx-auto mt-3">
-            Four essential cloud building blocks — zero DevOps boilerplate.
+            Four essential cloud building blocks â€” zero DevOps boilerplate.
           </p>
         </div>
 
@@ -1152,84 +1153,14 @@ export default function Home() {
                   <span className="text-emerald-600">TLS 1.3 &middot; Daily Backups</span>
                 </div>
                 <div className="font-mono text-[11px] text-slate-700 truncate">
-                  postgres://prod:••••@db.code-host.online:5432
+                  postgres://prod:â€¢â€¢â€¢â€¢@db.code-host.online:5432
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Card 4: Native MCP AI Agent Engine */}
-          <div id="mcp" className="lg:col-span-7 bg-white rounded-3xl border border-blue-200/90 p-6 sm:p-8 flex flex-col justify-between shadow-xs scroll-mt-24">
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-              <div className="sm:col-span-8">
-                <div className="flex items-center space-x-2.5">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-600">
-                    04 &middot; Deploy with AI (MCP)
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider">
-                    New
-                  </span>
-                </div>
-                <h3 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight mt-2">
-                  Deploy your apps using AI &mdash; Claude, Cursor &amp; Antigravity.
-                </h3>
-                <p className="text-sm text-slate-500 font-medium mt-2 leading-relaxed">
-                  Connect your AI coding assistant directly to CodeHost via Model Context Protocol to create servers, deploy code, update environment variables, and stream logs automatically.
-                </p>
-              </div>
-              <div className="sm:col-span-4 flex justify-center">
-                <Image
-                  src="/illustrations/ai-agent-deploy.png"
-                  alt="AI coding assistant deploying to CodeHost cloud"
-                  width={320}
-                  height={240}
-                  className="w-full max-w-[200px] sm:max-w-full h-auto object-contain mix-blend-multiply"
-                />
-              </div>
-            </div>
-
-            <div className="mt-6 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {['Claude Desktop', 'Cursor', 'Antigravity', 'Windsurf'].map((client) => (
-                    <span
-                      key={client}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-blue-100 text-[11px] font-bold text-slate-700 shadow-2xs"
-                    >
-                      {client}
-                    </span>
-                  ))}
-                </div>
-                <span className="px-2.5 py-1 rounded-lg bg-blue-600/10 border border-blue-200 font-mono text-[11px] font-semibold text-blue-700">
-                  https://api.code-host.online/mcp
-                </span>
-              </div>
-
-              <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-mono text-slate-700 truncate">
-                <span className="text-[#2563EB] font-bold">Prompt:</span> &ldquo;Deploy my Next.js repo to CodeHost and stream live logs&rdquo;
-              </div>
-
-              <div className="bg-[#0B1120] rounded-2xl p-4 border border-slate-800/90 font-mono text-[11px] text-slate-300 overflow-x-auto leading-relaxed">
-                <pre>{`{
-  "mcpServers": {
-    "codehost": {
-      "type": "http",
-      "url": "https://api.code-host.online/mcp",
-      "headers": { "Authorization": "Bearer <mcp_token>" }
-    }
-  }
-}`}</pre>
-              </div>
-
-              <div className="flex items-center justify-between text-xs pt-0.5">
-                <span className="text-slate-500 font-medium">Streamable HTTP MCP &amp; bearer auth</span>
-                <Link href="/docs#mcp-server" className="text-blue-600 hover:text-blue-700 font-bold inline-flex items-center space-x-1">
-                  <span>View MCP Docs</span>
-                  <ArrowRight size={13} />
-                </Link>
-              </div>
-            </div>
-          </div>
+          {/* Card 4: Native MCP AI Agent Engine + Interactive Copy Prompt */}
+          <HomeMcpPromptCard />
         </div>
       </section>
 
@@ -1512,11 +1443,11 @@ export default function Home() {
                 </div>
                 <div className="flex items-start space-x-2.5">
                   <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span><strong>Scale-to-Zero in 280ms:</strong> Pay ₹0 when sleeping</span>
+                  <span><strong>Scale-to-Zero in 280ms:</strong> Pay â‚¹0 when sleeping</span>
                 </div>
                 <div className="flex items-start space-x-2.5">
                   <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span><strong>Forever Free Tier:</strong> 1 live project forever at ₹0</span>
+                  <span><strong>Forever Free Tier:</strong> 1 live project forever at â‚¹0</span>
                 </div>
                 <div className="flex items-start space-x-2.5">
                   <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
@@ -1605,7 +1536,7 @@ export default function Home() {
             <h2 className="text-sm font-black uppercase tracking-[0.3em] text-brand-gradient mb-4">Transparent Pricing</h2>
             <h3 className="text-4xl md:text-5xl font-black tracking-tight text-slate-900">Choose your scale.</h3>
             <p className="mt-4 text-slate-500 font-medium max-w-xl mx-auto">
-              Prepaid credits model. 1 credit = ₹1.60 ($0.02). Buy preset bundles or any custom credit amount you need.
+              Prepaid credits model. 1 credit = â‚¹1.60 ($0.02). Buy preset bundles or any custom credit amount you need.
             </p>
           </div>
 
@@ -1619,7 +1550,7 @@ export default function Home() {
                    </div>
                    <p className="text-xs font-medium text-slate-500 mb-5">For students &amp; class projects</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
-                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹0</span>
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">â‚¹0</span>
                       <span className="text-slate-400 font-semibold text-xs">/ forever</span>
                    </div>
                    <ul className="space-y-3 mb-8">
@@ -1655,7 +1586,7 @@ export default function Home() {
                    </div>
                    <p className="text-xs font-medium text-slate-500 mb-5">For hobbyists &amp; portfolios</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
-                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹80</span>
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">â‚¹80</span>
                       <span className="text-slate-400 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
@@ -1694,7 +1625,7 @@ export default function Home() {
                    </div>
                    <p className="text-xs font-medium text-blue-600 mb-5">For full-stack builders</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
-                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹240</span>
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">â‚¹240</span>
                       <span className="text-slate-400 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
@@ -1730,7 +1661,7 @@ export default function Home() {
                    </div>
                    <p className="text-xs font-medium text-slate-500 mb-5">For high-traffic apps</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
-                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹640</span>
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">â‚¹640</span>
                       <span className="text-slate-400 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
@@ -1766,7 +1697,7 @@ export default function Home() {
                 <span>Hackathon Special</span>
               </div>
               <h3 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-slate-900">
-                Weekend Hackathon Pass — Just ₹49 for <span className="whitespace-nowrap">72 Hours</span>
+                Weekend Hackathon Pass â€” Just â‚¹49 for <span className="whitespace-nowrap">72 Hours</span>
               </h3>
               <p className="text-slate-600 text-xs sm:text-sm font-medium leading-relaxed">
                 Competing in a college hackathon or presenting an MVP to investors? Get instant Pro power (2 vCPUs, 512MB RAM, 5GB NVMe, up to 5 projects, +50 bonus credits, unlimited fast builds) for 3 full days with zero recurring commitments.
@@ -1774,13 +1705,13 @@ export default function Home() {
               <div className="flex flex-wrap gap-2 pt-1">
                 {['2 vCPUs Dedicated', '512MB High-Speed RAM', 'Priority Build Sandboxes', 'Instant Let\'s Encrypt SSL', 'Zero Monthly Lock-In'].map((tag, idx) => (
                   <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 font-mono text-[10px] font-bold border border-slate-200">
-                    ✓ {tag}
+                    âœ“ {tag}
                   </span>
                 ))}
               </div>
             </div>
             <div className="shrink-0 text-center md:text-right relative z-10 w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-slate-200">
-              <p className="text-3xl sm:text-4xl font-black text-slate-900 mb-1">₹49</p>
+              <p className="text-3xl sm:text-4xl font-black text-slate-900 mb-1">â‚¹49</p>
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4">3 Days (72h) Pro Access</p>
               <Link
                 href="/signup"
@@ -1809,7 +1740,7 @@ export default function Home() {
           {[
             {
               q: "Can I purchase any custom amount of credits?",
-              a: "Yes! In addition to preset credit packages, you can top up any custom amount of credits you need (starting at just 10 credits at ₹1.60 each). Credits are credited to your wallet instantly upon payment."
+              a: "Yes! In addition to preset credit packages, you can top up any custom amount of credits you need (starting at just 10 credits at â‚¹1.60 each). Credits are credited to your wallet instantly upon payment."
             },
             {
               q: "How does Scale-to-Zero work and does it save my credits?",
@@ -1825,7 +1756,7 @@ export default function Home() {
             },
             {
               q: "What is the Weekend Hackathon Pass?",
-              a: "The Hackathon Pass gives you 72 hours of full Pro tier power (2 vCPUs, 512MB RAM, unlimited builds, zero sleeping) for just ₹49. It is designed for students attending 24-48h hackathons or building client demos without committing to monthly fees."
+              a: "The Hackathon Pass gives you 72 hours of full Pro tier power (2 vCPUs, 512MB RAM, unlimited builds, zero sleeping) for just â‚¹49. It is designed for students attending 24-48h hackathons or building client demos without committing to monthly fees."
             },
             {
               q: "What happens if my credit balance reaches zero?",
@@ -1868,6 +1799,58 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Trustpilot Community Review Section */}
+      <section id="reviews" className="py-12 sm:py-16 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-20">
+        <div className="bg-slate-50/80 rounded-3xl border border-slate-200/90 p-7 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-3 text-center md:text-left max-w-2xl">
+            <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-2xs">
+              <div className="flex items-center gap-0.5" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((idx) => (
+                  <span
+                    key={idx}
+                    className="w-4 h-4 bg-[#00B67A] rounded-[2px] flex items-center justify-center"
+                  >
+                    <svg viewBox="0 0 24 24" className="w-2.5 h-2.5 fill-white">
+                      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                    </svg>
+                  </span>
+                ))}
+              </div>
+              <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
+                Verified on Trustpilot
+              </span>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
+              We&apos;re officially on Trustpilot
+            </h2>
+            <p className="text-sm text-slate-600 font-medium leading-relaxed">
+              Deployed a class project, hackathon demo, or side hustle on CodeHost? Take 1 minute to share an honest review on Trustpilot and help fellow developers discover zero-DevOps hosting.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto">
+            <a
+              href="https://www.trustpilot.com/evaluate/code-host.online"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#00B67A] hover:bg-[#009E69] text-white text-xs font-black uppercase tracking-wider shadow-sm transition-colors inline-flex items-center justify-center gap-2"
+            >
+              <span>Review on Trustpilot</span>
+              <ArrowRight size={14} />
+            </a>
+            <a
+              href="https://www.trustpilot.com/review/code-host.online"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center justify-center"
+            >
+              Read Reviews
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* Clean Architectural CTA Section */}
       <section className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 lg:p-14 shadow-xs">
@@ -1899,9 +1882,9 @@ export default function Home() {
               </div>
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-[11px] font-mono text-slate-400">
                 <span>Free tier forever</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true">Â·</span>
                 <span>Auto HTTPS</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true">Â·</span>
                 <span>Zero DevOps</span>
               </div>
             </div>

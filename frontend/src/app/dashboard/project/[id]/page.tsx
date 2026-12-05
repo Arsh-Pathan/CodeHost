@@ -233,7 +233,16 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
   const [project, setProject] = useState<Project | null>(null);
   const [deployments, setDeployments] = useState<Deployment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<TabType>('console');
+  const initialTabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<TabType>(
+    initialTabParam === 'files' ||
+      initialTabParam === 'network' ||
+      initialTabParam === 'settings' ||
+      initialTabParam === 'history' ||
+      initialTabParam === 'console'
+      ? initialTabParam
+      : 'console'
+  );
 
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -245,7 +254,12 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
   const [renewing, setRenewing] = useState(false);
 
   // GitHub deploy state
-  const [deployMode, setDeployMode] = useState<DeployMode>('zip');
+  const initialDeployModeParam = searchParams.get('deployMode');
+  const [deployMode, setDeployMode] = useState<DeployMode>(
+    initialDeployModeParam === 'github' || initialDeployModeParam === 'mcp' || initialDeployModeParam === 'zip'
+      ? initialDeployModeParam
+      : 'zip'
+  );
   const [githubUrl, setGithubUrl] = useState('');
   const [githubBranch, setGithubBranch] = useState('main');
   const [githubSubdir, setGithubSubdir] = useState('');

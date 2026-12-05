@@ -225,6 +225,12 @@ function SignupForm() {
           </p>
         </div>
 
+        {safeRedirectParam?.includes('mcpPrompt=1') && (
+          <div className="p-3.5 bg-blue-50 text-blue-800 rounded-xl text-xs text-center border border-blue-200 font-semibold">
+            Create your free account &mdash; your configured AI prompt and MCP setup will open automatically after signup.
+          </div>
+        )}
+
         {/* Referral Welcome Notification Banner */}
         {activeReferrerDetails?.valid && (
           <div className="p-4 bg-emerald-50 border border-emerald-200/80 rounded-xl flex items-start gap-3">

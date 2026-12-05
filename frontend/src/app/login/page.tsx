@@ -187,6 +187,12 @@ function LoginForm() {
           )}
         </div>
 
+        {safeRedirectParam?.includes('mcpPrompt=1') && (
+          <div className="p-3.5 bg-blue-50 text-blue-800 rounded-xl text-xs text-center border border-blue-200 font-semibold">
+            Sign in or create a free account &mdash; your configured AI prompt and 90-day MCP token will open right away on the dashboard.
+          </div>
+        )}
+
         {verified && (
           <div className="p-3 bg-emerald-50 text-emerald-700 rounded-xl text-sm text-center border border-emerald-200 font-medium">
             Email verified! You can now access all features.

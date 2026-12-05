@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import UserAvatar from './UserAvatar';
 import CreditTopUpModal from './CreditTopUpModal';
+import TrustpilotReviewPrompt from './TrustpilotReviewPrompt';
 import { fetchApi, clearClientAuth } from '@/lib/api';
 import {
   useSidebarCollapsed,
@@ -594,6 +595,15 @@ export default function PanelLayout({
         isOpen={isTopUpOpen}
         onClose={() => setIsTopUpOpen(false)}
         onSuccess={handleTopUpSuccess}
+      />
+
+      {/* Once-per-user Bottom Corner Trustpilot Rating Prompt */}
+      <TrustpilotReviewPrompt
+        userKey={
+          (effectiveUser as { id?: string } | null)?.id ||
+          effectiveUser?.username ||
+          effectiveUser?.email
+        }
       />
     </div>
   );

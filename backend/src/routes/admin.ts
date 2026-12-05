@@ -18,6 +18,7 @@ import { RunnerService } from '../services/runner.js';
 import { startAllEligibleServers } from '../services/lifecycle.js';
 import { getEffectiveUserTier, recalculateUserServerLimit } from '../services/billing-guard.js';
 import {
+  TRUSTPILOT_REVIEW_EMAIL_PAYLOAD,
   isEmailServiceConfigured,
   sendAccountBannedEmail,
   sendBulkEmail,
@@ -1287,6 +1288,34 @@ router.post('/emails/send', async (req: AuthRequest, res) => {
     }
     logger.error({ error }, 'Admin send email error');
     return res.status(500).json({ error: 'Failed to send email(s)' });
+  }
+});
+
+// Send Trustpilot 1-minute review campaign to all platform users
+router.post('/emails/trustpilot-campaign', async (req: AuthRequest, res) => {
+  try {
+    const includeUnverified = req.body?.includeUnverified === true;
+    const recipients = await prisma.user.findMany({
+      where: includeUnverified ? {} : { emailVerified: true },
+      select: { email: true },
+    });
+
+    const uniqueEmails = Array.from(
+      new Set(recipients.map((r) => r.email.trim().toLowerCase()).filter(Boolean))
+    );
+    const result = await sendBulkEmail(uniqueEmails, TRUSTPILOT_REVIEW_EMAIL_PAYLOAD);
+
+    logger.info(
+      `Admin ${req.user!.email} sent Trustpilot review campaign: total=${result.total}, sent=${result.sent}, failed=${result.failed}`
+    );
+    return res.json({
+      success: true,
+      ...result,
+      configured: isEmailServiceConfigured(),
+    });
+  } catch (error) {
+    logger.error({ error }, 'Admin Trustpilot campaign error');
+    return res.status(500).json({ error: 'Failed to send Trustpilot campaign emails' });
   }
 });
 

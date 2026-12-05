@@ -480,6 +480,22 @@ export default function AdminPage() {
     }
   };
 
+  const handleSendTrustpilotCampaign = async () => {
+    if (!confirm('Send the Trustpilot 1-minute review invitation email to all verified users on CodeHost?')) return;
+    setActionLoading('trustpilot-campaign');
+    try {
+      const res = await fetchApi('/admin/emails/trustpilot-campaign', { method: 'POST' });
+      const note = res.configured === false
+        ? `Prepared Trustpilot email(s) (${res.total}) — SMTP not configured in env`
+        : `Sent Trustpilot review email to ${res.sent}/${res.total} user(s)`;
+      showToast('success', note);
+    } catch (err: unknown) {
+      showToast('error', getErrorMessage(err, 'Failed to send Trustpilot campaign'));
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleSendAdminEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     setActionLoading('send-email');
@@ -1260,6 +1276,19 @@ export default function AdminPage() {
                   >
                     <Mail size={14} className="text-blue-600" />
                     <span>Send User / Fleet Email</span>
+                  </button>
+
+                  <button
+                    onClick={handleSendTrustpilotCampaign}
+                    disabled={actionLoading === 'trustpilot-campaign'}
+                    className="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    {actionLoading === 'trustpilot-campaign' ? (
+                      <Loader2 size={14} className="animate-spin text-emerald-600" />
+                    ) : (
+                      <Mail size={14} className="text-[#00B67A]" />
+                    )}
+                    <span>Send Trustpilot Review Email</span>
                   </button>
 
                   <button

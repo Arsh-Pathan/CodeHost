@@ -1,13 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond } from 'next/font/google';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-cert-serif',
-  display: 'swap',
-});
+import './cert-font.css';
 
 async function fetchCertForMetadata(id: string) {
   const candidates = [
@@ -77,5 +69,5 @@ export default function CertificateLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <div className={cormorant.variable}>{children}</div>;
+  return <div className="cert-theme">{children}</div>;
 }

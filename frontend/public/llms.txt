@@ -8,6 +8,7 @@ CodeHost removes cloud DevOps complexity with automatic framework detection acro
 - **Website**: https://code-host.online
 - **Documentation**: https://code-host.online/docs
 - **Status**: https://code-host.online/status
+- **Trustpilot Reviews**: https://www.trustpilot.com/review/code-host.online
 - **Full LLM Reference**: https://code-host.online/llms-full.txt
 - **MCP Server Endpoint**: https://api.code-host.online/mcp
 - **GitHub**: https://github.com/Arsh-Pathan/CodeHost
@@ -32,6 +33,8 @@ Connect any MCP-compatible client (Claude Desktop, Cursor, Windsurf, Antigravity
 
 - **Endpoint**: `https://api.code-host.online/mcp` (Discovery metadata available via `GET /mcp`)
 - **Authentication**: Pass `Authorization: Bearer <JWT_TOKEN>` header, or invoke the `codehost_login` MCP tool with `{ identifier, password }`.
-- **Deployment Tools**: `codehost_login`, `list_projects`, `get_project`, `create_project`, `deploy_github`, `write_project_files`, `deploy_files`, `get_project_logs`, `control_project`, `get_wallet_and_tiers`.
+- **Intelligence & Navigation Tools**: `get_account_context`, `diagnose_project`, `search_docs`, `get_pricing_and_plans`, `navigate_platform`, `claim_certificate`, `get_wallet_and_tiers`.
+- **Deployment & Control Tools**: `codehost_login`, `list_projects`, `get_project`, `create_project`, `update_project_config`, `deploy_github`, `write_project_files`, `deploy_files`, `get_project_logs`, `control_project`.
+- **Resources & Prompts**: `codehost://docs/overview`, `codehost://docs/index`, `codehost://docs/troubleshooting`, `codehost://config/tiers`, `codehost://navigation/routes`, plus `deploy_workspace`, `troubleshoot_deployment`, and `choose_plan` prompts.
 
 See [https://code-host.online/llms-full.txt](https://code-host.online/llms-full.txt) for complete REST API documentation, tool JSON schemas, and deployment examples.

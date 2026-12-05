@@ -1202,6 +1202,22 @@ export async function sendSevenDayPolicyAnnouncementEmail(
   );
 }
 
+export const TRUSTPILOT_EVALUATE_URL = 'https://www.trustpilot.com/evaluate/code-host.online';
+
+export const TRUSTPILOT_REVIEW_EMAIL_PAYLOAD: CustomEmailPayload = {
+  subject: 'Share a 1-minute review of CodeHost on Trustpilot',
+  title: 'CodeHost is now on Trustpilot',
+  badge: 'Community Feedback',
+  message:
+    'We are officially on Trustpilot! Your honest feedback helps fellow students and developers discover simple, predictable cloud hosting.\n\nIf CodeHost has helped you deploy a project, class assignment, or hackathon demo, we would truly appreciate 1 minute of your time to leave a rating and quick review.\n\nThank you for building with CodeHost.',
+  ctaLabel: 'Rate CodeHost on Trustpilot (1 Min)',
+  ctaUrl: TRUSTPILOT_EVALUATE_URL,
+};
+
+export async function sendTrustpilotReviewEmail(to: string): Promise<boolean> {
+  return sendCustomEmail(to, TRUSTPILOT_REVIEW_EMAIL_PAYLOAD);
+}
+
 export async function sendAccountBannedEmail(
   to: string,
   username: string,
@@ -1266,5 +1282,6 @@ export const EmailService = {
   sendCustom: sendCustomEmail,
   sendBulk: sendBulkEmail,
   sendSevenDayPolicyAnnouncement: sendSevenDayPolicyAnnouncementEmail,
+  sendTrustpilotReview: sendTrustpilotReviewEmail,
   sendAccountBanned: sendAccountBannedEmail,
 };

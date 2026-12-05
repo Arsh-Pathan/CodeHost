@@ -124,7 +124,8 @@ const jsonLd = {
       },
       "sameAs": [
         "https://github.com/Arsh-Pathan/CodeHost",
-        "https://discord.gg/gsh2qpEXT4"
+        "https://discord.gg/gsh2qpEXT4",
+        "https://www.trustpilot.com/review/code-host.online"
       ]
     },
     {

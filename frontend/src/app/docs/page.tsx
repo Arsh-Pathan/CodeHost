@@ -1263,9 +1263,9 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 </a>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Connect an MCP Client</h3>
+              <h3 className="text-lg font-black text-[#0F172A] mb-3">Connect an MCP Client (Copy Prompt Workflow)</h3>
               <p className="text-slate-600 text-sm leading-relaxed mb-4">
-                Generate a 90-day MCP token and copy a one-click coding-agent deployment prompt directly from <strong>Dashboard &rarr; Profile</strong> (<InlineCode>/dashboard/profile</InlineCode>) or any project&apos;s <strong>Deploy &rarr; AI / MCP</strong> tab. Or point your MCP client manually to <InlineCode>https://api.code-host.online/mcp</InlineCode> with your Bearer token (or call <InlineCode>codehost_login</InlineCode>):
+                Configure your coding client on the <Link href="/#mcp" className="text-[#2563EB] font-semibold hover:underline">Homepage AI section</Link>, open <strong>AI Prompt</strong> in the Dashboard, or visit <strong>Dashboard &rarr; Profile</strong> (<InlineCode>/dashboard/profile</InlineCode>) or any project&apos;s <strong>Deploy &rarr; AI / MCP</strong> tab to copy a personalized prompt with your 90-day MCP token. Or point your MCP client manually to <InlineCode>https://api.code-host.online/mcp</InlineCode> with your Bearer token (or call <InlineCode>codehost_login</InlineCode>):
               </p>
               <CodeBlock>{`{
   "mcpServers": {
@@ -1278,19 +1278,25 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
   }
 }`}</CodeBlock>
 
-              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Available MCP Deployment Tools</h3>
+              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Available MCP Tools, Resources &amp; Prompts</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 {[
-                  { name: 'codehost_login', desc: 'Authenticate with email/username & password to get a JWT.' },
-                  { name: 'list_projects', desc: 'List projects, live URLs, tiers, and container status.' },
-                  { name: 'get_project', desc: 'Inspect project configuration and latest 5 deployments.' },
+                  { name: 'get_account_context', desc: 'Account tier, wallet balance, slots, verified milestones, and contextual guidance.' },
+                  { name: 'diagnose_project', desc: 'Inspect container health, OOM/exit status, workspace readiness, and exact fixes.' },
+                  { name: 'search_docs', desc: 'Natural-language documentation search with examples and /docs links.' },
+                  { name: 'get_pricing_and_plans', desc: 'Live plan comparison, credit bundles, slot unlock, and Hackathon Pass details.' },
+                  { name: 'navigate_platform', desc: 'Resolve verified deep links to settings, billing, docs, domains, and logs.' },
+                  { name: 'claim_certificate', desc: 'Check eligibility and claim your verified Certified Cloud Deployer certificate.' },
                   { name: 'create_project', desc: 'Provision a new subdomain and compute tier.' },
+                  { name: 'update_project_config', desc: 'Update build/start commands, env vars, custom domains, or confirm paid tier upgrades.' },
                   { name: 'deploy_github', desc: 'Clone and deploy a public GitHub repository.' },
                   { name: 'write_project_files', desc: 'Write generated source files directly into a project.' },
                   { name: 'deploy_files', desc: 'Build and run a container from written workspace files.' },
-                  { name: 'get_project_logs', desc: 'Stream recent container stdout/stderr and build logs.' },
-                  { name: 'control_project', desc: 'Restart, stop, redeploy, or delete a project.' },
-                  { name: 'get_wallet_and_tiers', desc: 'Check credit balance, serverLimit, and tier pricing.' },
+                  { name: 'get_project_logs', desc: 'Stream container logs and report newly unlocked milestones.' },
+                  { name: 'control_project', desc: 'Restart, stop, redeploy, renew 7-day window, or confirm-delete a project.' },
+                  { name: 'get_wallet_and_tiers', desc: 'Check credit balance, serverLimit, and live tier/package pricing.' },
+                  { name: 'list_projects / get_project', desc: 'List owned projects or inspect non-secret configuration and deploys.' },
+                  { name: 'codehost_login', desc: 'Authenticate with email/username & password to obtain a JWT.' },
                 ].map((tool) => (
                   <div key={tool.name} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                     <p className="font-mono text-xs font-bold text-blue-600">{tool.name}</p>
@@ -1298,6 +1304,10 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                   </div>
                 ))}
               </div>
+
+              <p className="text-xs text-slate-500 mt-4 leading-relaxed">
+                MCP clients also receive structured resources (<InlineCode>codehost://docs/overview</InlineCode>, <InlineCode>codehost://docs/index</InlineCode>, <InlineCode>codehost://docs/troubleshooting</InlineCode>, <InlineCode>codehost://config/tiers</InlineCode>, <InlineCode>codehost://navigation/routes</InlineCode>) and guided prompts (<InlineCode>deploy_workspace</InlineCode>, <InlineCode>troubleshoot_deployment</InlineCode>, <InlineCode>choose_plan</InlineCode>).
+              </p>
             </section>
 
             {/* CTA */}
@@ -1319,10 +1329,11 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
       <footer className="py-12 px-6 bg-white border-t border-slate-100 text-slate-400 font-medium">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-xs font-bold text-slate-300">
           <p>&copy; 2026 Arsh Pathan. All rights reserved.</p>
-          <div className="flex space-x-6">
+          <div className="flex flex-wrap gap-6">
             <Link href="/terms" className="hover:text-slate-500">Terms</Link>
             <Link href="/privacy" className="hover:text-slate-500">Privacy</Link>
             <Link href="/docs" className="text-slate-500">Docs</Link>
+            <a href="https://www.trustpilot.com/evaluate/code-host.online" target="_blank" rel="noopener noreferrer" className="hover:text-[#00B67A] font-bold">Trustpilot</a>
             <Link href="/status" className="hover:text-blue-600 font-bold">Status</Link>
           </div>
         </div>

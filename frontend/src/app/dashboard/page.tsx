@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -9,6 +9,7 @@ import {
   Loader2,
   Plus,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { fetchApi, getErrorMessage, getErrorStatus, clearClientAuth } from '@/lib/api';
@@ -24,6 +25,12 @@ import {
 } from '@/lib/client-hooks';
 import PanelLayout from '@/components/PanelLayout';
 import CreditTopUpModal from '@/components/CreditTopUpModal';
+import CopyPromptModal from '@/components/CopyPromptModal';
+import {
+  clearPendingPromptConfig,
+  readPendingPromptConfig,
+  type McpPromptConfig,
+} from '@/lib/mcp-prompt';
 import OverviewMetricsBar from '@/components/dashboard/OverviewMetricsBar';
 import ServerToolbar from '@/components/dashboard/ServerToolbar';
 import ServerListView from '@/components/dashboard/ServerListView';
@@ -36,8 +43,9 @@ import {
   StatusFilter,
 } from '@/components/dashboard/types';
 
-export default function Dashboard() {
+function DashboardContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const isMounted = useIsMounted();
   const hasAuthToken = useHasAuthToken();
   const viewMode = useDashboardViewMode();
@@ -52,6 +60,13 @@ export default function Dashboard() {
   const [walletBalance, setWalletBalance] = useState<number | undefined>(undefined);
   const cachedWalletBalance = useCachedWalletBalance();
   const resolvedWalletBalance = walletBalance ?? cachedWalletBalance ?? 0;
+
+  const [promptModalOpen, setPromptModalOpen] = useState(false);
+  const [promptConfig, setPromptConfig] = useState<McpPromptConfig>({
+    client: 'antigravity',
+    goal: 'deploy_workspace',
+  });
+  const mcpPromptHandledRef = useRef(false);
 
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
   const [topUpInitialCredits, setTopUpInitialCredits] = useState<number | undefined>(undefined);
@@ -349,6 +364,27 @@ export default function Dashboard() {
     return list;
   }, [projects, searchQuery, statusFilter, sortBy]);
 
+  useEffect(() => {
+    if (!isMounted || !hasAuthToken || mcpPromptHandledRef.current) return;
+    const mcpParam = searchParams.get('mcpPrompt');
+    const pending = readPendingPromptConfig();
+    if (mcpParam !== '1' && !pending) return;
+
+    mcpPromptHandledRef.current = true;
+    const timer = setTimeout(() => {
+      if (pending) {
+        setPromptConfig(pending);
+        clearPendingPromptConfig();
+      }
+      setPromptModalOpen(true);
+      if (mcpParam === '1') {
+        router.replace('/dashboard', { scroll: false });
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [isMounted, hasAuthToken, searchParams, router]);
+
   if (!isMounted || !hasAuthToken) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center space-y-3 text-slate-500">
@@ -499,6 +535,23 @@ export default function Dashboard() {
                 </button>
               </div>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                setPromptConfig((prev) => ({
+                  ...prev,
+                  projectId: projects.length === 1 ? projects[0].id : prev.projectId,
+                  projectName: projects.length === 1 ? projects[0].name : prev.projectName,
+                }));
+                setPromptModalOpen(true);
+              }}
+              className="inline-flex items-center space-x-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+              title="Generate and copy your personalized AI / MCP prompt"
+            >
+              <Sparkles size={14} className="text-[#2563EB]" />
+              <span>AI Prompt</span>
+            </button>
+
             {isUnverified ? (
               <span
                 title="Verify your email to create servers"
@@ -651,6 +704,36 @@ export default function Dashboard() {
         initialCredits={topUpInitialCredits}
         initialPlanType={topUpInitialPlanType}
       />
+
+      <CopyPromptModal
+        isOpen={promptModalOpen}
+        onClose={() => setPromptModalOpen(false)}
+        initialConfig={promptConfig}
+        userContext={
+          user
+            ? {
+                username: user.username,
+                email: user.email,
+                tier: user.tier,
+              }
+            : undefined
+        }
+      />
     </PanelLayout>
+  );
+}
+
+export default function Dashboard() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center space-y-3 text-slate-500">
+          <Loader2 className="h-7 w-7 animate-spin text-[#2563EB]" />
+          <p className="text-xs font-medium tracking-wide">Loading workspace...</p>
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }

@@ -14,6 +14,7 @@ import {
 } from '../middleware/auth.js';
 import { logger } from '@codehost/logger';
 import {
+  TRUSTPILOT_EVALUATE_URL,
   sendVerificationEmail,
   sendWelcomeEmail,
   sendPasswordResetEmail,
@@ -767,6 +768,56 @@ router.post('/logout', requireAuth, async (req: AuthRequest, res) => {
   } catch (error) {
     logger.error({ error }, 'Logout error');
     res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Check whether the authenticated user has had real platform usage and hasn't been prompted yet
+router.get('/trustpilot-prompt', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.user!.id;
+    const redisKey = `tp:prompted:${userId}`;
+    const alreadyPrompted = await redis.get(redisKey).catch(() => null);
+    if (alreadyPrompted) {
+      return res.json({ eligible: false, prompted: true, evaluateUrl: TRUSTPILOT_EVALUATE_URL });
+    }
+
+    const [dbUser, projectCount, successfulDeployments] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { emailVerified: true, createdAt: true },
+      }),
+      prisma.project.count({ where: { userId } }),
+      prisma.deployment.count({ where: { project: { userId }, status: 'success' } }),
+    ]);
+
+    if (!dbUser || !dbUser.emailVerified) {
+      return res.json({ eligible: false, prompted: false, evaluateUrl: TRUSTPILOT_EVALUATE_URL });
+    }
+
+    const accountAgeMs = Date.now() - new Date(dbUser.createdAt).getTime();
+    const hasMeaningfulUsage =
+      successfulDeployments >= 1 || (projectCount >= 1 && accountAgeMs >= 5 * 60 * 1000);
+
+    return res.json({
+      eligible: hasMeaningfulUsage,
+      prompted: false,
+      evaluateUrl: TRUSTPILOT_EVALUATE_URL,
+    });
+  } catch (error) {
+    logger.error({ error }, 'Trustpilot prompt check error');
+    return res.json({ eligible: false, prompted: false, evaluateUrl: TRUSTPILOT_EVALUATE_URL });
+  }
+});
+
+// Permanently mark Trustpilot prompt as shown for this user (once per user)
+router.post('/trustpilot-prompt', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.user!.id;
+    await redis.set(`tp:prompted:${userId}`, new Date().toISOString()).catch(() => {});
+    return res.json({ success: true, prompted: true });
+  } catch (error) {
+    logger.error({ error }, 'Trustpilot prompt ack error');
+    return res.status(500).json({ error: 'Failed to record prompt status' });
   }
 });
 

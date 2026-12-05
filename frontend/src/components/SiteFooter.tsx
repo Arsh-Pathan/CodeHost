@@ -157,6 +157,17 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="https://www.trustpilot.com/evaluate/code-host.online"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#00B67A] transition-colors flex items-center space-x-1 font-semibold text-slate-700"
+                >
+                  <span>Rate us on Trustpilot</span>
+                  <ArrowUpRight size={13} />
+                </Link>
+              </li>
+              <li>
                 <Link href="/#pricing" className="hover:text-blue-600 transition-colors flex items-center space-x-1.5">
                   <span>Student Hackathon Grants</span>
                   <span className="text-[9px] font-black uppercase px-1.5 py-0.2 bg-emerald-100 text-emerald-700 rounded-full">Apply</span>
