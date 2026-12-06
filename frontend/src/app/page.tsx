@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -92,7 +92,7 @@ const STARTER_TEMPLATES = [
 export default async function Page() {
   return (
     <main className="min-h-screen bg-slate-900 text-white p-8">
-      <h1 className="text-3xl font-black">âš¡ Live on CodeHost</h1>
+      <h1 className="text-3xl font-black">⚡ Live on CodeHost</h1>
       <p className="text-slate-400 mt-2">Zero DevOps. Production ready.</p>
     </main>
   );
@@ -172,7 +172,7 @@ import "github.com/gofiber/fiber/v2"
 func main() {
     app := fiber.New()
     app.Get("/", func(c *fiber.Ctx) error {
-        return c.SendString("âš¡ 0.2ms Latency on CodeHost")
+        return c.SendString("⚡ 0.2ms Latency on CodeHost")
     })
     app.Listen(":3000")
 }`,
@@ -616,7 +616,7 @@ export default function Home() {
               className="mb-6 inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#2563EB] transition-colors shadow-2xs"
             >
               <Sparkles size={13} className="text-[#2563EB]" />
-              <span>NEW Â· Deploy your app directly using AI (Claude, Cursor &amp; Antigravity)</span>
+              <span>NEW · Deploy your app directly using AI (Claude, Cursor &amp; Antigravity)</span>
               <ArrowRight size={12} />
             </Link>
 
@@ -626,7 +626,7 @@ export default function Home() {
             </h1>
 
             <p className="hero-subtext text-base sm:text-lg text-slate-500 font-medium max-w-xl mb-8">
-              The simplest cloud platform for students &amp; developers. Deploy via GitHub, ZIP, or directly using AI agents â€” with zero DevOps.
+              The simplest cloud platform for students &amp; developers. Deploy via GitHub, ZIP, or directly using AI agents — with zero DevOps.
             </p>
 
             <div className="hero-btns w-full flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-3 sm:space-y-0 sm:space-x-4">
@@ -848,7 +848,7 @@ export default function Home() {
                 Write Code, Not Config
               </h3>
               <p className="text-sm sm:text-base text-slate-500 font-medium leading-relaxed">
-                Focus on your hackathon project or college assignment. No Nginx configs, no SSH keys, and no surprise cloud billsâ€”ever.
+                Focus on your hackathon project or college assignment. No Nginx configs, no SSH keys, and no surprise cloud bills—ever.
               </p>
             </div>
           </div>
@@ -993,7 +993,7 @@ export default function Home() {
             Everything you need to <span className="text-brand-gradient">ship.</span>
           </h2>
           <p className="text-slate-500 font-medium text-sm sm:text-base max-w-xl mx-auto mt-3">
-            Four essential cloud building blocks â€” zero DevOps boilerplate.
+            Four essential cloud building blocks — zero DevOps boilerplate.
           </p>
         </div>
 
@@ -1153,7 +1153,7 @@ export default function Home() {
                   <span className="text-emerald-600">TLS 1.3 &middot; Daily Backups</span>
                 </div>
                 <div className="font-mono text-[11px] text-slate-700 truncate">
-                  postgres://prod:â€¢â€¢â€¢â€¢@db.code-host.online:5432
+                  postgres://prod:••••@db.code-host.online:5432
                 </div>
               </div>
             </div>
@@ -1443,11 +1443,11 @@ export default function Home() {
                 </div>
                 <div className="flex items-start space-x-2.5">
                   <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span><strong>Scale-to-Zero in 280ms:</strong> Pay â‚¹0 when sleeping</span>
+                  <span><strong>Scale-to-Zero in 280ms:</strong> Pay ₹0 when sleeping</span>
                 </div>
                 <div className="flex items-start space-x-2.5">
                   <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span><strong>Forever Free Tier:</strong> 1 live project forever at â‚¹0</span>
+                  <span><strong>Forever Free Tier:</strong> 1 live project forever at ₹0</span>
                 </div>
                 <div className="flex items-start space-x-2.5">
                   <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
@@ -1536,7 +1536,7 @@ export default function Home() {
             <h2 className="text-sm font-black uppercase tracking-[0.3em] text-brand-gradient mb-4">Transparent Pricing</h2>
             <h3 className="text-4xl md:text-5xl font-black tracking-tight text-slate-900">Choose your scale.</h3>
             <p className="mt-4 text-slate-500 font-medium max-w-xl mx-auto">
-              Prepaid credits model. 1 credit = â‚¹1.60 ($0.02). Buy preset bundles or any custom credit amount you need.
+              Prepaid credits model. 1 credit = ₹1.60 ($0.02). Buy preset bundles or any custom credit amount you need.
             </p>
           </div>
 
@@ -1550,7 +1550,7 @@ export default function Home() {
                    </div>
                    <p className="text-xs font-medium text-slate-500 mb-5">For students &amp; class projects</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
-                      <span className="text-4xl font-black text-slate-900 tracking-tight">â‚¹0</span>
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹0</span>
                       <span className="text-slate-400 font-semibold text-xs">/ forever</span>
                    </div>
                    <ul className="space-y-3 mb-8">
@@ -1586,7 +1586,7 @@ export default function Home() {
                    </div>
                    <p className="text-xs font-medium text-slate-500 mb-5">For hobbyists &amp; portfolios</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
-                      <span className="text-4xl font-black text-slate-900 tracking-tight">â‚¹80</span>
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹80</span>
                       <span className="text-slate-400 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
@@ -1625,7 +1625,7 @@ export default function Home() {
                    </div>
                    <p className="text-xs font-medium text-blue-600 mb-5">For full-stack builders</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
-                      <span className="text-4xl font-black text-slate-900 tracking-tight">â‚¹240</span>
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹240</span>
                       <span className="text-slate-400 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
@@ -1661,7 +1661,7 @@ export default function Home() {
                    </div>
                    <p className="text-xs font-medium text-slate-500 mb-5">For high-traffic apps</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
-                      <span className="text-4xl font-black text-slate-900 tracking-tight">â‚¹640</span>
+                      <span className="text-4xl font-black text-slate-900 tracking-tight">₹640</span>
                       <span className="text-slate-400 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
@@ -1697,7 +1697,7 @@ export default function Home() {
                 <span>Hackathon Special</span>
               </div>
               <h3 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-slate-900">
-                Weekend Hackathon Pass â€” Just â‚¹49 for <span className="whitespace-nowrap">72 Hours</span>
+                Weekend Hackathon Pass — Just ₹49 for <span className="whitespace-nowrap">72 Hours</span>
               </h3>
               <p className="text-slate-600 text-xs sm:text-sm font-medium leading-relaxed">
                 Competing in a college hackathon or presenting an MVP to investors? Get instant Pro power (2 vCPUs, 512MB RAM, 5GB NVMe, up to 5 projects, +50 bonus credits, unlimited fast builds) for 3 full days with zero recurring commitments.
@@ -1705,13 +1705,13 @@ export default function Home() {
               <div className="flex flex-wrap gap-2 pt-1">
                 {['2 vCPUs Dedicated', '512MB High-Speed RAM', 'Priority Build Sandboxes', 'Instant Let\'s Encrypt SSL', 'Zero Monthly Lock-In'].map((tag, idx) => (
                   <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 font-mono text-[10px] font-bold border border-slate-200">
-                    âœ“ {tag}
+                    ✓ {tag}
                   </span>
                 ))}
               </div>
             </div>
             <div className="shrink-0 text-center md:text-right relative z-10 w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-slate-200">
-              <p className="text-3xl sm:text-4xl font-black text-slate-900 mb-1">â‚¹49</p>
+              <p className="text-3xl sm:text-4xl font-black text-slate-900 mb-1">₹49</p>
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4">3 Days (72h) Pro Access</p>
               <Link
                 href="/signup"
@@ -1740,7 +1740,7 @@ export default function Home() {
           {[
             {
               q: "Can I purchase any custom amount of credits?",
-              a: "Yes! In addition to preset credit packages, you can top up any custom amount of credits you need (starting at just 10 credits at â‚¹1.60 each). Credits are credited to your wallet instantly upon payment."
+              a: "Yes! In addition to preset credit packages, you can top up any custom amount of credits you need (starting at just 10 credits at ₹1.60 each). Credits are credited to your wallet instantly upon payment."
             },
             {
               q: "How does Scale-to-Zero work and does it save my credits?",
@@ -1756,7 +1756,7 @@ export default function Home() {
             },
             {
               q: "What is the Weekend Hackathon Pass?",
-              a: "The Hackathon Pass gives you 72 hours of full Pro tier power (2 vCPUs, 512MB RAM, unlimited builds, zero sleeping) for just â‚¹49. It is designed for students attending 24-48h hackathons or building client demos without committing to monthly fees."
+              a: "The Hackathon Pass gives you 72 hours of full Pro tier power (2 vCPUs, 512MB RAM, unlimited builds, zero sleeping) for just ₹49. It is designed for students attending 24-48h hackathons or building client demos without committing to monthly fees."
             },
             {
               q: "What happens if my credit balance reaches zero?",
@@ -1882,9 +1882,9 @@ export default function Home() {
               </div>
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-[11px] font-mono text-slate-400">
                 <span>Free tier forever</span>
-                <span aria-hidden="true">Â·</span>
+                <span aria-hidden="true">·</span>
                 <span>Auto HTTPS</span>
-                <span aria-hidden="true">Â·</span>
+                <span aria-hidden="true">·</span>
                 <span>Zero DevOps</span>
               </div>
             </div>
