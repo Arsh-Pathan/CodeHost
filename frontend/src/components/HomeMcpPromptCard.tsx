@@ -52,14 +52,14 @@ export default function HomeMcpPromptCard() {
             <span className="text-[11px] font-semibold text-neutral-300">
               Universal AI Agent Prompt &middot; Works Everywhere
             </span>
-            <span className="text-[10px] text-neutral-500 hidden sm:inline">
+            <span className="text-[10px] text-neutral-400 hidden sm:inline">
               api.code-host.online/mcp
             </span>
           </div>
 
           <div className="space-y-2 text-[11px] leading-relaxed">
-            <div className="text-blue-400">
-              <span className="text-neutral-500">You:</span> &ldquo;Install CodeHost MCP globally &amp; deploy my project&rdquo;
+            <div className="text-sky-300">
+              <span className="text-neutral-400">You:</span> &ldquo;Install CodeHost MCP globally &amp; deploy my project&rdquo;
             </div>
             <div className="flex items-center gap-2 text-emerald-400">
               <Check size={12} className="shrink-0" />
@@ -73,7 +73,7 @@ export default function HomeMcpPromptCard() {
             type="button"
             onClick={() => void handleCopyPromptClick()}
             disabled={copying}
-            className={`flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 ${
+            className={`flex-1 h-11 inline-flex items-center justify-center gap-2 px-5 rounded-xl text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 ${
               isCopied
                 ? 'bg-emerald-600 hover:bg-emerald-500'
                 : 'bg-[#0052FF] hover:bg-blue-700'
@@ -105,7 +105,7 @@ export default function HomeMcpPromptCard() {
 
           <Link
             href="/docs#mcp-server"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition-colors shrink-0"
+            className="h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition-colors shrink-0"
           >
             <span>MCP Docs</span>
             <ArrowRight size={13} />

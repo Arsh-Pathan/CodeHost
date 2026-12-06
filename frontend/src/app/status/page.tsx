@@ -623,10 +623,16 @@ export default function StatusPage() {
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 font-semibold text-slate-700 shadow-2xs tabular-nums">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    allOperational ? 'bg-emerald-500' : 'bg-amber-500'
+                    checkingCount === services.length
+                      ? 'bg-slate-400 animate-pulse'
+                      : allOperational
+                        ? 'bg-emerald-500'
+                        : 'bg-amber-500'
                   }`}
                 />
-                {operationalCount} / {services.length} Operational
+                {checkingCount === services.length
+                  ? `Probing ${services.length} Services...`
+                  : `${operationalCount} / ${services.length} Operational`}
               </span>
             </div>
           </div>

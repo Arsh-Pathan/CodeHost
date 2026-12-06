@@ -607,14 +607,13 @@ export default function Home() {
      <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-clip">
        <LoadingScreen />
 
-       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <TechSymbol className="top-[15%] left-[10%] text-[#FF6B6B]/20" style={{ fontSize: '120px' }}>{"{"}</TechSymbol>
-          <TechSymbol className="top-[25%] right-[15%] text-[#FFD93D]/20" style={{ fontSize: '80px' }}>{"}"}</TechSymbol>
-          <TechSymbol className="bottom-[20%] left-[15%] text-[#6BCBCA]/20" style={{ fontSize: '60px' }}>{"< >"}</TechSymbol>
-          <TechSymbol className="bottom-[15%] right-[10%] text-blue-500/20" style={{ fontSize: '100px' }}>{"/"}</TechSymbol>
-          <TechSymbol className="top-[40%] left-[5%] text-[#6BCBCA]/10" style={{ fontSize: '40px' }}>{"const"}</TechSymbol>
-          <TechSymbol className="bottom-[35%] right-[5%] text-[#FFD93D]/10" style={{ fontSize: '50px' }}>{"[]"}</TechSymbol>
-          <TechSymbol className="top-[60%] right-[20%] text-[#FF6B6B]/10" style={{ fontSize: '30px' }}>{"*"}</TechSymbol>
+       <div className="hidden xl:block absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <TechSymbol className="top-[14%] left-[4%] text-[#FF6B6B]/15" style={{ fontSize: '96px' }}>{"{"}</TechSymbol>
+          <TechSymbol className="top-[22%] right-[6%] text-[#FFD93D]/15" style={{ fontSize: '72px' }}>{"}"}</TechSymbol>
+          <TechSymbol className="bottom-[22%] left-[5%] text-[#6BCBCA]/15" style={{ fontSize: '48px' }}>{"< >"}</TechSymbol>
+          <TechSymbol className="bottom-[16%] right-[6%] text-blue-500/15" style={{ fontSize: '84px' }}>{"/"}</TechSymbol>
+          <TechSymbol className="bottom-[36%] right-[3%] text-[#FFD93D]/10" style={{ fontSize: '42px' }}>{"[]"}</TechSymbol>
+          <TechSymbol className="top-[58%] right-[14%] text-[#FF6B6B]/10" style={{ fontSize: '28px' }}>{"*"}</TechSymbol>
        </div>
 
 
@@ -708,7 +707,7 @@ export default function Home() {
       </section>
 
       {/* 3-Step Process */}
-      <section className="py-28 px-6 max-w-7xl mx-auto">
+      <section className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <span className="text-[11px] font-black uppercase tracking-[0.25em] text-blue-600 bg-blue-50 px-3.5 py-1.5 rounded-full border border-blue-100">
             Frictionless Flow
@@ -858,9 +857,9 @@ export default function Home() {
               <button
                 key={cat.id}
                 onClick={() => setTplCategory(cat.id as 'all' | 'fullstack' | 'backend' | 'ai')}
-                className={`px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
+                className={`px-4 sm:px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wider whitespace-nowrap shrink-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
                   tplCategory === cat.id
-                    ? 'bg-[#000000] text-white shadow-lg shadow-slate-900/20 scale-105'
+                    ? 'bg-[#000000] text-white shadow-lg shadow-slate-900/20 sm:scale-105'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                 }`}
               >
@@ -962,7 +961,7 @@ export default function Home() {
       </section>
 
       {/* Core Platform Bento Grid */}
-      <section id="features" className="py-20 sm:py-28 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-24">
+      <section id="features" className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-24">
         <div className="text-center mb-12 sm:mb-16">
           <span className="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-[11px] font-black uppercase tracking-widest">
             Core Platform
@@ -1068,7 +1067,7 @@ export default function Home() {
                 <div className="text-cyan-400">&gt; Ready in 412ms on :3000</div>
                 <div className="text-emerald-400">GET / [200] (8.3 KB)</div>
                 <div className="text-emerald-400">GET /api/health [200] (128 B)</div>
-                <div className="text-blue-400">POST /api/deploy [201] (1.2 KB)</div>
+                <div className="text-sky-300">POST /api/deploy [201] (1.2 KB)</div>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
@@ -1143,7 +1142,7 @@ export default function Home() {
       </section>
 
       {/* Supported Stacks & Technologies - Infinite 2-Row Dual Marquee */}
-      <section id="stacks" className="py-20 sm:py-28 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-20 overflow-hidden">
+      <section id="stacks" className="py-14 sm:py-20 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-20 overflow-hidden">
         <div className="text-center mb-10 sm:mb-14 px-4 sm:px-6">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-black uppercase tracking-widest border border-slate-200">
             <Cpu size={13} className="text-blue-600" />
@@ -1266,7 +1265,7 @@ export default function Home() {
       </section>
 
       {/* Comparative Breakdown - Modern Visual Cards (Replaces rigid table) */}
-      <section className="py-20 sm:py-28 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100">
+      <section className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100">
         <div className="text-center mb-14 sm:mb-20">
           <span className="text-[11px] font-black uppercase tracking-[0.25em] text-blue-600 bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100">
             Market Comparison
@@ -1448,8 +1447,8 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section id="capabilities" className="features-section py-28 px-6 max-w-7xl mx-auto scroll-mt-20 border-t border-slate-100">
-         <div className="features-heading text-center mb-20">
+      <section id="capabilities" className="features-section py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-20 border-t border-slate-100">
+         <div className="features-heading text-center mb-12 sm:mb-16">
             <h2 className="text-sm font-black uppercase tracking-[0.3em] text-brand-gradient mb-4">Infrastructure Redefined</h2>
             <h3 className="text-4xl md:text-5xl font-black tracking-tight text-[#0A0B0F] max-w-3xl mx-auto leading-tight">
                Built for Absolute Simplicity.
@@ -1508,9 +1507,9 @@ export default function Home() {
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className="py-28 px-6 bg-slate-50 border-t border-slate-100">
+      <section id="pricing" className="py-16 sm:py-24 px-4 sm:px-6 bg-slate-50 border-t border-slate-100">
         <div className="max-w-7xl mx-auto">
-          <div className="pricing-heading text-center mb-20">
+          <div className="pricing-heading text-center mb-12 sm:mb-16">
             <h2 className="text-sm font-black uppercase tracking-[0.3em] text-brand-gradient mb-4">Transparent Pricing</h2>
             <h3 className="text-4xl md:text-5xl font-black tracking-tight text-slate-900">Choose your scale.</h3>
             <p className="mt-4 text-slate-500 font-medium max-w-xl mx-auto">
@@ -1518,7 +1517,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full items-stretch">
              {/* Free Tier */}
              <div className="pricing-card bg-white rounded-3xl p-7 border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
                 <div>
@@ -1668,7 +1667,7 @@ export default function Home() {
           </div>
 
           {/* Weekend Hackathon Pass Banner */}
-          <div id="hackathon" className="mt-8 sm:mt-10 max-w-6xl mx-auto rounded-2xl sm:rounded-3xl bg-white p-6 sm:p-8 md:p-10 border border-slate-200 shadow-sm text-slate-900 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 relative overflow-hidden group scroll-mt-16">
+          <div id="hackathon" className="mt-8 sm:mt-10 w-full rounded-2xl sm:rounded-3xl bg-white p-6 sm:p-8 md:p-10 border border-slate-200 shadow-sm text-slate-900 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 relative overflow-hidden group scroll-mt-16">
             <div className="space-y-3 max-w-2xl relative z-10">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-black uppercase tracking-widest">
                 <Flame size={12} className="text-amber-500" />
@@ -1704,8 +1703,9 @@ export default function Home() {
       </section>
 
       {/* Interactive FAQ Section */}
-      <section id="faq" className="py-16 sm:py-24 md:py-28 px-4 sm:px-6 max-w-4xl mx-auto border-t border-slate-100 scroll-mt-16">
-        <div className="text-center mb-10 sm:mb-16">
+      <section id="faq" className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-16">
+        <div className="max-w-4xl mx-auto">
+        <div className="text-center mb-10 sm:mb-12">
           <span className="text-[11px] font-black uppercase tracking-[0.25em] text-blue-600 bg-blue-50 px-3.5 py-1.5 rounded-full border border-blue-100">
             Got Questions?
           </span>
@@ -1775,10 +1775,11 @@ export default function Home() {
             </div>
           ))}
         </div>
+        </div>
       </section>
 
       {/* Trustpilot Community Review Section */}
-      <section id="reviews" className="py-12 sm:py-16 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-20">
+      <section id="reviews" className="py-8 sm:py-12 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-20">
         <div className="bg-[#F8F9FB] rounded-3xl border border-slate-200/90 p-7 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-3 text-center md:text-left max-w-2xl">
             <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-2xs">
@@ -1830,7 +1831,7 @@ export default function Home() {
       </section>
 
       {/* Clean Architectural CTA Section */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+      <section className="py-10 sm:py-14 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 lg:p-14 shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-5 text-center lg:text-left">

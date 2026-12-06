@@ -79,8 +79,8 @@ export const LogoWithText = ({
 
     const inner = (
         <div className={`flex items-center gap-2.5 cursor-pointer transition-opacity hover:opacity-90 select-none ${className}`}>
-            <Logo className="w-9 h-9 shrink-0" />
-            <span className="text-2xl font-black tracking-tight text-[#0A0B0F]">
+            <Logo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
+            <span className="text-xl sm:text-2xl font-black tracking-tight text-[#0A0B0F] whitespace-nowrap shrink-0">
                 Code<span className="text-brand-gradient">Host</span>
             </span>
         </div>

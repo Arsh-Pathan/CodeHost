@@ -36,7 +36,7 @@ export const metadata = {
 
 function SidebarLink({ href, children, indent }: { href: string; children: React.ReactNode; indent?: boolean }) {
   return (
-    <a href={href} className={`block text-sm font-medium text-slate-400 hover:text-[#0052FF] transition-colors ${indent ? 'pl-4' : ''}`}>
+    <a href={href} className={`block text-sm font-medium text-slate-600 hover:text-[#0052FF] transition-colors ${indent ? 'pl-4' : ''}`}>
       {children}
     </a>
   );
@@ -76,7 +76,7 @@ export default function DocsPage() {
       <div className="pt-32 pb-24 px-6 max-w-7xl mx-auto flex gap-16">
         {/* Sidebar */}
         <aside className="hidden lg:block w-56 flex-shrink-0 sticky top-32 self-start space-y-6">
-          <Link href="/" className="inline-flex items-center space-x-2 text-sm font-medium text-slate-400 hover:text-slate-900 transition-colors mb-8">
+          <Link href="/" className="inline-flex items-center space-x-2 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors mb-8">
             <ArrowLeft size={14} />
             <span>Home</span>
           </Link>
@@ -118,7 +118,7 @@ export default function DocsPage() {
         </aside>
 
         {/* Main content */}
-        <main className="flex-1 min-w-0 max-w-3xl">
+        <main className="flex-1 min-w-0 max-w-4xl">
           <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#0A0B0F] mb-4">Documentation</h1>
           <p className="text-lg text-slate-500 font-medium mb-8 max-w-2xl">
             Everything you need to deploy your projects on CodeHost. No terminal, no Docker knowledge, no complex setup.

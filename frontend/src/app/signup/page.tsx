@@ -29,7 +29,7 @@ function SignupForm() {
   const [name, setName] = useState('');
   const [referralCode, setReferralCode] = useState(initialRef);
   const [showReferralInput, setShowReferralInput] = useState(Boolean(initialRef));
-  const [acceptedTos, setAcceptedTos] = useState(true);
+  const [acceptedTos, setAcceptedTos] = useState(false);
   const [marketingEmails, setMarketingEmails] = useState(false);
   const [companyWebsite, setCompanyWebsite] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -165,28 +165,28 @@ function SignupForm() {
   const loginHref = loginQuery.toString() ? `/login?${loginQuery.toString()}` : '/login';
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] px-4 pt-24 pb-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] px-4 pt-20 pb-8 sm:px-6 lg:px-8">
       <div className="w-full max-w-4xl bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        <div className="hidden lg:flex lg:col-span-5 bg-slate-50/80 border-r border-slate-200/80 p-8 flex-col justify-between">
+        <div className="hidden lg:flex lg:col-span-5 bg-slate-50/80 border-r border-slate-200/80 p-7 flex-col justify-center gap-6">
           <div>
             <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-[#0052FF]">
               Free Forever Tier
             </span>
-            <h3 className="text-xl font-black text-[#0A0B0F] tracking-tight mt-4">
+            <h3 className="text-xl font-black text-[#0A0B0F] tracking-tight mt-3">
               Your project live in under 30 seconds.
             </h3>
-            <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
               Create an account to get instant cloud containers, HTTPS subdomains, and AI agent deployment support.
             </p>
           </div>
 
-          <div className="my-4 flex items-center justify-center">
+          <div className="flex items-center justify-center">
             <Image
               src="/illustrations/launch-first-server.png"
               alt="Launch applications in seconds on CodeHost"
               width={420}
               height={315}
-              className="w-full max-w-[270px] h-auto object-contain mix-blend-multiply"
+              className="w-full max-w-[230px] h-auto object-contain mix-blend-multiply"
             />
           </div>
 
@@ -206,15 +206,15 @@ function SignupForm() {
           </ul>
         </div>
 
-        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-7">
+        <div className="lg:col-span-7 p-6 sm:p-7 lg:p-8 space-y-5">
         <div>
-          <div className="flex justify-center mb-5">
+          <div className="flex justify-center mb-3 lg:hidden">
             <LogoWithText />
           </div>
-          <h2 className="mt-2 text-center text-3xl font-black tracking-tight text-slate-900 leading-tight">
+          <h2 className="text-center text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-tight">
             Create your account
           </h2>
-          <p className="mt-2 text-center text-sm text-slate-500 font-medium">
+          <p className="mt-1.5 text-center text-sm text-slate-500 font-medium">
             Already have an account?{' '}
             <Link
               href={loginHref}
@@ -258,7 +258,7 @@ function SignupForm() {
           />
         )}
 
-        <form className="space-y-4 relative" onSubmit={handleSubmit}>
+        <form className="space-y-3 relative" onSubmit={handleSubmit}>
           {/* Off-screen honeypot trap for automated signup scripts */}
           <div
             aria-hidden="true"
@@ -276,18 +276,18 @@ function SignupForm() {
             />
           </div>
           {error && (
-            <div className="p-3.5 bg-red-50 text-red-600 rounded-xl text-sm text-center border border-red-200 font-medium">
+            <div className="p-3 bg-red-50 text-red-600 rounded-xl text-xs text-center border border-red-200 font-medium">
               {error}
             </div>
           )}
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div>
-              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Username *</label>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Username *</label>
               <input
                 type="text"
                 required
-                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                className="block w-full rounded-xl border border-slate-200 py-2 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
                 placeholder="arshdev"
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase())}
@@ -295,10 +295,10 @@ function SignupForm() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Full Name (Optional)</label>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Full Name (Optional)</label>
               <input
                 type="text"
-                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                className="block w-full rounded-xl border border-slate-200 py-2 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
                 placeholder="Arsh Pathan"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -306,11 +306,11 @@ function SignupForm() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Email address *</label>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Email address *</label>
               <input
                 type="email"
                 required
-                className="block w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                className="block w-full rounded-xl border border-slate-200 py-2 px-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -318,13 +318,13 @@ function SignupForm() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Password *</label>
+              <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Password *</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
-                  className="block w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-10 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
+                  className="block w-full rounded-xl border border-slate-200 py-2 pl-3.5 pr-10 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:text-sm"
                   placeholder="Min. 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

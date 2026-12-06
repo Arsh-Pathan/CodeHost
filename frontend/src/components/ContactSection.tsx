@@ -75,7 +75,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-24">
+    <section id="contact" className="py-12 sm:py-16 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left: Direct Channels */}
         <div className="lg:col-span-5 space-y-6">
@@ -102,7 +102,7 @@ export default function ContactSection() {
                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Direct Support Email</p>
                   <a
                     href="mailto:contact@code-host.online"
-                    className="text-sm font-bold text-slate-900 hover:text-[#0052FF] transition-colors truncate block"
+                    className="text-xs sm:text-sm font-bold text-slate-900 hover:text-[#0052FF] transition-colors break-all sm:break-normal block"
                   >
                     contact@code-host.online
                   </a>
@@ -131,7 +131,7 @@ export default function ContactSection() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold text-indigo-100 uppercase tracking-wider">Fastest Reply</p>
-                  <p className="text-sm font-bold text-white truncate">Discord Community &amp; Live Tickets</p>
+                  <p className="text-xs sm:text-sm font-bold text-white leading-snug">Discord Community &amp; Live Tickets</p>
                 </div>
               </div>
               <ArrowUpRight size={18} className="text-indigo-100 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />

@@ -180,14 +180,8 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="mailto:support@code-host.online" className="hover:text-blue-600 transition-colors flex items-center space-x-1">
-                  <span>Priority Support Emergency</span>
-                  <ArrowUpRight size={13} />
-                </Link>
-              </li>
-              <li>
-                <Link href="https://discord.gg/gsh2qpEXT4" target="_blank" className="hover:text-blue-600 transition-colors flex items-center space-x-1 text-slate-400">
-                  <span>Powered by CSky Developments</span>
+                <Link href="mailto:contact@code-host.online" className="hover:text-blue-600 transition-colors flex items-center space-x-1">
+                  <span>Email Support</span>
                   <ArrowUpRight size={13} />
                 </Link>
               </li>
@@ -196,26 +190,26 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-10 flex flex-col md:flex-row justify-between items-center gap-6 text-xs text-slate-400">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="scale-90 origin-left">
+        <div className="mt-10 flex flex-col lg:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-3.5 gap-y-2">
+            <div className="shrink-0">
               <LogoWithText />
             </div>
             <span className="text-slate-300 hidden md:inline">|</span>
-            <Link href="/#features" className="hover:text-slate-700 transition-colors">Features</Link>
-            <Link href="/#templates" className="hover:text-slate-700 transition-colors">Templates</Link>
-            <Link href="/#stacks" className="hover:text-slate-700 transition-colors">Compatibility</Link>
-            <Link href="/#pricing" className="hover:text-slate-700 transition-colors">Pricing</Link>
-            <Link href="/docs" className="hover:text-slate-700 transition-colors">Docs</Link>
-            <Link href="https://discord.gg/gsh2qpEXT4" target="_blank" className="hover:text-[#5865F2] transition-colors">Discord</Link>
-            <Link href="/terms" className="hover:text-slate-700 transition-colors">Terms</Link>
-            <Link href="/privacy" className="hover:text-slate-700 transition-colors">Privacy</Link>
+            <Link href="/#features" className="hover:text-slate-900 transition-colors whitespace-nowrap">Features</Link>
+            <Link href="/#templates" className="hover:text-slate-900 transition-colors whitespace-nowrap">Templates</Link>
+            <Link href="/#stacks" className="hover:text-slate-900 transition-colors whitespace-nowrap">Compatibility</Link>
+            <Link href="/#pricing" className="hover:text-slate-900 transition-colors whitespace-nowrap">Pricing</Link>
+            <Link href="/docs" className="hover:text-slate-900 transition-colors whitespace-nowrap">Docs</Link>
+            <Link href="https://discord.gg/gsh2qpEXT4" target="_blank" className="hover:text-[#5865F2] transition-colors whitespace-nowrap">Discord</Link>
+            <Link href="/terms" className="hover:text-slate-900 transition-colors whitespace-nowrap">Terms</Link>
+            <Link href="/privacy" className="hover:text-slate-900 transition-colors whitespace-nowrap">Privacy</Link>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-right">
-            <p>&copy; {new Date().getFullYear()} CodeHost by Arsh Pathan. All rights reserved.</p>
-            <span className="hidden sm:inline text-slate-300">&middot;</span>
-            <p className="text-slate-400 text-[11px]">Core infrastructure powered by <strong className="text-slate-600 font-semibold">CSky Developments</strong>.</p>
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-2.5 gap-y-1 text-center lg:text-right shrink-0">
+            <span>&copy; {new Date().getFullYear()} CodeHost by Arsh Pathan.</span>
+            <span className="text-slate-300" aria-hidden="true">&middot;</span>
+            <span className="text-slate-400">Powered by <strong className="text-slate-700 font-semibold">CSky Developments</strong></span>
           </div>
         </div>
       </div>
