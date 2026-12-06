@@ -113,7 +113,7 @@ function CodeHostHolographicSeal() {
       />
       <svg
         viewBox="0 0 144 160"
-        className="relative w-32 h-36 sm:w-[136px] sm:h-[150px] drop-shadow-[0_12px_24px_rgba(0,82,255,0.22)]"
+        className="relative w-28 h-[124px] sm:w-[122px] sm:h-[136px] drop-shadow-[0_12px_24px_rgba(0,82,255,0.22)]"
         aria-label="Official CodeHost Verified Seal"
       >
         <defs>
@@ -244,17 +244,18 @@ const GLITTER_DUST: Array<{
   size: number;
   delay: string;
   duration: string;
+  desktopOnly?: boolean;
 }> = [
-  { top: '9%', left: '36%', size: 3.5, delay: '0.2s', duration: '2.2s' },
-  { top: '11%', left: '64%', size: 3.5, delay: '1.2s', duration: '2.6s' },
+  { top: '9%', left: '36%', size: 3.5, delay: '0.2s', duration: '2.2s', desktopOnly: true },
+  { top: '11%', left: '64%', size: 3.5, delay: '1.2s', duration: '2.6s', desktopOnly: true },
   { top: '24%', left: '9%', size: 3, delay: '0.7s', duration: '2.4s' },
   { top: '26%', left: '90%', size: 3.5, delay: '1.6s', duration: '2.9s' },
   { top: '50%', left: '4%', size: 3, delay: '0.4s', duration: '2.1s' },
   { top: '52%', left: '95.5%', size: 3, delay: '1.8s', duration: '2.7s' },
-  { top: '79%', left: '43%', size: 3.5, delay: '0.9s', duration: '2.3s' },
-  { top: '82%', left: '57%', size: 3.5, delay: '1.5s', duration: '2.5s' },
-  { top: '91%', left: '41.5%', size: 3, delay: '0.3s', duration: '2.8s' },
-  { top: '93%', left: '58.5%', size: 3, delay: '1.1s', duration: '2.4s' },
+  { top: '79%', left: '43%', size: 3.5, delay: '0.9s', duration: '2.3s', desktopOnly: true },
+  { top: '82%', left: '57%', size: 3.5, delay: '1.5s', duration: '2.5s', desktopOnly: true },
+  { top: '91%', left: '41.5%', size: 3, delay: '0.3s', duration: '2.8s', desktopOnly: true },
+  { top: '93%', left: '58.5%', size: 3, delay: '1.1s', duration: '2.4s', desktopOnly: true },
 ];
 
 function ShineUnderlay() {
@@ -285,7 +286,7 @@ function GlitterOverlay() {
       {GLITTER_DUST.map((dot, idx) => (
         <span
           key={`dot-${idx}`}
-          className="cert-glitter-dot absolute"
+          className={`cert-glitter-dot absolute ${dot.desktopOnly ? 'hidden sm:block' : ''}`}
           style={{
             top: dot.top,
             left: dot.left,
@@ -627,7 +628,7 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
             id="certificate-print-area"
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
-            className="cert-card-3d relative rounded-2xl overflow-hidden flex flex-col justify-between p-6 sm:p-11 md:px-14 md:py-10 md:aspect-[1.414/1] print:aspect-[1.414/1] print:p-10 print:rounded-lg bg-[#FFFFFF] text-[#0A0B0F] border border-[#CBD2DF] shadow-[0_28px_80px_-18px_rgba(10,11,15,0.16)] cert-card-grid-light"
+            className="cert-card-3d relative rounded-2xl overflow-hidden flex flex-col justify-between gap-5 sm:gap-6 p-6 sm:p-10 md:px-12 md:py-9 lg:px-14 lg:py-10 md:min-h-[700px] lg:min-h-[730px] print:min-h-[680px] print:p-9 print:rounded-lg bg-[#FFFFFF] text-[#0A0B0F] border border-[#CBD2DF] shadow-[0_28px_80px_-18px_rgba(10,11,15,0.16)] cert-card-grid-light"
           >
             {/* Subtle top cobalt glow inside certificate */}
             <div
@@ -671,7 +672,7 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
             <GlitterOverlay />
 
             {/* ─── HEADER: CODEHOST AUTHORITY & DISPLAY TITLE ─── */}
-            <div className="relative z-10 text-center space-y-2.5 pt-1">
+            <div className="relative z-10 text-center space-y-2 pt-1">
               <div className="flex items-center justify-between gap-2 text-[8.5px] sm:text-[9.5px] font-mono uppercase tracking-[0.12em] sm:tracking-[0.22em] px-3 sm:px-4">
                 <span className="truncate text-[#0052FF] font-bold">
                   CH-AUTH // CLOUD CREDENTIAL
@@ -709,7 +710,7 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
             </div>
 
             {/* ─── CENTERPIECE: RECIPIENT & DEPLOYMENT CONFERRAL ─── */}
-            <div className="relative z-10 text-center my-6 sm:my-auto max-w-2xl mx-auto space-y-3 py-1">
+            <div className="relative z-10 text-center my-4 sm:my-auto max-w-2xl mx-auto space-y-2.5 py-1">
               <p className="font-[family-name:var(--font-cert-serif)] italic text-lg sm:text-xl text-slate-600">
                 This is proudly presented to
               </p>
@@ -755,15 +756,15 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
               )}
             </div>
 
-            {/* ─── 3-COLUMN AUTHORITY FOOTER (ZERO OVERLAP) ─── */}
-            <div className="relative z-10 pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 items-end gap-6">
+            {/* ─── 3-COLUMN AUTHORITY FOOTER (ZERO OVERLAP OR CLIPPING) ─── */}
+            <div className="relative z-10 pt-5 pb-3 sm:pb-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 items-end gap-6">
               {/* Left: Real Authorized Digital Signature */}
               <div
                 data-testid="cert-signature-block"
-                className="flex flex-col items-center sm:items-start text-center sm:text-left order-2 sm:order-1"
+                className="flex flex-col items-center sm:items-start text-center sm:text-left order-2 sm:order-1 pl-1 sm:pl-2"
               >
-                <FounderSignature className="w-36 sm:w-44 h-auto mb-0.5 text-[#0A0B0F]" />
-                <div className="w-48 h-px mb-1.5 bg-slate-400" />
+                <FounderSignature className="h-14 sm:h-16 w-auto mb-1 text-[#0A0B0F]" />
+                <div className="w-44 sm:w-48 h-px mb-1.5 bg-slate-400" />
                 <p className="text-xs font-extrabold tracking-wide text-[#0A0B0F]">
                   Arsh Pathan
                 </p>
@@ -773,7 +774,7 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
               </div>
 
               {/* Center: Bespoke CodeHost Curved Seal Badge */}
-              <div className="flex flex-col items-center justify-center order-1 sm:order-2 -my-2 sm:-my-3">
+              <div className="flex flex-col items-center justify-center order-1 sm:order-2 -my-1">
                 <CodeHostHolographicSeal />
               </div>
 
