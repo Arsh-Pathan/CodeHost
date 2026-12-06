@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { SiteFooter } from '@/components/SiteFooter';
 import {
@@ -34,9 +33,8 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { MobileFloatingIsland } from '@/components/MobileFloatingIsland';
 import { DeployFlowMockup, CodeEditorMockup } from '@/components/HeroDemoMockup';
 import HomeMcpPromptCard from '@/components/HomeMcpPromptCard';
-import CopyPromptModal from '@/components/CopyPromptModal';
 import ContactSection from '@/components/ContactSection';
-import { savePendingPromptConfig } from '@/lib/mcp-prompt';
+import { copyGeneralizedAgentPrompt } from '@/lib/mcp-prompt';
 import {
   NextjsIcon,
   ReactIcon,
@@ -427,22 +425,21 @@ const TECH_STACKS = [
 ];
 
 export default function Home() {
-  const router = useRouter();
   const [serverCount, setServerCount] = React.useState(0);
   const isLoggedIn = useHasAuthToken();
-  const [heroPromptModalOpen, setHeroPromptModalOpen] = React.useState(false);
+  const [copiedPromptSource, setCopiedPromptSource] = React.useState<'hero' | 'cta' | null>(null);
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
   const [tplCategory, setTplCategory] = React.useState<'all' | 'fullstack' | 'backend' | 'ai'>('all');
   const [selectedTplId, setSelectedTplId] = React.useState<string>('nextjs');
 
-  const handleHeroCopyPrompt = () => {
-    const config = { client: 'antigravity' as const, goal: 'deploy_workspace' as const };
-    if (typeof window !== 'undefined' && localStorage.getItem('token')) {
-      setHeroPromptModalOpen(true);
-      return;
+  const handleCopyPrompt = async (source: 'hero' | 'cta') => {
+    const result = await copyGeneralizedAgentPrompt();
+    if (result.ok) {
+      setCopiedPromptSource(source);
+      setTimeout(() => {
+        setCopiedPromptSource((prev) => (prev === source ? null : prev));
+      }, 2800);
     }
-    savePendingPromptConfig(config);
-    router.push('/login?redirect=%2Fdashboard%3FmcpPrompt%3D1');
   };
 
   const heroRef = useRef<HTMLDivElement>(null);
@@ -609,11 +606,6 @@ export default function Home() {
    return (
      <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-clip">
        <LoadingScreen />
-       <CopyPromptModal
-         isOpen={heroPromptModalOpen}
-         onClose={() => setHeroPromptModalOpen(false)}
-         initialConfig={{ client: 'antigravity', goal: 'deploy_workspace' }}
-       />
 
        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <TechSymbol className="top-[15%] left-[10%] text-[#FF6B6B]/20" style={{ fontSize: '120px' }}>{"{"}</TechSymbol>
@@ -658,11 +650,24 @@ export default function Home() {
               </Link>
               <button
                 type="button"
-                onClick={handleHeroCopyPrompt}
-                className="w-full sm:w-auto px-7 py-3.5 sm:py-4 bg-white border border-slate-200 text-slate-900 text-sm font-semibold rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center space-x-2 active:scale-95 cursor-pointer"
+                onClick={() => void handleCopyPrompt('hero')}
+                className={`w-full sm:w-auto px-7 py-3.5 sm:py-4 border text-sm font-semibold rounded-xl transition-all flex items-center justify-center space-x-2 active:scale-95 cursor-pointer ${
+                  copiedPromptSource === 'hero'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                    : 'bg-white border-slate-200 text-slate-900 hover:bg-slate-50 hover:border-slate-300'
+                }`}
               >
-                <Copy size={15} className="text-[#0052FF]" />
-                <span>Copy AI Prompt</span>
+                {copiedPromptSource === 'hero' ? (
+                  <>
+                    <Check size={15} className="text-emerald-600" />
+                    <span>Copied AI Prompt!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={15} className="text-[#0052FF]" />
+                    <span>Copy AI Prompt</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -1848,11 +1853,24 @@ export default function Home() {
                 </Link>
                 <button
                   type="button"
-                  onClick={handleHeroCopyPrompt}
-                  className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 hover:text-slate-900 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+                  onClick={() => void handleCopyPrompt('cta')}
+                  className={`w-full sm:w-auto px-6 py-3.5 border text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center space-x-2 cursor-pointer ${
+                    copiedPromptSource === 'cta'
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                      : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800 hover:text-slate-900'
+                  }`}
                 >
-                  <Copy size={14} className="text-[#0052FF]" />
-                  <span>Copy AI Prompt</span>
+                  {copiedPromptSource === 'cta' ? (
+                    <>
+                      <Check size={14} className="text-emerald-600" />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} className="text-[#0052FF]" />
+                      <span>Copy AI Prompt</span>
+                    </>
+                  )}
                 </button>
                 <Link
                   href="/docs"

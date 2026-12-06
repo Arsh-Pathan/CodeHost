@@ -1,10 +1,11 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   Loader2,
   Plus,
@@ -25,12 +26,7 @@ import {
 } from '@/lib/client-hooks';
 import PanelLayout from '@/components/PanelLayout';
 import CreditTopUpModal from '@/components/CreditTopUpModal';
-import CopyPromptModal from '@/components/CopyPromptModal';
-import {
-  clearPendingPromptConfig,
-  readPendingPromptConfig,
-  type McpPromptConfig,
-} from '@/lib/mcp-prompt';
+import { copyGeneralizedAgentPrompt } from '@/lib/mcp-prompt';
 import OverviewMetricsBar from '@/components/dashboard/OverviewMetricsBar';
 import ServerToolbar from '@/components/dashboard/ServerToolbar';
 import ServerListView from '@/components/dashboard/ServerListView';
@@ -45,7 +41,6 @@ import {
 
 function DashboardContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const isMounted = useIsMounted();
   const hasAuthToken = useHasAuthToken();
   const viewMode = useDashboardViewMode();
@@ -61,14 +56,8 @@ function DashboardContent() {
   const cachedWalletBalance = useCachedWalletBalance();
   const resolvedWalletBalance = walletBalance ?? cachedWalletBalance ?? 0;
 
-  const [promptModalOpen, setPromptModalOpen] = useState(false);
-  const [promptConfig, setPromptConfig] = useState<McpPromptConfig>({
-    client: 'antigravity',
-    goal: 'deploy_workspace',
-  });
-  const mcpPromptHandledRef = useRef(false);
-
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
+  const [copiedAiPrompt, setCopiedAiPrompt] = useState(false);
   const [topUpInitialCredits, setTopUpInitialCredits] = useState<number | undefined>(undefined);
   const [topUpInitialPlanType, setTopUpInitialPlanType] = useState<'hackathon' | null>(null);
 
@@ -364,27 +353,6 @@ function DashboardContent() {
     return list;
   }, [projects, searchQuery, statusFilter, sortBy]);
 
-  useEffect(() => {
-    if (!isMounted || !hasAuthToken || mcpPromptHandledRef.current) return;
-    const mcpParam = searchParams.get('mcpPrompt');
-    const pending = readPendingPromptConfig();
-    if (mcpParam !== '1' && !pending) return;
-
-    mcpPromptHandledRef.current = true;
-    const timer = setTimeout(() => {
-      if (pending) {
-        setPromptConfig(pending);
-        clearPendingPromptConfig();
-      }
-      setPromptModalOpen(true);
-      if (mcpParam === '1') {
-        router.replace('/dashboard', { scroll: false });
-      }
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, [isMounted, hasAuthToken, searchParams, router]);
-
   if (!isMounted || !hasAuthToken) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center space-y-3 text-slate-500">
@@ -537,19 +505,35 @@ function DashboardContent() {
             )}
             <button
               type="button"
-              onClick={() => {
-                setPromptConfig((prev) => ({
-                  ...prev,
-                  projectId: projects.length === 1 ? projects[0].id : prev.projectId,
-                  projectName: projects.length === 1 ? projects[0].name : prev.projectName,
-                }));
-                setPromptModalOpen(true);
+              onClick={async () => {
+                const res = await copyGeneralizedAgentPrompt(
+                  projects.length === 1
+                    ? { projectId: projects[0].id, projectName: projects[0].name }
+                    : undefined
+                );
+                if (res.ok) {
+                  setCopiedAiPrompt(true);
+                  setTimeout(() => setCopiedAiPrompt(false), 2800);
+                }
               }}
-              className="inline-flex items-center space-x-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
-              title="Generate and copy your personalized AI / MCP prompt"
+              className={`inline-flex items-center space-x-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                copiedAiPrompt
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                  : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+              }`}
+              title="Copy your generalized global AI / MCP prompt"
             >
-              <Sparkles size={14} className="text-[#0052FF]" />
-              <span>AI Prompt</span>
+              {copiedAiPrompt ? (
+                <>
+                  <Check size={14} className="text-emerald-600" />
+                  <span>Copied Prompt!</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles size={14} className="text-[#0052FF]" />
+                  <span>AI Prompt</span>
+                </>
+              )}
             </button>
 
             {isUnverified ? (
@@ -703,21 +687,6 @@ function DashboardContent() {
         onSuccess={(newBal) => setWalletBalance(newBal)}
         initialCredits={topUpInitialCredits}
         initialPlanType={topUpInitialPlanType}
-      />
-
-      <CopyPromptModal
-        isOpen={promptModalOpen}
-        onClose={() => setPromptModalOpen(false)}
-        initialConfig={promptConfig}
-        userContext={
-          user
-            ? {
-                username: user.username,
-                email: user.email,
-                tier: user.tier,
-              }
-            : undefined
-        }
       />
     </PanelLayout>
   );

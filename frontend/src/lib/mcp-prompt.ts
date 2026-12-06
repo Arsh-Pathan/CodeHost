@@ -4,39 +4,13 @@ export type McpClientId = 'antigravity' | 'cursor' | 'claude' | 'windsurf';
 export type McpPromptGoal = 'deploy_workspace' | 'deploy_github' | 'troubleshoot' | 'explore';
 
 export interface McpPromptConfig {
-  client: McpClientId;
+  client?: McpClientId;
   goal?: McpPromptGoal;
   projectId?: string;
   projectName?: string;
   githubUrl?: string;
   createdAt?: number;
 }
-
-export const MCP_CLIENT_META: Record<
-  McpClientId,
-  { id: McpClientId; label: string; globalTarget: string }
-> = {
-  antigravity: {
-    id: 'antigravity',
-    label: 'Antigravity',
-    globalTarget: '~/.gemini/antigravity/mcp_config.json',
-  },
-  cursor: {
-    id: 'cursor',
-    label: 'Cursor',
-    globalTarget: '~/.cursor/mcp.json',
-  },
-  claude: {
-    id: 'claude',
-    label: 'Claude Code',
-    globalTarget: 'claude mcp add --scope user (or ~/.claude.json)',
-  },
-  windsurf: {
-    id: 'windsurf',
-    label: 'Windsurf',
-    globalTarget: '~/.codeium/windsurf/mcp_config.json',
-  },
-};
 
 const PENDING_PROMPT_STORAGE_KEY = 'codehost_pending_mcp_prompt';
 const PENDING_TTL_MS = 60 * 60 * 1000;
@@ -69,8 +43,6 @@ export function readPendingPromptConfig(): McpPromptConfig | null {
       return null;
     }
     return {
-      client: parsed.client && MCP_CLIENT_META[parsed.client] ? parsed.client : 'antigravity',
-      goal: parsed.goal,
       projectId: typeof parsed.projectId === 'string' ? parsed.projectId : undefined,
       projectName: typeof parsed.projectName === 'string' ? parsed.projectName : undefined,
       githubUrl: typeof parsed.githubUrl === 'string' ? parsed.githubUrl : undefined,
@@ -101,7 +73,7 @@ export async function mintOrReuseMcpToken(
       return res.token;
     }
   } catch {
-    // Fall back to active JWT if needed
+    // Fall back to active session JWT if needed
   }
 
   if (typeof window !== 'undefined') {
@@ -129,42 +101,76 @@ export function buildMcpServerConfigJson(token: string): string {
 }
 
 /**
- * Generates a short, human-friendly prompt asking the AI coding agent
- * to install CodeHost MCP globally (not per-project) and help deploy/manage apps.
+ * Generates a single universal prompt that asks any AI coding agent
+ * (Antigravity, Cursor, Claude Code, Windsurf, Copilot, Codex, etc.)
+ * to install and connect the CodeHost MCP server globally across all projects.
  */
-export function buildPersonalizedAgentPrompt(
-  token: string,
-  config: McpPromptConfig,
-  userContext?: { username?: string | null; email?: string | null; tier?: string | null }
+export function buildGeneralizedAgentPrompt(
+  token?: string | null,
+  options?: { projectId?: string; projectName?: string }
 ): string {
   const endpoint = getMcpEndpointUrl();
-  const clientMeta = MCP_CLIENT_META[config.client] || MCP_CLIENT_META.antigravity;
-  const configBlock = buildMcpServerConfigJson(token);
-
-  const installNote =
-    config.client === 'claude'
-      ? `Run: claude mcp add --scope user --transport http codehost ${endpoint} --header "Authorization: Bearer ${token}" (or save in my global MCP config)`
-      : `Add "codehost" globally in ${clientMeta.globalTarget} (not inside this project folder, so it works across all my projects)`;
+  const resolvedToken = token?.trim() || '<YOUR_CODEHOST_MCP_TOKEN>';
+  const configBlock = buildMcpServerConfigJson(resolvedToken);
 
   const projectLine =
-    config.projectId && config.projectName
-      ? `Then deploy this project to "${config.projectName}" (projectId: "${config.projectId}") using CodeHost MCP tools and share the live URL.`
-      : 'Once connected, use the CodeHost MCP tools to help me deploy this project (or manage my apps) and share the live URL.';
+    options?.projectId && options?.projectName
+      ? `Once connected, deploy this workspace to my CodeHost project "${options.projectName}" (projectId: "${options.projectId}") and share the live URL.`
+      : 'Once connected, use the CodeHost MCP tools to help me deploy this project (or manage my CodeHost apps) and share the live URL.';
 
-  const accountLine = userContext?.username
-    ? `Account: ${userContext.username}`
-    : null;
+  const tokenNote = token?.trim()
+    ? ''
+    : '\n(If you do not have your token yet, copy it from https://code-host.online/dashboard/profile after signing in.)';
 
   return [
-    'Please install and connect the CodeHost MCP server globally so I can use it across all my projects.',
-    ...(accountLine ? [accountLine] : []),
+    'Please install and connect the CodeHost MCP server globally in my user MCP settings (not inside this project folder) so it works across all of my projects.',
     '',
-    installNote + ':',
+    `Endpoint: ${endpoint}`,
+    'Use this MCP configuration (for Antigravity, Cursor, Windsurf, or any standard MCP client):',
     '',
     '```json',
     configBlock,
     '```',
     '',
+    `If you are Claude Code CLI, run: claude mcp add --scope user --transport http codehost ${endpoint} --header "Authorization: Bearer ${resolvedToken}"`,
+    ...(tokenNote ? [tokenNote] : []),
+    '',
     projectLine,
   ].join('\n');
+}
+
+export function buildPersonalizedAgentPrompt(
+  token: string,
+  config?: McpPromptConfig
+): string {
+  return buildGeneralizedAgentPrompt(token, {
+    projectId: config?.projectId,
+    projectName: config?.projectName,
+  });
+}
+
+export async function copyGeneralizedAgentPrompt(options?: {
+  projectId?: string;
+  projectName?: string;
+  existingToken?: string | null;
+  forceRefresh?: boolean;
+}): Promise<{ ok: boolean; withLiveToken: boolean; token: string | null; prompt: string }> {
+  let token: string | null = null;
+  const hasSession = typeof window !== 'undefined' && Boolean(localStorage.getItem('token'));
+
+  if (hasSession || options?.existingToken) {
+    token = await mintOrReuseMcpToken(options?.existingToken, options?.forceRefresh);
+  }
+
+  const prompt = buildGeneralizedAgentPrompt(token, {
+    projectId: options?.projectId,
+    projectName: options?.projectName,
+  });
+
+  try {
+    await navigator.clipboard.writeText(prompt);
+    return { ok: true, withLiveToken: Boolean(token), token, prompt };
+  } catch {
+    return { ok: false, withLiveToken: Boolean(token), token, prompt };
+  }
 }
