@@ -78,6 +78,7 @@ app.use(async (req, res, next) => {
     '/health',
     '/auth',
     '/admin',
+    '/contact',
     '/stats/public',
     '/billing/webhook',
     '/billing/razorpay/webhook',
@@ -132,6 +133,7 @@ import referralsRouter from './routes/referrals.js';
 import certificatesRouter from './routes/certificates.js';
 import mcpRouter from './routes/mcp.js';
 import { RunnerService } from './services/runner.js';
+import contactRouter from './routes/contact.js';
 import { startLifecycleJobs, stopLifecycleJobs } from './services/lifecycle.js';
 app.use('/auth', authRouter);
 app.use('/auth/oauth', oauthRouter);
@@ -145,6 +147,7 @@ app.use('/referrals', referralsRouter);
 app.use('/certificates', certificatesRouter);
 app.use('/mcp', mcpRouter);
 app.use('/api/mcp', mcpRouter);
+app.use('/contact', contactRouter);
 
 let publicStatsCache: { value: number; expiresAt: number } | null = null;
 let healthCache: { ok: boolean; payload: Record<string, string>; expiresAt: number } | null = null;

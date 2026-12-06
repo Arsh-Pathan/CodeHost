@@ -53,6 +53,12 @@ export function SiteHeader() {
           >
             Terms
           </Link>
+          <Link
+            href={pathname === '/' ? '#contact' : '/#contact'}
+            className="text-xs xl:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+          >
+            Contact
+          </Link>
         </div>
 
         <div className="flex items-center space-x-2.5 sm:space-x-3">

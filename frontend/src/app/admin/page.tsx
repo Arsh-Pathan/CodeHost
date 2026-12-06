@@ -2288,7 +2288,7 @@ export default function AdminPage() {
             </div>
 
             {/* Terminal Body */}
-            <div className="p-4 bg-slate-950 flex-1 overflow-y-auto font-mono text-xs text-emerald-400 leading-relaxed whitespace-pre-wrap select-all">
+            <div className="p-4 bg-black flex-1 overflow-y-auto font-mono text-xs text-emerald-400 leading-relaxed whitespace-pre-wrap select-all">
               {logsLoading ? (
                 <div className="flex items-center justify-center py-16 text-slate-500 font-sans">
                   <Loader2 size={20} className="animate-spin mr-2 text-blue-400" />

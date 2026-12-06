@@ -170,17 +170,17 @@ export function HeroDemoMockup() {
         {/* Dashboard content area */}
         <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[340px] sm:min-h-[370px] relative">
           {/* Left: Terminal / Console */}
-          <div className="lg:col-span-7 bg-[#0A0E17] text-white p-4 sm:p-6 font-mono text-[11px] sm:text-xs leading-relaxed overflow-hidden relative flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-black text-white p-4 sm:p-6 font-mono text-[11px] sm:text-xs leading-relaxed overflow-hidden relative flex flex-col justify-between">
             <div>
               {/* Tab bar */}
-              <div className="flex items-center space-x-1 mb-4 pb-3 border-b border-slate-800">
+              <div className="flex items-center space-x-1 mb-4 pb-3 border-b border-neutral-800">
                 <button
                   type="button"
                   onClick={() => setActiveTab("console")}
                   className={`px-3 py-1.5 rounded-lg font-bold text-[10px] flex items-center space-x-1.5 transition-colors cursor-pointer ${
                     activeTab === "console"
                       ? "bg-blue-600/20 text-blue-400 border border-blue-500/30"
-                      : "text-slate-500 hover:bg-slate-800/50"
+                      : "text-slate-500 hover:bg-neutral-900"
                   }`}
                 >
                   <Terminal className="w-3 h-3" />
@@ -246,7 +246,7 @@ export function HeroDemoMockup() {
                     { name: "next.config.ts", size: "420 B" },
                     { name: ".env (Encrypted)", size: "256 B" },
                   ].map((f) => (
-                    <div key={f.name} className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-900/80 border border-slate-800/80">
+                    <div key={f.name} className="flex items-center justify-between px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800">
                       <span className="text-slate-200">{f.name}</span>
                       <span className="text-slate-500 text-[10px]">{f.size}</span>
                     </div>
@@ -257,14 +257,14 @@ export function HeroDemoMockup() {
               {activeTab === "network" && (
                 <div className="space-y-2.5 text-[11px]">
                   <div className="text-slate-400 text-[10px] uppercase tracking-wider mb-2">Edge Reverse Proxy &amp; SSL</div>
-                  <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center justify-between">
                     <div>
                       <span className="text-emerald-400 font-bold block">examprep.code-host.online</span>
                       <span className="text-slate-500 text-[10px]">Let&apos;s Encrypt TLS 1.3 &middot; Auto-renew</span>
                     </div>
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">200 OK</span>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center justify-between">
                     <div>
                       <span className="text-slate-200 font-bold block">Internal Container Port</span>
                       <span className="text-slate-500 text-[10px]">Isolated Bridge Network</span>
@@ -465,8 +465,8 @@ export function DeployFlowMockup() {
 
       <div className="relative space-y-3">
         {/* Terminal build card */}
-        <div className="bg-[#0B1120] rounded-2xl border border-slate-800 p-4 sm:p-6 font-mono text-[11px] sm:text-xs text-slate-300 overflow-hidden space-y-2.5 shadow-xl">
-          <div className="flex items-center justify-between pb-3 mb-1 border-b border-slate-800">
+        <div className="bg-black rounded-2xl border border-neutral-800 p-4 sm:p-6 font-mono text-[11px] sm:text-xs text-slate-300 overflow-hidden space-y-2.5 shadow-xl">
+          <div className="flex items-center justify-between pb-3 mb-1 border-b border-neutral-800">
             <div className="flex items-center space-x-1.5">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
               <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />

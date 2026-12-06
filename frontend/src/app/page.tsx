@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { SiteFooter } from '@/components/SiteFooter';
 import {
@@ -22,7 +23,8 @@ import {
   ChevronDown,
   Flame,
   Rocket,
-  FileCode
+  FileCode,
+  Copy
 } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -32,6 +34,9 @@ import { LoadingScreen } from '@/components/LoadingScreen';
 import { MobileFloatingIsland } from '@/components/MobileFloatingIsland';
 import { DeployFlowMockup, CodeEditorMockup } from '@/components/HeroDemoMockup';
 import HomeMcpPromptCard from '@/components/HomeMcpPromptCard';
+import CopyPromptModal from '@/components/CopyPromptModal';
+import ContactSection from '@/components/ContactSection';
+import { savePendingPromptConfig } from '@/lib/mcp-prompt';
 import {
   NextjsIcon,
   ReactIcon,
@@ -422,11 +427,23 @@ const TECH_STACKS = [
 ];
 
 export default function Home() {
+  const router = useRouter();
   const [serverCount, setServerCount] = React.useState(0);
   const isLoggedIn = useHasAuthToken();
+  const [heroPromptModalOpen, setHeroPromptModalOpen] = React.useState(false);
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
   const [tplCategory, setTplCategory] = React.useState<'all' | 'fullstack' | 'backend' | 'ai'>('all');
   const [selectedTplId, setSelectedTplId] = React.useState<string>('nextjs');
+
+  const handleHeroCopyPrompt = () => {
+    const config = { client: 'antigravity' as const, goal: 'deploy_workspace' as const };
+    if (typeof window !== 'undefined' && localStorage.getItem('token')) {
+      setHeroPromptModalOpen(true);
+      return;
+    }
+    savePendingPromptConfig(config);
+    router.push('/login?redirect=%2Fdashboard%3FmcpPrompt%3D1');
+  };
 
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -592,6 +609,11 @@ export default function Home() {
    return (
      <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-clip">
        <LoadingScreen />
+       <CopyPromptModal
+         isOpen={heroPromptModalOpen}
+         onClose={() => setHeroPromptModalOpen(false)}
+         initialConfig={{ client: 'antigravity', goal: 'deploy_workspace' }}
+       />
 
        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <TechSymbol className="top-[15%] left-[10%] text-[#FF6B6B]/20" style={{ fontSize: '120px' }}>{"{"}</TechSymbol>
@@ -634,9 +656,14 @@ export default function Home() {
                 <span>Start Hosting Free</span>
                 <ArrowRight size={16} />
               </Link>
-              <Link href="#features" className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-white border border-slate-200 text-slate-600 text-sm font-medium rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center justify-center active:scale-95">
-                See how it works
-              </Link>
+              <button
+                type="button"
+                onClick={handleHeroCopyPrompt}
+                className="w-full sm:w-auto px-7 py-3.5 sm:py-4 bg-white border border-slate-200 text-slate-900 text-sm font-semibold rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center space-x-2 active:scale-95 cursor-pointer"
+              >
+                <Copy size={15} className="text-[#2563EB]" />
+                <span>Copy AI Prompt</span>
+              </button>
             </div>
           </div>
 
@@ -653,78 +680,24 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Metrics & Highlights Bar */}
-      <section className="py-8 sm:py-12 px-4 sm:px-6 max-w-7xl mx-auto mt-0 relative z-20">
-        <div className="bg-white/90 backdrop-blur-xl rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 p-6 sm:p-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
-            {/* Metric 1 */}
-            <div className="pt-4 first:pt-0 lg:pt-0 lg:px-6 first:pl-0 flex flex-col justify-between group">
-              <div className="flex items-center justify-between mb-3">
-                <span className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-                  <Server size={18} />
-                </span>
-                <span className="flex items-center space-x-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Live</span>
-                </span>
-              </div>
-              <div>
-                <p className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">{serverCount}+</p>
-                <p className="text-xs font-bold text-slate-900 uppercase tracking-wider mt-1">Active Containers</p>
-                <p className="text-[11px] text-slate-400 font-medium mt-0.5">Isolated cloud sandboxes running</p>
-              </div>
-            </div>
-
-            {/* Metric 2 */}
-            <div className="pt-4 lg:pt-0 lg:px-6 flex flex-col justify-between group">
-              <div className="flex items-center justify-between mb-3">
-                <span className="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-                  <Zap size={18} />
-                </span>
-                <span className="text-[10px] font-black uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-full border border-cyan-200">
-                  Turbo
-                </span>
-              </div>
-              <div>
-                <p className="text-3xl sm:text-4xl font-black text-blue-600 tracking-tight">&lt;30s</p>
-                <p className="text-xs font-bold text-slate-900 uppercase tracking-wider mt-1">Avg. Deploy Velocity</p>
-                <p className="text-[11px] text-slate-400 font-medium mt-0.5">Git push to SSL-secured domain</p>
-              </div>
-            </div>
-
-            {/* Metric 3 */}
-            <div className="pt-4 lg:pt-0 lg:px-6 flex flex-col justify-between group">
-              <div className="flex items-center justify-between mb-3">
-                <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-                  <Shield size={18} />
-                </span>
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  Guaranteed
-                </span>
-              </div>
-              <div>
-                <p className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">99.98%</p>
-                <p className="text-xs font-bold text-slate-900 uppercase tracking-wider mt-1">Uptime Reliability</p>
-                <p className="text-[11px] text-slate-400 font-medium mt-0.5">Proactive failover &amp; healthchecks</p>
-              </div>
-            </div>
-
-            {/* Metric 4 */}
-            <div className="pt-4 lg:pt-0 lg:px-6 flex flex-col justify-between group">
-              <div className="flex items-center justify-between mb-3">
-                <span className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-                  <Cpu size={18} />
-                </span>
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
-                  Zero Config
-                </span>
-              </div>
-              <div>
-                <p className="text-3xl sm:text-4xl font-black text-emerald-600 tracking-tight">0 Lines</p>
-                <p className="text-xs font-bold text-slate-900 uppercase tracking-wider mt-1">Server Config Needed</p>
-                <p className="text-[11px] text-slate-400 font-medium mt-0.5">Auto-detection for 20+ runtimes</p>
-              </div>
-            </div>
+      {/* Metrics Bar */}
+      <section className="py-10 sm:py-14 px-4 sm:px-6 max-w-5xl mx-auto relative z-20">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 text-center">
+          <div>
+            <p className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">{serverCount}+</p>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">Active Containers</p>
+          </div>
+          <div>
+            <p className="text-3xl sm:text-4xl font-black text-[#2563EB] tracking-tight">&lt;30s</p>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">Avg. Deploy Time</p>
+          </div>
+          <div>
+            <p className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">99.98%</p>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">Uptime SLA</p>
+          </div>
+          <div>
+            <p className="text-3xl sm:text-4xl font-black text-emerald-600 tracking-tight">0 Lines</p>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">Server Config</p>
           </div>
         </div>
       </section>
@@ -933,15 +906,15 @@ export default function Home() {
 
           {/* Right: Live Interactive Sandbox Preview */}
           <div className="lg:col-span-6">
-            <div className="rounded-[2.5rem] border border-slate-800 shadow-2xl overflow-hidden bg-[#0A0E17] text-white p-6 md:p-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-blue-500/15">
+            <div className="rounded-[2.5rem] border border-neutral-800 shadow-2xl overflow-hidden bg-black text-white p-6 md:p-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-blue-500/15">
               {/* Window Header */}
-              <div className="flex items-center justify-between pb-6 mb-6 border-b border-slate-800">
+              <div className="flex items-center justify-between pb-6 mb-6 border-b border-neutral-800">
                 <div className="flex items-center space-x-2">
                   <div className="w-3 h-3 rounded-full bg-red-500/80" />
                   <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
                   <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
                 </div>
-                <div className="px-3.5 py-1 rounded-full bg-slate-800/80 text-[10px] font-mono font-bold text-slate-300 flex items-center space-x-2 border border-slate-700">
+                <div className="px-3.5 py-1 rounded-full bg-neutral-900 text-[10px] font-mono font-bold text-neutral-300 flex items-center space-x-2 border border-neutral-800">
                   <FileCode size={12} className="text-blue-400" />
                   <span>template: {selectedTpl.slug}</span>
                 </div>
@@ -953,19 +926,19 @@ export default function Home() {
               {/* File Tree Tags */}
               <div className="mb-4 flex flex-wrap gap-2">
                 {selectedTpl.fileTree.map((f, i) => (
-                  <span key={i} className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-800/60 text-slate-300 border border-slate-700/50">
+                  <span key={i} className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-neutral-900 text-neutral-300 border border-neutral-800">
                     {f}
                   </span>
                 ))}
               </div>
 
               {/* Code Snippet Box */}
-              <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800/80 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed shadow-inner">
+              <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed shadow-inner">
                 <pre className="text-blue-300">{selectedTpl.codeSnippet}</pre>
               </div>
 
               {/* Action Banner */}
-              <div className="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="mt-6 pt-5 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold text-white">Ready for instant deployment</p>
                   <p className="text-[10px] text-slate-400">Zero build setup &middot; Automatic TLS &middot; Isolated sandbox</p>
@@ -1066,7 +1039,7 @@ export default function Home() {
           </div>
 
           {/* Card 2: Real-Time Observability (Dark Contrast) */}
-          <div className="lg:col-span-5 bg-[#0B1120] text-white rounded-3xl border border-slate-800 p-6 sm:p-8 flex flex-col justify-between shadow-lg">
+          <div className="lg:col-span-5 bg-black text-white rounded-3xl border border-neutral-800 p-6 sm:p-8 flex flex-col justify-between shadow-lg">
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400">
@@ -1086,7 +1059,7 @@ export default function Home() {
             </div>
 
             <div className="mt-6 space-y-3">
-              <div className="bg-[#060911] border border-slate-800/90 rounded-2xl p-4 font-mono text-[11px] space-y-2 overflow-x-auto">
+              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-4 font-mono text-[11px] space-y-2 overflow-x-auto">
                 <div className="text-cyan-400">&gt; Ready in 412ms on :3000</div>
                 <div className="text-emerald-400">GET / [200] (8.3 KB)</div>
                 <div className="text-emerald-400">GET /api/health [200] (128 B)</div>
@@ -1094,15 +1067,15 @@ export default function Home() {
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-center">
+                <div className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-center">
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">CPU</span>
                   <span className="text-xs font-black font-mono text-white">4%</span>
                 </div>
-                <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-center">
+                <div className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-center">
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">RAM</span>
                   <span className="text-xs font-black font-mono text-blue-400">64MB</span>
                 </div>
-                <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-center">
+                <div className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-center">
                   <span className="text-[10px] font-bold text-slate-400 uppercase block">Ping</span>
                   <span className="text-xs font-black font-mono text-emerald-400">3ms</span>
                 </div>
@@ -1266,7 +1239,7 @@ export default function Home() {
 
         <div className="px-4 sm:px-6">
         {/* Bring Your Own Container Banner */}
-        <div className="mt-8 p-6 rounded-3xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-800 shadow-xl">
+        <div className="mt-8 p-6 rounded-3xl bg-black text-white flex flex-col sm:flex-row items-center justify-between gap-4 border border-neutral-800 shadow-xl">
           <div className="flex items-center space-x-4 text-center sm:text-left">
             <div className="w-12 h-12 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
               <DockerIcon size={28} />
@@ -1799,108 +1772,112 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Trustpilot Community Review Section */}
-      <section id="reviews" className="py-12 sm:py-16 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-20">
-        <div className="bg-slate-50/80 rounded-3xl border border-slate-200/90 p-7 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-3 text-center md:text-left max-w-2xl">
-            <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-2xs">
-              <div className="flex items-center gap-0.5" aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((idx) => (
-                  <span
-                    key={idx}
-                    className="w-4 h-4 bg-[#00B67A] rounded-[2px] flex items-center justify-center"
-                  >
-                    <svg viewBox="0 0 24 24" className="w-2.5 h-2.5 fill-white">
-                      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
-                    </svg>
-                  </span>
-                ))}
-              </div>
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
-                Verified on Trustpilot
-              </span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-              We&apos;re officially on Trustpilot
-            </h2>
-            <p className="text-sm text-slate-600 font-medium leading-relaxed">
-              Deployed a class project, hackathon demo, or side hustle on CodeHost? Take 1 minute to share an honest review on Trustpilot and help fellow developers discover zero-DevOps hosting.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto">
-            <a
-              href="https://www.trustpilot.com/evaluate/code-host.online"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#00B67A] hover:bg-[#009E69] text-white text-xs font-black uppercase tracking-wider shadow-sm transition-colors inline-flex items-center justify-center gap-2"
-            >
-              <span>Review on Trustpilot</span>
-              <ArrowRight size={14} />
-            </a>
-            <a
-              href="https://www.trustpilot.com/review/code-host.online"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center justify-center"
-            >
-              Read Reviews
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Clean Architectural CTA Section */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 lg:p-14 shadow-xs">
+      {/* Launch & Trustpilot Showcase */}
+      <section id="reviews" className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-24">
+        <div className="bg-black text-white rounded-[2rem] border border-neutral-800 p-7 sm:p-11 lg:p-12 shadow-2xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left: Clear Launch CTA */}
             <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[11px] font-mono font-bold uppercase tracking-widest text-[#2563EB]">
-                Launch Today
-              </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#0F172A] leading-tight">
-                Ready to deploy your next project in 30 seconds?
+              <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-neutral-950 border border-neutral-800">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-neutral-300">
+                  Free Forever Tier &middot; Auto HTTPS
+                </span>
+              </div>
+
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+                Ready to ship your app in 30 seconds?
               </h2>
-              <p className="text-slate-500 font-medium text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                Join students and developers shipping faster on CodeHost. Free tier forever with automatic HTTPS and zero credit card required.
+
+              <p className="text-neutral-300 font-medium text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                Push from GitHub, drop a ZIP, or let Claude, Cursor, and Antigravity deploy globally through CodeHost MCP &mdash; no server setup, no credit card required.
               </p>
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-[11px] font-mono text-neutral-300">
+                <span className="px-3 py-1 rounded-lg bg-neutral-950 border border-neutral-800">1. Push or copy AI prompt</span>
+                <span className="px-3 py-1 rounded-lg bg-neutral-950 border border-neutral-800">2. Auto build &amp; database</span>
+                <span className="px-3 py-1 rounded-lg bg-neutral-950 border border-neutral-800">3. Live HTTPS URL</span>
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3">
                 <Link
                   href="/signup"
-                  className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-xs"
+                  className="w-full sm:w-auto px-7 py-3.5 bg-[#2563EB] hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center space-x-2"
                 >
                   <span>Start Hosting Free</span>
                   <ArrowRight size={15} />
                 </Link>
+                <button
+                  type="button"
+                  onClick={handleHeroCopyPrompt}
+                  className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-slate-100 text-black text-xs font-black uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+                >
+                  <Copy size={14} />
+                  <span>Copy AI Prompt</span>
+                </button>
                 <Link
                   href="/docs"
-                  className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center"
+                  className="w-full sm:w-auto px-6 py-3.5 bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 text-neutral-200 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center"
                 >
-                  Read Documentation
+                  Read Docs
                 </Link>
-              </div>
-              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-[11px] font-mono text-slate-400">
-                <span>Free tier forever</span>
-                <span aria-hidden="true">·</span>
-                <span>Auto HTTPS</span>
-                <span aria-hidden="true">·</span>
-                <span>Zero DevOps</span>
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex items-center justify-center">
-              <Image
-                src="/illustrations/launch-first-server.png"
-                alt="Developers deploying cloud containers on CodeHost"
-                width={520}
-                height={390}
-                className="w-full max-w-md h-auto object-contain mix-blend-multiply"
-              />
+            {/* Right: Integrated Trustpilot Review Spotlight */}
+            <div className="lg:col-span-5">
+              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-6 sm:p-7 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((idx) => (
+                      <span
+                        key={idx}
+                        className="w-5 h-5 bg-[#00B67A] rounded-[3px] flex items-center justify-center"
+                      >
+                        <svg viewBox="0 0 24 24" className="w-3 h-3 fill-white">
+                          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                        </svg>
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">
+                    Verified on Trustpilot
+                  </span>
+                </div>
+
+                <h3 className="text-xl font-black text-white tracking-tight">
+                  We&apos;re officially on Trustpilot
+                </h3>
+                <p className="text-xs sm:text-sm text-neutral-400 font-medium leading-relaxed">
+                  Shipped a class project, hackathon demo, or side hustle on CodeHost? Share an honest 1-minute review to help other developers discover zero-DevOps hosting.
+                </p>
+
+                <div className="pt-1 flex flex-col sm:flex-row gap-2.5">
+                  <a
+                    href="https://www.trustpilot.com/evaluate/code-host.online"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 px-4 py-3 rounded-xl bg-[#00B67A] hover:bg-[#009E69] text-white text-xs font-black uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-1.5"
+                  >
+                    <span>Review on Trustpilot</span>
+                    <ArrowRight size={13} />
+                  </a>
+                  <a
+                    href="https://www.trustpilot.com/review/code-host.online"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-3 rounded-xl bg-black hover:bg-neutral-900 border border-neutral-800 text-neutral-200 text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center justify-center"
+                  >
+                    Read Reviews
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
+
+      <ContactSection />
 
       <SiteFooter />
 

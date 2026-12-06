@@ -1059,9 +1059,9 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
               {/* Console */}
               <div className="lg:col-span-2 flex flex-col h-[560px] lg:h-[740px]">
-                <div className="bg-[#0d1117] rounded-3xl shadow-2xl border border-[#30363d] overflow-hidden flex flex-col flex-1 relative">
+                <div className="bg-black rounded-3xl shadow-2xl border border-neutral-800 overflow-hidden flex flex-col flex-1 relative">
                   {/* Terminal Title Bar */}
-                  <div className="px-5 py-3.5 bg-[#161b22] border-b border-[#30363d] flex items-center justify-between gap-2">
+                  <div className="px-5 py-3.5 bg-neutral-950 border-b border-neutral-800 flex items-center justify-between gap-2">
                     <div className="flex items-center space-x-3">
                        <Terminal className="w-4 h-4 text-slate-400" />
                        <span className="text-xs font-black text-slate-200 uppercase tracking-widest">Live Terminal</span>
@@ -1070,7 +1070,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                        <button
                          type="button"
                          onClick={() => { setLogs([]); setUnseenCount(0); }}
-                         className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 border border-[#30363d] px-2 py-1 rounded hover:border-slate-500 transition-colors cursor-pointer"
+                         className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 border border-neutral-800 px-2 py-1 rounded hover:border-neutral-600 transition-colors cursor-pointer"
                        >
                          Clear
                        </button>
@@ -1578,8 +1578,8 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
 
                        {isExpanded && hasLogs && (
                          <div className="px-6 sm:px-8 pb-5">
-                           <div className="bg-[#0d1117] border border-[#30363d] rounded-2xl overflow-hidden">
-                             <div className="px-4 py-2 bg-[#161b22] border-b border-[#30363d] flex items-center justify-between">
+                           <div className="bg-black border border-neutral-800 rounded-2xl overflow-hidden">
+                             <div className="px-4 py-2 bg-neutral-950 border-b border-neutral-800 flex items-center justify-between">
                                <span className="text-[10px] font-mono font-bold text-slate-400">Build Output</span>
                                <button
                                  type="button"
@@ -1944,7 +1944,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                       value={settings.envVars}
                       onChange={(e) => setSettings({ ...settings, envVars: e.target.value })}
                       placeholder={'PORT=3000\nNODE_ENV=production'}
-                      className="w-full h-48 p-4 bg-slate-900 text-slate-100 font-mono text-xs rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y border border-slate-800"
+                      className="w-full h-48 p-4 bg-black text-slate-100 font-mono text-xs rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y border border-neutral-800"
                       spellCheck={false}
                     />
                   </div>
@@ -2039,7 +2039,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                      <textarea
                        rows={6}
                        placeholder="FROM node:18-alpine ..."
-                       className="w-full p-6 bg-[#0d1117] text-slate-300 rounded-2xl border border-[#30363d] font-mono text-xs focus:outline-none scrollbar-thin scrollbar-thumb-slate-800"
+                       className="w-full p-6 bg-black text-slate-300 rounded-2xl border border-neutral-800 font-mono text-xs focus:outline-none scrollbar-thin scrollbar-thumb-neutral-800"
                        value={settings.dockerfileOverride}
                        onChange={(e) => setSettings({ ...settings, dockerfileOverride: e.target.value })}
                      />

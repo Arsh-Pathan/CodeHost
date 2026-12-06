@@ -44,7 +44,7 @@ function SidebarLink({ href, children, indent }: { href: string; children: React
 
 function CodeBlock({ children }: { children: string }) {
   return (
-    <div className="bg-[#0F171A] rounded-2xl p-6 font-mono text-sm text-blue-300 overflow-x-auto">
+    <div className="bg-black border border-neutral-800 rounded-2xl p-6 font-mono text-sm text-blue-300 overflow-x-auto">
       <pre className="whitespace-pre-wrap">{children}</pre>
     </div>
   );
@@ -1312,7 +1312,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
 
             {/* CTA */}
             <section className="pt-12 border-t border-slate-100">
-              <div className="p-10 rounded-[2.5rem] bg-[#0F172A] text-center">
+              <div className="p-10 rounded-[2.5rem] bg-black border border-neutral-800 text-center">
                 <h3 className="text-2xl font-black text-white mb-3">Ready to deploy?</h3>
                 <p className="text-slate-400 font-medium mb-8">Get your project online in under a minute.</p>
                 <Link href="/signup" className="inline-flex items-center space-x-2 px-8 py-4 bg-[#2563EB] text-white text-sm font-semibold rounded-xl hover:bg-blue-500 transition-all">

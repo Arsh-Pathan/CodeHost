@@ -157,6 +157,12 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/#contact" className="hover:text-blue-600 transition-colors flex items-center space-x-1 font-semibold text-slate-700">
+                  <span>Contact Support</span>
+                  <ArrowUpRight size={13} />
+                </Link>
+              </li>
+              <li>
                 <Link
                   href="https://www.trustpilot.com/evaluate/code-host.online"
                   target="_blank"
