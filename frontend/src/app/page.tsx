@@ -442,6 +442,7 @@ export default function Home() {
     }
   };
 
+  const pageRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
 
   const selectedTpl = STARTER_TEMPLATES.find(t => t.id === selectedTplId) || STARTER_TEMPLATES[0];
@@ -461,150 +462,490 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    // Hero Entrance
-    const ctx = gsap.context(() => {
-      // Scroll-driven letter scatter: each letter flies off in a random direction
-      // on scroll down, and reassembles when scrolling back up
-      document.querySelectorAll(".hero-letter").forEach((letter) => {
-        const randX = gsap.utils.random(-200, 200);
-        const randY = gsap.utils.random(-150, 150);
-        const randRotate = gsap.utils.random(-90, 90);
+    const mm = gsap.matchMedia();
 
-        gsap.to(letter, {
-          x: randX,
-          y: randY,
-          rotation: randRotate,
-          opacity: 0,
-          ease: "power2.in",
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const ctx = gsap.context(() => {
+        // 1. Global Scroll Progress Hairline
+        gsap.to(".scroll-progress-bar", {
+          scaleX: 1,
+          ease: "none",
           scrollTrigger: {
-            trigger: ".hero-title",
-            start: "top 20%",
-            end: "bottom -20%",
+            trigger: pageRef.current,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.15,
+          },
+        });
+
+        // 2. Hero Entrance + Scroll-Driven Scatter & Illustration Parallax
+        gsap.from(".hero-badge", {
+          y: 16,
+          opacity: 0,
+          duration: 0.7,
+          delay: 0.1,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".hero-subtext", {
+          y: 28,
+          opacity: 0,
+          duration: 0.9,
+          delay: 0.25,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".hero-btns", {
+          y: 22,
+          opacity: 0,
+          duration: 0.9,
+          delay: 0.4,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".hero-visual", {
+          y: 30,
+          scale: 0.96,
+          opacity: 0,
+          duration: 1,
+          delay: 0.25,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.to(".hero-visual", {
+          y: -44,
+          scale: 0.97,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
             scrub: 1,
           },
         });
-      });
 
-      gsap.from(".hero-subtext", {
-        y: 30,
-        opacity: 0,
-        duration: 1,
-        delay: 0.3,
-        ease: "power3.out"
-      });
+        document.querySelectorAll(".hero-letter").forEach((letter) => {
+          const randX = gsap.utils.random(-200, 200);
+          const randY = gsap.utils.random(-150, 150);
+          const randRotate = gsap.utils.random(-90, 90);
 
-      gsap.from(".hero-btns", {
-        y: 20,
-        opacity: 0,
-        duration: 1,
-        delay: 0.5,
-        ease: "power3.out"
-      });
+          gsap.to(letter, {
+            x: randX,
+            y: randY,
+            rotation: randRotate,
+            opacity: 0,
+            ease: "power2.in",
+            scrollTrigger: {
+              trigger: ".hero-title",
+              start: "top 20%",
+              end: "bottom -20%",
+              scrub: 1,
+            },
+          });
+        });
 
-      gsap.from(".feature-card", {
-        scrollTrigger: {
-          trigger: ".features-section",
-          start: "top 75%",
-        },
-        y: 40,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.08,
-        ease: "power3.out"
-      });
+        // 3. Metrics Bar Counters
+        gsap.from(".gsap-metric", {
+          scrollTrigger: {
+            trigger: ".gsap-metrics-section",
+            start: "top 90%",
+            once: true,
+          },
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
 
-      // Features section heading
-      gsap.from(".features-heading", {
-        scrollTrigger: {
-          trigger: ".features-heading",
-          start: "top 100%",
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out"
-      });
+        // 4. 3-Step Flow + Showcase Mockups
+        gsap.from(".gsap-steps-heading", {
+          scrollTrigger: {
+            trigger: ".gsap-steps-heading",
+            start: "top 88%",
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
 
-      // Pricing section
-      gsap.from(".pricing-heading", {
-        scrollTrigger: {
-          trigger: ".pricing-heading",
-          start: "top 85%",
-        },
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out"
-      });
+        gsap.from(".gsap-steps-grid > div", {
+          scrollTrigger: {
+            trigger: ".gsap-steps-grid",
+            start: "top 85%",
+            once: true,
+          },
+          y: 38,
+          scale: 0.98,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
 
-      gsap.from(".pricing-card", {
-        scrollTrigger: {
-          trigger: ".pricing-card",
-          start: "top 85%",
-        },
-        y: 40,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: "power3.out"
-      });
+        gsap.utils.toArray<HTMLElement>(".gsap-showcase-row").forEach((row) => {
+          const children = row.children;
+          if (children.length >= 2) {
+            gsap.from(children, {
+              scrollTrigger: {
+                trigger: row,
+                start: "top 84%",
+                once: true,
+              },
+              y: 34,
+              opacity: 0,
+              duration: 0.8,
+              stagger: 0.14,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            });
+          }
+        });
 
-      // Footer
-      gsap.from(".footer-content", {
-        scrollTrigger: {
-          trigger: ".footer-content",
-          start: "top 90%",
-        },
-        y: 20,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out"
-      });
+        gsap.utils.toArray<HTMLElement>(".gsap-showcase-parallax").forEach((el) => {
+          gsap.fromTo(
+            el,
+            { y: 18 },
+            {
+              y: -22,
+              ease: "none",
+              scrollTrigger: {
+                trigger: el,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1,
+              },
+            }
+          );
+        });
 
-       gsap.to(".floating-symbol", {
-         y: "random(-30, 30)",
-         x: "random(-20, 20)",
-         rotation: "random(-15, 15)",
-         duration: "random(3, 5)",
-         repeat: -1,
-         yoyo: true,
-         ease: "sine.inOut",
-         stagger: {
-           amount: 2,
-           from: "random"
-         }
-       });
+        // 5. Starter Templates Marketplace
+        gsap.from(".gsap-templates-heading", {
+          scrollTrigger: {
+            trigger: ".gsap-templates-heading",
+            start: "top 88%",
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
 
-         }, [heroRef]);
+        gsap.from(".gsap-tpl-grid > div", {
+          scrollTrigger: {
+            trigger: ".gsap-tpl-grid",
+            start: "top 85%",
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.06,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
 
-     let rafId: number | null = null;
-     const onMouseMove = (e: MouseEvent) => {
+        gsap.from(".gsap-tpl-preview", {
+          scrollTrigger: {
+            trigger: ".gsap-tpl-preview",
+            start: "top 85%",
+            once: true,
+          },
+          y: 36,
+          scale: 0.97,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        // 6. Core Platform Bento Grid (Cards 01-04)
+        gsap.from(".gsap-bento-heading", {
+          scrollTrigger: {
+            trigger: ".gsap-bento-heading",
+            start: "top 88%",
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".gsap-bento-grid > div", {
+          scrollTrigger: {
+            trigger: ".gsap-bento-grid",
+            start: "top 84%",
+            once: true,
+          },
+          y: 40,
+          scale: 0.98,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.1,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        // 7. Universal Compatibility Stacks Marquee
+        gsap.from(".gsap-stacks-section", {
+          scrollTrigger: {
+            trigger: ".gsap-stacks-section",
+            start: "top 85%",
+            once: true,
+          },
+          y: 30,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        // 8. Market Comparison Cards (preserve lg:-translate-y-2 via opacity clear only)
+        gsap.from(".gsap-compare-heading", {
+          scrollTrigger: {
+            trigger: ".gsap-compare-heading",
+            start: "top 88%",
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".gsap-compare-grid > div", {
+          scrollTrigger: {
+            trigger: ".gsap-compare-grid",
+            start: "top 84%",
+            once: true,
+          },
+          y: 38,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.09,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        // 9. Infrastructure Capabilities
+        gsap.from(".features-heading", {
+          scrollTrigger: {
+            trigger: ".features-heading",
+            start: "top 88%",
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".feature-card", {
+          scrollTrigger: {
+            trigger: ".features-section",
+            start: "top 82%",
+            once: true,
+          },
+          y: 36,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.07,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        // 10. Pricing & Hackathon Pass
+        gsap.from(".pricing-heading", {
+          scrollTrigger: {
+            trigger: ".pricing-heading",
+            start: "top 88%",
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".pricing-card", {
+          scrollTrigger: {
+            trigger: ".pricing-card",
+            start: "top 85%",
+            once: true,
+          },
+          y: 38,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.09,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from("#hackathon", {
+          scrollTrigger: {
+            trigger: "#hackathon",
+            start: "top 88%",
+            once: true,
+          },
+          y: 30,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        // 11. FAQ Items
+        gsap.from(".gsap-faq-list > div", {
+          scrollTrigger: {
+            trigger: ".gsap-faq-list",
+            start: "top 86%",
+            once: true,
+          },
+          y: 22,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.05,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        });
+
+        // 12. Trustpilot, Launch CTA + Illustration Parallax, Contact Us, Footer
+        gsap.from(".gsap-reviews-card", {
+          scrollTrigger: {
+            trigger: ".gsap-reviews-card",
+            start: "top 88%",
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.7,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".gsap-launch-card", {
+          scrollTrigger: {
+            trigger: ".gsap-launch-card",
+            start: "top 86%",
+            once: true,
+          },
+          y: 32,
+          scale: 0.985,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.fromTo(
+          ".gsap-launch-visual",
+          { y: 18 },
+          {
+            y: -18,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".gsap-launch-card",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1,
+            },
+          }
+        );
+
+        gsap.from("#contact > div > div", {
+          scrollTrigger: {
+            trigger: "#contact",
+            start: "top 86%",
+            once: true,
+          },
+          y: 32,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        gsap.from(".footer-content", {
+          scrollTrigger: {
+            trigger: ".footer-content",
+            start: "top 92%",
+            once: true,
+          },
+          y: 20,
+          opacity: 0,
+          duration: 0.7,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+
+        // Ambient Hero floating tech symbols
+        gsap.to(".floating-symbol", {
+          y: "random(-30, 30)",
+          x: "random(-20, 20)",
+          rotation: "random(-15, 15)",
+          duration: "random(3, 5)",
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          stagger: {
+            amount: 2,
+            from: "random",
+          },
+        });
+      }, pageRef);
+
+      let rafId: number | null = null;
+      const onMouseMove = (e: MouseEvent) => {
         if (rafId) return;
         rafId = window.requestAnimationFrame(() => {
-           const { clientX, clientY } = e;
-           const xPos = (clientX / window.innerWidth) - 0.5;
-           const yPos = (clientY / window.innerHeight) - 0.5;
-           gsap.to(".floating-symbol", {
-              xPercent: xPos * 15,
-              yPercent: yPos * 15,
-              duration: 0.8,
-              ease: "power2.out",
-              stagger: 0.01
-           });
-           rafId = null;
+          const { clientX, clientY } = e;
+          const xPos = clientX / window.innerWidth - 0.5;
+          const yPos = clientY / window.innerHeight - 0.5;
+          gsap.to(".floating-symbol", {
+            xPercent: xPos * 15,
+            yPercent: yPos * 15,
+            duration: 0.8,
+            ease: "power2.out",
+            stagger: 0.01,
+          });
+          rafId = null;
         });
-     };
-     window.addEventListener("mousemove", onMouseMove, { passive: true });
+      };
+      window.addEventListener("mousemove", onMouseMove, { passive: true });
+      const refreshId = window.requestAnimationFrame(() => ScrollTrigger.refresh());
 
-     return () => {
-       window.removeEventListener("mousemove", onMouseMove);
-       if (rafId) window.cancelAnimationFrame(rafId);
-       ctx.revert();
-     };
-   }, []);
+      return () => {
+        window.removeEventListener("mousemove", onMouseMove);
+        window.cancelAnimationFrame(refreshId);
+        if (rafId) window.cancelAnimationFrame(rafId);
+        ctx.revert();
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
 
    return (
-     <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-clip">
+     <div ref={pageRef} className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-clip">
+       {/* Fixed Scroll Progress Bar */}
+       <div className="scroll-progress-bar fixed top-0 left-0 right-0 h-[2.5px] bg-[#0052FF] origin-left scale-x-0 z-[60] pointer-events-none" />
        <LoadingScreen />
 
        <div className="hidden xl:block absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -626,7 +967,7 @@ export default function Home() {
           <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
             <Link
               href="#mcp"
-              className="mb-6 inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0052FF] transition-colors shadow-2xs"
+              className="hero-badge mb-6 inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-[#0052FF] transition-colors shadow-2xs"
             >
               <Sparkles size={13} className="text-[#0052FF]" />
               <span>NEW · Deploy your app directly using AI (Claude, Cursor &amp; Antigravity)</span>
@@ -671,7 +1012,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 flex items-center justify-center">
+          <div className="hero-visual lg:col-span-6 flex items-center justify-center">
             <Image
               src="/illustrations/hero-cloud-deploy.png"
               alt="Developers deploying cloud apps on CodeHost"
@@ -685,21 +1026,21 @@ export default function Home() {
       </header>
 
       {/* Metrics Bar */}
-      <section className="py-10 sm:py-14 px-4 sm:px-6 max-w-5xl mx-auto relative z-20">
+      <section className="gsap-metrics-section py-10 sm:py-14 px-4 sm:px-6 max-w-5xl mx-auto relative z-20">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 text-center">
-          <div>
+          <div className="gsap-metric">
             <p className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">{serverCount}+</p>
             <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">Active Containers</p>
           </div>
-          <div>
+          <div className="gsap-metric">
             <p className="text-3xl sm:text-4xl font-black text-[#0052FF] tracking-tight">&lt;30s</p>
             <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">Avg. Deploy Time</p>
           </div>
-          <div>
+          <div className="gsap-metric">
             <p className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">99.98%</p>
             <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">Uptime SLA</p>
           </div>
-          <div>
+          <div className="gsap-metric">
             <p className="text-3xl sm:text-4xl font-black text-emerald-600 tracking-tight">0 Lines</p>
             <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">Server Config</p>
           </div>
@@ -708,7 +1049,7 @@ export default function Home() {
 
       {/* 3-Step Process */}
       <section className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="text-center mb-16">
+        <div className="gsap-steps-heading text-center mb-16">
           <span className="text-[11px] font-black uppercase tracking-[0.25em] text-blue-600 bg-blue-50 px-3.5 py-1.5 rounded-full border border-blue-100">
             Frictionless Flow
           </span>
@@ -720,7 +1061,7 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="gsap-steps-grid grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group flex flex-col justify-between">
             <div>
               <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-lg mb-6 group-hover:scale-110 transition-transform">
@@ -800,7 +1141,7 @@ export default function Home() {
 
         {/* Antigravity-style Side-by-Side Visual Showcase */}
         <div className="mt-20 sm:mt-28 space-y-16 sm:space-y-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="gsap-showcase-row grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5 space-y-4">
               <span className="text-[11px] font-black uppercase tracking-widest text-blue-600">Zero Terminal Needed</span>
               <h3 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -810,13 +1151,13 @@ export default function Home() {
                 Push to GitHub or upload a ZIP from your browser. CodeHost detects your runtime, builds an isolated container, and swaps traffic with zero downtime.
               </p>
             </div>
-            <div className="lg:col-span-7">
+            <div className="gsap-showcase-parallax lg:col-span-7">
               <DeployFlowMockup />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-7 order-2 lg:order-1">
+          <div className="gsap-showcase-row grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="gsap-showcase-parallax lg:col-span-7 order-2 lg:order-1">
               <CodeEditorMockup />
             </div>
             <div className="lg:col-span-5 space-y-4 order-1 lg:order-2">
@@ -834,7 +1175,7 @@ export default function Home() {
 
       {/* 1-CLICK STARTER TEMPLATE MARKETPLACE */}
       <section id="templates" className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-16">
-        <div className="text-center mb-10 sm:mb-16">
+        <div className="gsap-templates-heading text-center mb-10 sm:mb-16">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-[11px] font-black uppercase tracking-widest">
             <Rocket size={13} className="text-blue-600" />
             <span>1-Click Starter Marketplace</span>
@@ -872,7 +1213,7 @@ export default function Home() {
         {/* Templates Grid & Live Code Window */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Template Cards List */}
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="gsap-tpl-grid lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {filteredTemplates.map((t) => {
               const isSelected = selectedTpl.id === t.id;
               return (
@@ -909,7 +1250,7 @@ export default function Home() {
           </div>
 
           {/* Right: Live Interactive Sandbox Preview */}
-          <div className="lg:col-span-6">
+          <div className="gsap-tpl-preview lg:col-span-6">
             <div className="rounded-[2.5rem] border border-neutral-800 shadow-2xl overflow-hidden bg-black text-white p-6 md:p-8 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-blue-500/15">
               {/* Window Header */}
               <div className="flex items-center justify-between pb-6 mb-6 border-b border-neutral-800">
@@ -962,7 +1303,7 @@ export default function Home() {
 
       {/* Core Platform Bento Grid */}
       <section id="features" className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-24">
-        <div className="text-center mb-12 sm:mb-16">
+        <div className="gsap-bento-heading text-center mb-12 sm:mb-16">
           <span className="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-[11px] font-black uppercase tracking-widest">
             Core Platform
           </span>
@@ -974,7 +1315,7 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <div className="gsap-bento-grid grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
           {/* Card 1: Automated CI/CD Pipeline */}
           <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 flex flex-col justify-between shadow-xs hover:border-slate-300 transition-colors">
             <div>
@@ -1142,7 +1483,7 @@ export default function Home() {
       </section>
 
       {/* Supported Stacks & Technologies - Infinite 2-Row Dual Marquee */}
-      <section id="stacks" className="py-14 sm:py-20 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-20 overflow-hidden">
+      <section id="stacks" className="gsap-stacks-section py-14 sm:py-20 max-w-7xl mx-auto border-t border-slate-100 scroll-mt-20 overflow-hidden">
         <div className="text-center mb-10 sm:mb-14 px-4 sm:px-6">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-black uppercase tracking-widest border border-slate-200">
             <Cpu size={13} className="text-blue-600" />
@@ -1266,7 +1607,7 @@ export default function Home() {
 
       {/* Comparative Breakdown - Modern Visual Cards (Replaces rigid table) */}
       <section className="py-14 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto border-t border-slate-100">
-        <div className="text-center mb-14 sm:mb-20">
+        <div className="gsap-compare-heading text-center mb-14 sm:mb-20">
           <span className="text-[11px] font-black uppercase tracking-[0.25em] text-blue-600 bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100">
             Market Comparison
           </span>
@@ -1279,7 +1620,7 @@ export default function Home() {
         </div>
 
         {/* 4 Modern Comparative Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        <div className="gsap-compare-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
           {/* Card 1: Traditional VPS */}
           <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:border-slate-300 transition-all">
             <div>
@@ -1714,7 +2055,7 @@ export default function Home() {
           </h2>
         </div>
 
-        <div className="space-y-4">
+        <div className="gsap-faq-list space-y-4">
           {[
             {
               q: "Can I purchase any custom amount of credits?",
@@ -1780,7 +2121,7 @@ export default function Home() {
 
       {/* Trustpilot Community Review Section */}
       <section id="reviews" className="py-8 sm:py-12 px-4 sm:px-6 max-w-7xl mx-auto scroll-mt-20">
-        <div className="bg-[#F8F9FB] rounded-3xl border border-slate-200/90 p-7 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="gsap-reviews-card bg-[#F8F9FB] rounded-3xl border border-slate-200/90 p-7 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-3 text-center md:text-left max-w-2xl">
             <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-2xs">
               <div className="flex items-center gap-0.5" aria-hidden="true">
@@ -1832,7 +2173,7 @@ export default function Home() {
 
       {/* Clean Architectural CTA Section */}
       <section className="py-10 sm:py-14 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 lg:p-14 shadow-xs">
+        <div className="gsap-launch-card bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-12 lg:p-14 shadow-xs">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[11px] font-mono font-bold uppercase tracking-widest text-[#0052FF]">
@@ -1889,7 +2230,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex items-center justify-center">
+            <div className="gsap-launch-visual lg:col-span-5 flex items-center justify-center">
               <Image
                 src="/illustrations/launch-first-server.png"
                 alt="Developers deploying cloud containers on CodeHost"
