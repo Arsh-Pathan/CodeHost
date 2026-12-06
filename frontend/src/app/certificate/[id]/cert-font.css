@@ -3,3 +3,191 @@
 .cert-theme {
   --font-cert-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
 }
+
+/* Blueprint architectural backdrop behind the certificate */
+.cert-page-bg {
+  background-color: #F4F6FA;
+  background-image:
+    radial-gradient(circle at 50% 240px, rgba(0, 82, 255, 0.09), transparent 62%),
+    linear-gradient(to right, rgba(0, 82, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 255, 0.038) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+}
+
+/* Fine blueprint grid inside the certificate parchment */
+.cert-card-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(0, 82, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 255, 0.032) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Interactive 3D tilt wrapper driven by pointer CSS vars */
+.cert-card-3d {
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease;
+  will-change: transform;
+}
+
+/* Pointer-reactive cobalt & pearl specular glare */
+.cert-pointer-glare-light {
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(219, 234, 254, 0.55) 0%,
+    rgba(96, 165, 250, 0.22) 28%,
+    rgba(0, 82, 255, 0.09) 52%,
+    transparent 74%
+  );
+  opacity: var(--glare-opacity, 0);
+  transition: opacity 260ms ease;
+}
+
+/* Ambient diagonal metallic foil shimmer sweep */
+@keyframes certFoilSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateX(160%) skewX(-18deg);
+    opacity: 0.95;
+  }
+  46%,
+  100% {
+    transform: translateX(160%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.cert-foil-sweep-light {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(0, 82, 255, 0.05) 37%,
+    rgba(191, 219, 254, 0.36) 49%,
+    rgba(0, 82, 255, 0.08) 57%,
+    transparent 73%
+  );
+  animation: certFoilSweep 5.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
+/* Soft static diagonal pearl-cobalt foil sheen */
+.cert-static-sheen-light {
+  background: linear-gradient(
+    128deg,
+    rgba(0, 82, 255, 0.035) 0%,
+    transparent 26%,
+    rgba(219, 234, 254, 0.28) 49%,
+    rgba(147, 197, 253, 0.14) 53%,
+    transparent 72%,
+    rgba(0, 82, 255, 0.04) 100%
+  );
+}
+
+/* Outer metallic cobalt foil rim gleam */
+@keyframes certEdgeGlow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.cert-rim-pulse {
+  animation: certEdgeGlow 4s ease-in-out infinite;
+}
+
+/* Twinkling 4-point diamond glitter sparkles */
+@keyframes certGlitterTwinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.6) rotate(0deg);
+  }
+  35% {
+    opacity: 0.96;
+    transform: scale(1.2) rotate(22deg);
+  }
+  55% {
+    opacity: 0.45;
+    transform: scale(0.8) rotate(45deg);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1.12) rotate(68deg);
+  }
+}
+
+.cert-glitter-star {
+  animation-name: certGlitterTwinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+@keyframes certDustPulse {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.25);
+  }
+}
+
+.cert-glitter-dot {
+  border-radius: 9999px;
+  animation-name: certDustPulse;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* Holographic foil sheen inside Official Seal */
+@keyframes certHoloSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.cert-holo-spin {
+  animation: certHoloSpin 12s linear infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-foil-sweep-light,
+  .cert-glitter-star,
+  .cert-glitter-dot,
+  .cert-holo-spin,
+  .cert-rim-pulse {
+    animation: none !important;
+  }
+  .cert-card-3d {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .cert-page-bg {
+    background: #FFFFFF !important;
+  }
+  .cert-fx-layer {
+    display: none !important;
+  }
+  .cert-card-3d {
+    transform: none !important;
+    transition: none !important;
+  }
+}
