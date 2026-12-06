@@ -36,7 +36,7 @@ export const metadata = {
 
 function SidebarLink({ href, children, indent }: { href: string; children: React.ReactNode; indent?: boolean }) {
   return (
-    <a href={href} className={`block text-sm font-medium text-slate-400 hover:text-[#2563EB] transition-colors ${indent ? 'pl-4' : ''}`}>
+    <a href={href} className={`block text-sm font-medium text-slate-400 hover:text-[#0052FF] transition-colors ${indent ? 'pl-4' : ''}`}>
       {children}
     </a>
   );
@@ -52,18 +52,18 @@ function CodeBlock({ children }: { children: string }) {
 
 function InlineCode({ children }: { children: React.ReactNode }) {
   return (
-    <code className="px-1.5 py-0.5 bg-slate-100 text-[#2563EB] rounded-md text-sm font-mono font-semibold">{children}</code>
+    <code className="px-1.5 py-0.5 bg-slate-100 text-[#0052FF] rounded-md text-sm font-mono font-semibold">{children}</code>
   );
 }
 
 function StepCard({ number, title, children }: { number: string; title: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-6">
-      <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-[#2563EB]/10 text-[#2563EB] flex items-center justify-center text-sm font-black">
+      <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-[#0052FF]/10 text-[#0052FF] flex items-center justify-center text-sm font-black">
         {number}
       </div>
       <div className="flex-1 min-w-0">
-        <h4 className="text-lg font-black text-[#0F172A] mb-2">{title}</h4>
+        <h4 className="text-lg font-black text-[#0A0B0F] mb-2">{title}</h4>
         <div className="text-slate-600 leading-relaxed">{children}</div>
       </div>
     </div>
@@ -119,7 +119,7 @@ export default function DocsPage() {
 
         {/* Main content */}
         <main className="flex-1 min-w-0 max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#0F172A] mb-4">Documentation</h1>
+          <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#0A0B0F] mb-4">Documentation</h1>
           <p className="text-lg text-slate-500 font-medium mb-8 max-w-2xl">
             Everything you need to deploy your projects on CodeHost. No terminal, no Docker knowledge, no complex setup.
           </p>
@@ -131,21 +131,21 @@ export default function DocsPage() {
           <details className="lg:hidden mb-10 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
             <summary className="text-xs font-black uppercase tracking-widest text-slate-700 cursor-pointer flex items-center justify-between select-none">
               <span>Jump to Section</span>
-              <span className="text-[10px] font-bold text-[#2563EB]">Tap to expand</span>
+              <span className="text-[10px] font-bold text-[#0052FF]">Tap to expand</span>
             </summary>
             <div className="mt-4 pt-3 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs font-semibold text-slate-600">
-              <a href="#what-is-codehost" className="hover:text-[#2563EB]">What is CodeHost?</a>
-              <a href="#getting-started" className="hover:text-[#2563EB]">Quick Start</a>
-              <a href="#authentication" className="hover:text-[#2563EB]">Authentication</a>
-              <a href="#how-to-deploy" className="hover:text-[#2563EB]">How to Deploy</a>
-              <a href="#starter-templates" className="hover:text-[#2563EB]">Starter Templates</a>
-              <a href="#managed-databases" className="hover:text-[#2563EB]">Managed Databases</a>
-              <a href="#scale-to-zero" className="hover:text-[#2563EB]">Scale-to-Zero</a>
-              <a href="#custom-domains" className="hover:text-[#2563EB]">Custom Domains</a>
-              <a href="#supported-technologies" className="hover:text-[#2563EB]">Technologies</a>
-              <a href="#mcp-server" className="hover:text-[#2563EB]">AI Agents &amp; MCP</a>
-              <a href="#billing-pricing" className="hover:text-[#2563EB]">Billing &amp; Credits</a>
-              <a href="#limits" className="hover:text-[#2563EB]">Limits &amp; Quotas</a>
+              <a href="#what-is-codehost" className="hover:text-[#0052FF]">What is CodeHost?</a>
+              <a href="#getting-started" className="hover:text-[#0052FF]">Quick Start</a>
+              <a href="#authentication" className="hover:text-[#0052FF]">Authentication</a>
+              <a href="#how-to-deploy" className="hover:text-[#0052FF]">How to Deploy</a>
+              <a href="#starter-templates" className="hover:text-[#0052FF]">Starter Templates</a>
+              <a href="#managed-databases" className="hover:text-[#0052FF]">Managed Databases</a>
+              <a href="#scale-to-zero" className="hover:text-[#0052FF]">Scale-to-Zero</a>
+              <a href="#custom-domains" className="hover:text-[#0052FF]">Custom Domains</a>
+              <a href="#supported-technologies" className="hover:text-[#0052FF]">Technologies</a>
+              <a href="#mcp-server" className="hover:text-[#0052FF]">AI Agents &amp; MCP</a>
+              <a href="#billing-pricing" className="hover:text-[#0052FF]">Billing &amp; Credits</a>
+              <a href="#limits" className="hover:text-[#0052FF]">Limits &amp; Quotas</a>
             </div>
           </details>
 
@@ -153,10 +153,10 @@ export default function DocsPage() {
             {/* What is CodeHost */}
             <section id="what-is-codehost">
               <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-[#2563EB]/10 flex items-center justify-center">
-                  <Globe size={20} className="text-[#2563EB]" />
+                <div className="w-10 h-10 rounded-xl bg-[#0052FF]/10 flex items-center justify-center">
+                  <Globe size={20} className="text-[#0052FF]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">What is CodeHost?</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">What is CodeHost?</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-7 space-y-4">
@@ -185,12 +185,12 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-[#00BFA5]/10 flex items-center justify-center">
                   <ArrowRight size={20} className="text-[#00BFA5]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Getting Started</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Getting Started</h2>
               </div>
               <div className="space-y-8">
                 <StepCard number="1" title="Create an account">
                   <p>
-                    Head to <Link href="/signup" className="text-[#2563EB] font-semibold hover:underline">/signup</Link> and create your account. You can sign up with your email and password, or use <strong>Continue with Google</strong> or <strong>Continue with GitHub</strong> for one-click registration. You&apos;ll be logged in automatically.
+                    Head to <Link href="/signup" className="text-[#0052FF] font-semibold hover:underline">/signup</Link> and create your account. You can sign up with your email and password, or use <strong>Continue with Google</strong> or <strong>Continue with GitHub</strong> for one-click registration. You&apos;ll be logged in automatically.
                   </p>
                   <p className="mt-2">
                     If you sign up with email, you&apos;ll need to <strong>verify your email address</strong> before you can create projects. Check your inbox for a verification link. OAuth users (Google/GitHub) are verified automatically.
@@ -226,29 +226,29 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-[#8B5CF6]/10 flex items-center justify-center">
                   <Settings size={20} className="text-[#8B5CF6]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Authentication</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Authentication</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 CodeHost supports multiple ways to sign in. Choose the method that works best for you.
               </p>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Sign-in Methods</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Sign-in Methods</h3>
               <div className="space-y-4 mb-8">
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">Email</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">Email</span>
                   <p className="text-sm text-slate-600">Register with your email, username, and password. You&apos;ll receive a verification email — click the link to unlock all features. You can log in with either your email or username.</p>
                 </div>
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">Google</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">Google</span>
                   <p className="text-sm text-slate-600">Click &ldquo;Continue with Google&rdquo; to sign in with your Google account. Your email is automatically verified, and a username is generated from your email address.</p>
                 </div>
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">GitHub</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">GitHub</span>
                   <p className="text-sm text-slate-600">Click &ldquo;Continue with GitHub&rdquo; to sign in with your GitHub account. Your primary verified email from GitHub is used. Email is automatically verified.</p>
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Email Verification</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Email Verification</h3>
               <p className="text-slate-600 leading-relaxed mb-4">
                 Users who sign up with email and password must verify their email before they can create projects or deploy code. After registering, check your inbox for a verification link (valid for 24 hours). You can resend the verification email from the dashboard banner if needed.
               </p>
@@ -256,7 +256,7 @@ export default function DocsPage() {
                 <strong>Unverified users can still log in</strong> and browse the dashboard, but project creation and deployments are restricted until verification is complete.
               </p>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Account Linking</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Account Linking</h3>
               <p className="text-slate-600 leading-relaxed">
                 If you sign up with email and later use Google or GitHub OAuth with the <strong>same email address</strong>, your accounts are automatically linked. You&apos;ll be able to sign in with either method going forward. This also marks your email as verified.
               </p>
@@ -268,35 +268,35 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-[#FFB300]/10 flex items-center justify-center">
                   <Upload size={20} className="text-[#FFB300]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">How Deployment Works</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">How Deployment Works</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 When you upload a <InlineCode>.zip</InlineCode> file, the following pipeline runs automatically:
               </p>
               <div className="space-y-4 mb-8">
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">1. Upload</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">1. Upload</span>
                   <p className="text-sm text-slate-600">Your zip file is uploaded to CodeHost servers. You&apos;ll see a progress bar during the upload.</p>
                 </div>
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">2. Detect</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">2. Detect</span>
                   <p className="text-sm text-slate-600">CodeHost inspects your project files and auto-detects the framework and language from 20+ supported technologies.</p>
                 </div>
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">3. Build</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">3. Build</span>
                   <p className="text-sm text-slate-600">A Dockerfile is generated, dependencies installed, and a Docker image is built. Build output streams live to your console.</p>
                 </div>
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">4. Run</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">4. Run</span>
                   <p className="text-sm text-slate-600">A container is created from the image with resource limits applied. Traefik routes traffic to your container automatically.</p>
                 </div>
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">5. Live</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">5. Live</span>
                   <p className="text-sm text-slate-600">Your app is accessible at its public URL. Runtime logs and resource usage stream to your dashboard in real-time.</p>
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Auto-Detection Logic</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Auto-Detection Logic</h3>
               <p className="text-slate-600 leading-relaxed mb-4">CodeHost determines your project type using these rules, in priority order:</p>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm border-collapse">
@@ -384,7 +384,7 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-blue-600/10 flex items-center justify-center">
                   <Rocket size={20} className="text-blue-600" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">1-Click Starter Templates</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">1-Click Starter Templates</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 Instead of configuring dependencies, package scripts, and ports from scratch, you can deploy verified starter templates in one click. Every template is pre-tuned for isolated container runtimes, hot reloading, and zero-config SSL.
@@ -428,7 +428,7 @@ export default function DocsPage() {
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Deploying a Starter Template</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Deploying a Starter Template</h3>
               <p className="text-slate-600 leading-relaxed mb-4">
                 To launch a template, navigate to <strong>Dashboard &gt; New Project</strong>. Under Step 1, click any verified template card. CodeHost pre-fills a unique project identifier and sets up the deployment container immediately.
               </p>
@@ -440,7 +440,7 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
                   <Database size={20} className="text-emerald-500" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Managed Databases (Postgres & Redis)</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Managed Databases (Postgres & Redis)</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 CodeHost eliminates the hassle of manually provisioning database servers, configuring firewall ports, or running backups. Launch dedicated instances of PostgreSQL 16 and Redis 7 in seconds.
@@ -483,7 +483,7 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center">
                   <Moon size={20} className="text-cyan-600" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Scale-to-Zero & Intelligent Auto-Sleep</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Scale-to-Zero & Intelligent Auto-Sleep</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 Free-tier servers remain active for <strong>7 days (168 hours)</strong> per cycle and automatically email you a 1-click renewal link before pausing so active projects stay online.
@@ -517,7 +517,7 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center">
                   <Globe size={20} className="text-indigo-600" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Custom Domains & Instant Free SSL</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Custom Domains & Instant Free SSL</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-4">
                 Every project automatically receives a free <InlineCode>your-app.code-host.online</InlineCode> subdomain with Let&apos;s Encrypt TLS.
@@ -529,7 +529,7 @@ export default function DocsPage() {
                 </p>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">DNS Configuration Steps</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">DNS Configuration Steps</h3>
               <div className="space-y-4 mb-8">
                 <StepCard number="1" title="Add a DNS A Record">
                   <p className="text-sm text-slate-600 mb-2">
@@ -577,7 +577,7 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
                   <Sparkles size={20} className="text-purple-600" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Powered by CodeHost Badge & White-Labeling</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Powered by CodeHost Badge & White-Labeling</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-4">
                 Projects hosted on the Free tier include an unobtrusive, floating <InlineCode>⚡ Powered by CodeHost</InlineCode> badge in the bottom-right corner of public web pages. This brings viral discovery to the platform and allows student builders to showcase where their project runs.
@@ -593,13 +593,13 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-[#8B5CF6]/10 flex items-center justify-center">
                   <Cpu size={20} className="text-[#8B5CF6]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Supported Technologies</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Supported Technologies</h2>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-4">JavaScript / TypeScript</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-4">JavaScript / TypeScript</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Next.js</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Next.js</h4>
                   <p className="text-sm text-slate-500 mb-3">Standalone output mode with optimized multi-stage build.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>node:20-alpine</InlineCode></p>
@@ -607,7 +607,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Nuxt</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Nuxt</h4>
                   <p className="text-sm text-slate-500 mb-3">Server-side rendered Vue with Nitro output.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>node:20-alpine</InlineCode></p>
@@ -615,7 +615,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Vite / React / Vue</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Vite / React / Vue</h4>
                   <p className="text-sm text-slate-500 mb-3">Static build served via Nginx. Also supports CRA and Gatsby.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>nginx:alpine</InlineCode></p>
@@ -623,7 +623,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Angular</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Angular</h4>
                   <p className="text-sm text-slate-500 mb-3">Production build with automatic dist detection.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>nginx:alpine</InlineCode></p>
@@ -631,7 +631,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">SvelteKit / Astro</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">SvelteKit / Astro</h4>
                   <p className="text-sm text-slate-500 mb-3">Supports both static and SSR modes with smart adapter detection.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>node:20-alpine</InlineCode></p>
@@ -639,7 +639,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Express / NestJS / Fastify</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Express / NestJS / Fastify</h4>
                   <p className="text-sm text-slate-500 mb-3">Node.js server frameworks with auto package manager detection.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>node:20-alpine</InlineCode></p>
@@ -648,10 +648,10 @@ export default function DocsPage() {
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-4">Python</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-4">Python</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Django</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Django</h4>
                   <p className="text-sm text-slate-500 mb-3">Auto collectstatic, gunicorn-ready.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>python:3.11-slim</InlineCode></p>
@@ -659,7 +659,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">FastAPI</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">FastAPI</h4>
                   <p className="text-sm text-slate-500 mb-3">Uvicorn auto-configured with main module detection.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>python:3.11-slim</InlineCode></p>
@@ -667,7 +667,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Flask / Streamlit</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Flask / Streamlit</h4>
                   <p className="text-sm text-slate-500 mb-3">Flask with auto FLASK_APP, Streamlit with server config.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>python:3.11-slim</InlineCode></p>
@@ -676,10 +676,10 @@ export default function DocsPage() {
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-4">Other Languages</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-4">Other Languages</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Go</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Go</h4>
                   <p className="text-sm text-slate-500 mb-3">Multi-stage build, compiled binary on Alpine.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>golang:1.22-alpine</InlineCode></p>
@@ -687,7 +687,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Rust</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Rust</h4>
                   <p className="text-sm text-slate-500 mb-3">Multi-stage release build on Alpine.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>rust:1.77-alpine</InlineCode></p>
@@ -695,7 +695,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Java</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Java</h4>
                   <p className="text-sm text-slate-500 mb-3">Maven or Gradle with Eclipse Temurin JDK 21.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>eclipse-temurin:21</InlineCode></p>
@@ -703,7 +703,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Ruby / Rails</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Ruby / Rails</h4>
                   <p className="text-sm text-slate-500 mb-3">Auto Rails detection with asset precompile.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>ruby:3.3-slim</InlineCode></p>
@@ -711,7 +711,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">PHP / Laravel</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">PHP / Laravel</h4>
                   <p className="text-sm text-slate-500 mb-3">Apache for static PHP, artisan serve for Laravel.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>php:8.3</InlineCode></p>
@@ -719,7 +719,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">.NET / C#</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">.NET / C#</h4>
                   <p className="text-sm text-slate-500 mb-3">Multi-stage SDK build with ASP.NET runtime.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>dotnet/sdk:8.0</InlineCode></p>
@@ -728,10 +728,10 @@ export default function DocsPage() {
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-4">Alternative Runtimes & Static</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-4">Alternative Runtimes & Static</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Deno</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Deno</h4>
                   <p className="text-sm text-slate-500 mb-3">Auto entry file detection (main.ts, mod.ts, server.ts).</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>denoland/deno:latest</InlineCode></p>
@@ -739,7 +739,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Bun</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Bun</h4>
                   <p className="text-sm text-slate-500 mb-3">Native Bun runtime with bun install.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>oven/bun:latest</InlineCode></p>
@@ -747,7 +747,7 @@ export default function DocsPage() {
                   </div>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100 bg-white hover:shadow-lg hover:shadow-blue-500/5 transition-all">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Static HTML</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Static HTML</h4>
                   <p className="text-sm text-slate-500 mb-3">Plain HTML/CSS/JS, portfolios, landing pages.</p>
                   <div className="space-y-1 text-xs text-slate-400 font-mono">
                     <p>Base: <InlineCode>nginx:alpine</InlineCode></p>
@@ -763,17 +763,17 @@ export default function DocsPage() {
                 <div className="w-10 h-10 rounded-xl bg-[#E53935]/10 flex items-center justify-center">
                   <FileCode size={20} className="text-[#E53935]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Project Requirements</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Project Requirements</h2>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">File Format</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">File Format</h3>
               <ul className="list-disc pl-6 space-y-2 text-slate-600 leading-relaxed mb-8">
                 <li>Upload as a <InlineCode>.zip</InlineCode> file only.</li>
                 <li>Maximum file size: <strong>50MB</strong>.</li>
                 <li>Your project files should be at the root of the zip — not nested inside a subfolder.</li>
               </ul>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Node.js / JavaScript Projects</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Node.js / JavaScript Projects</h3>
               <ul className="list-disc pl-6 space-y-2 text-slate-600 leading-relaxed mb-8">
                 <li>Must include a <InlineCode>package.json</InlineCode> at the root.</li>
                 <li>CodeHost auto-detects your framework (Next.js, Nuxt, Angular, Vite, etc.) and generates an optimized Dockerfile.</li>
@@ -789,7 +789,7 @@ const PORT = process.env.PORT || 3000;
 app.get('/', (req, res) => res.send('Hello from CodeHost!'));
 app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</CodeBlock>
 
-              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Python Projects</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mt-8 mb-3">Python Projects</h3>
               <ul className="list-disc pl-6 space-y-2 text-slate-600 leading-relaxed mb-8">
                 <li>Include a <InlineCode>requirements.txt</InlineCode> or <InlineCode>pyproject.toml</InlineCode> for dependencies.</li>
                 <li>CodeHost auto-detects Django (<InlineCode>manage.py</InlineCode>), FastAPI, Flask, and Streamlit from your dependencies.</li>
@@ -797,28 +797,28 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 <li>You can override the start command in Settings.</li>
               </ul>
 
-              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Go Projects</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mt-8 mb-3">Go Projects</h3>
               <ul className="list-disc pl-6 space-y-2 text-slate-600 leading-relaxed mb-8">
                 <li>Include a <InlineCode>go.mod</InlineCode> at the root.</li>
                 <li>CodeHost builds with <InlineCode>CGO_ENABLED=0</InlineCode> for a static binary and runs on Alpine.</li>
                 <li>Default port: <strong>8080</strong>. Listen on <InlineCode>0.0.0.0</InlineCode>.</li>
               </ul>
 
-              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Rust Projects</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mt-8 mb-3">Rust Projects</h3>
               <ul className="list-disc pl-6 space-y-2 text-slate-600 leading-relaxed mb-8">
                 <li>Include <InlineCode>Cargo.toml</InlineCode> and a <InlineCode>src/</InlineCode> directory.</li>
                 <li>CodeHost builds in release mode with a multi-stage Docker build.</li>
                 <li>Default port: <strong>8080</strong>.</li>
               </ul>
 
-              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Java Projects</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mt-8 mb-3">Java Projects</h3>
               <ul className="list-disc pl-6 space-y-2 text-slate-600 leading-relaxed mb-8">
                 <li>Maven: include <InlineCode>pom.xml</InlineCode>. Gradle: include <InlineCode>build.gradle</InlineCode> (wrapper supported).</li>
                 <li>Built with JDK 21, runs on <InlineCode>eclipse-temurin:21-jre-alpine</InlineCode>.</li>
                 <li>Default port: <strong>8080</strong>.</li>
               </ul>
 
-              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Ruby, PHP, .NET, Deno, Bun</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mt-8 mb-3">Ruby, PHP, .NET, Deno, Bun</h3>
               <ul className="list-disc pl-6 space-y-2 text-slate-600 leading-relaxed mb-8">
                 <li><strong>Ruby</strong>: Include a <InlineCode>Gemfile</InlineCode>. Rails is auto-detected with asset precompilation.</li>
                 <li><strong>PHP</strong>: Include a <InlineCode>composer.json</InlineCode>. Laravel is auto-detected. Plain PHP uses Apache.</li>
@@ -827,7 +827,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 <li><strong>Bun</strong>: Detected via <InlineCode>bun.lockb</InlineCode> when no <InlineCode>package.json</InlineCode> is present.</li>
               </ul>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Static Sites</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Static Sites</h3>
               <ul className="list-disc pl-6 space-y-2 text-slate-600 leading-relaxed">
                 <li>Include an <InlineCode>index.html</InlineCode> at the root.</li>
                 <li>All files are served directly by Nginx.</li>
@@ -838,10 +838,10 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
             {/* Dashboard */}
             <section id="dashboard">
               <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-[#2563EB]/10 flex items-center justify-center">
-                  <Terminal size={20} className="text-[#2563EB]" />
+                <div className="w-10 h-10 rounded-xl bg-[#0052FF]/10 flex items-center justify-center">
+                  <Terminal size={20} className="text-[#0052FF]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Dashboard</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Dashboard</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 After creating a project, you land on its dashboard. Here&apos;s what each tab does:
@@ -849,31 +849,31 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
 
               <div className="space-y-6">
                 <div className="p-6 rounded-2xl border border-slate-100">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Console</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Console</h4>
                   <p className="text-sm text-slate-600">
                     Live terminal output showing build progress and runtime logs in real-time via WebSockets. This is also where you&apos;ll find the <strong>Deploy Zip</strong> uploader and <strong>Live Resources</strong> panel showing CPU and memory usage.
                   </p>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">File Manager</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">File Manager</h4>
                   <p className="text-sm text-slate-600">
                     Browse and edit your uploaded project files directly in the browser. Useful for making quick fixes without re-uploading.
                   </p>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Network</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Network</h4>
                   <p className="text-sm text-slate-600">
                     View your project&apos;s public subdomain URL, internal routing info, and connection protocol. This is where you find the link to share with others.
                   </p>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">History</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">History</h4>
                   <p className="text-sm text-slate-600">
                     View your last 10 deployments with their build status (success, failed, or building) and timestamps.
                   </p>
                 </div>
                 <div className="p-6 rounded-2xl border border-slate-100">
-                  <h4 className="text-base font-black text-[#0F172A] mb-2">Settings</h4>
+                  <h4 className="text-base font-black text-[#0A0B0F] mb-2">Settings</h4>
                   <p className="text-sm text-slate-600">
                     Override build commands, start commands, environment variables, and provide a custom Dockerfile. Changes take effect on the next deployment.
                   </p>
@@ -884,26 +884,26 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
             {/* Custom Configuration */}
             <section id="custom-configuration">
               <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-[#0F172A]/10 flex items-center justify-center">
-                  <Settings size={20} className="text-[#0F172A]" />
+                <div className="w-10 h-10 rounded-xl bg-[#000000]/10 flex items-center justify-center">
+                  <Settings size={20} className="text-[#0A0B0F]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Custom Configuration</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Custom Configuration</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 While CodeHost handles most configuration automatically, you can override defaults in the <strong>Settings</strong> tab:
               </p>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Build Command</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Build Command</h3>
               <p className="text-slate-600 leading-relaxed mb-4">
                 Override the default build step. For Node.js this defaults to <InlineCode>npm install</InlineCode>. You can change it to something like <InlineCode>npm install && npm run build</InlineCode>.
               </p>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Start Command</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Start Command</h3>
               <p className="text-slate-600 leading-relaxed mb-4">
                 Override how your app starts. Default is <InlineCode>npm start</InlineCode> for Node.js or <InlineCode>python main.py</InlineCode> for Python. Make sure your command starts a process that listens on the <InlineCode>PORT</InlineCode> environment variable.
               </p>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Environment Variables</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Environment Variables</h3>
               <p className="text-slate-600 leading-relaxed mb-4">
                 Add custom environment variables as a JSON object. These are injected into your container at build time.
               </p>
@@ -913,7 +913,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
   "DATABASE_URL": "postgresql://..."
 }`}</CodeBlock>
 
-              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Dockerfile Override</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mt-8 mb-3">Dockerfile Override</h3>
               <p className="text-slate-600 leading-relaxed mb-4">
                 For full control, paste a complete Dockerfile in the Settings tab. This bypasses all auto-detection and uses your Dockerfile exactly as provided. This is useful for advanced setups or unsupported runtimes.
               </p>
@@ -925,29 +925,29 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 <div className="w-10 h-10 rounded-xl bg-blue-600/10 flex items-center justify-center">
                   <Globe size={20} className="text-blue-600" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Billing & Pricing</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Billing & Pricing</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 CodeHost operates on a <strong>prepaid credits model</strong>. You buy credits in preset packages or any custom amount, then assign a resource tier to each of your projects. 1 credit = ₹1.60 ($0.02).
               </p>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">How it Works</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">How it Works</h3>
               <div className="space-y-4 mb-8">
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">1. Buy Credits</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">1. Buy Credits</span>
                   <p className="text-sm text-slate-600">Purchase preset credit bundles or enter any custom credit amount (min. 10 credits). Payments are processed instantly and credits reflect in your wallet in real time.</p>
                 </div>
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">2. Pick a Tier</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">2. Pick a Tier</span>
                   <p className="text-sm text-slate-600">When creating a project or in project settings, choose a resource tier (Free, Basic, Pro, or Business). Each tier specifies dedicated RAM, CPU, and storage limits.</p>
                 </div>
                 <div className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                  <span className="text-[10px] font-black text-[#2563EB] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">3. Monthly Charge</span>
+                  <span className="text-[10px] font-black text-[#0052FF] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg flex-shrink-0">3. Monthly Charge</span>
                   <p className="text-sm text-slate-600">Credits are deducted from your wallet monthly for each active paid project. If your balance hits zero, your project container is cleanly paused without data loss.</p>
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Credit Packages & Custom Amount</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Credit Packages & Custom Amount</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-8">
                 <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
                   <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Starter</p>
@@ -983,7 +983,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 </div>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Self-Serve Server Slot Unlocks</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Self-Serve Server Slot Unlocks</h3>
               <p className="text-slate-600 leading-relaxed mb-6">
                 Need more concurrent server capacity? You don&apos;t need to file an admin ticket. Directly from your dashboard, click <strong>&ldquo;Unlock +1 Slot&rdquo;</strong> to instantly add permanent server capacity for <strong>25 credits</strong>. Upgrading to a paid tier (Basic, Pro, or Business) also automatically expands your server limit to that tier&apos;s quota.
               </p>
@@ -995,7 +995,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
                   <Flame size={20} className="text-amber-500" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Weekend Hackathon Pass</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Weekend Hackathon Pass</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 Designed specifically for collegiate hackathons (e.g. Smart India Hackathon, MLH, internal college project showcases) and 48-hour sprints, the <strong>Hackathon Pass</strong> delivers full Pro tier specs (up to 5 projects, +50 bonus compute credits included) without needing monthly subscriptions.
@@ -1038,10 +1038,10 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
                   <Globe size={20} className="text-emerald-500" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Deployment Status & Logs</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Deployment Status & Logs</h2>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Project Statuses</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Project Statuses</h3>
               <div className="overflow-x-auto mb-8">
                 <table className="w-full text-sm border-collapse">
                   <thead>
@@ -1075,7 +1075,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 </table>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Reading Build Logs</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Reading Build Logs</h3>
               <p className="text-slate-600 leading-relaxed mb-4">
                 Build logs stream in real-time to the Console tab. Here&apos;s what a typical successful deploy looks like:
               </p>
@@ -1095,12 +1095,12 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 <div className="w-10 h-10 rounded-xl bg-[#E53935]/10 flex items-center justify-center">
                   <AlertTriangle size={20} className="text-[#E53935]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Troubleshooting</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Troubleshooting</h2>
               </div>
 
               <div className="space-y-8">
                 <div>
-                  <h3 className="text-base font-black text-[#0F172A] mb-2">Build fails immediately</h3>
+                  <h3 className="text-base font-black text-[#0A0B0F] mb-2">Build fails immediately</h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600 text-sm">
                     <li>Make sure your project files are at the <strong>root of the zip</strong>, not inside a nested folder.</li>
                     <li>Check that your <InlineCode>package.json</InlineCode> or <InlineCode>requirements.txt</InlineCode> is valid and complete.</li>
@@ -1109,7 +1109,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 </div>
 
                 <div>
-                  <h3 className="text-base font-black text-[#0F172A] mb-2">App starts but is unreachable</h3>
+                  <h3 className="text-base font-black text-[#0A0B0F] mb-2">App starts but is unreachable</h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600 text-sm">
                     <li>Your server must listen on <InlineCode>0.0.0.0</InlineCode>, not <InlineCode>127.0.0.1</InlineCode> or <InlineCode>localhost</InlineCode>.</li>
                     <li>Use the <InlineCode>PORT</InlineCode> environment variable. Default ports vary by framework (3000 for Node.js, 8000 for Django/FastAPI, 8080 for Go/Rust/Java).</li>
@@ -1118,7 +1118,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 </div>
 
                 <div>
-                  <h3 className="text-base font-black text-[#0F172A] mb-2">Container keeps crashing</h3>
+                  <h3 className="text-base font-black text-[#0A0B0F] mb-2">Container keeps crashing</h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600 text-sm">
                     <li>Check the Console for error logs — stderr messages are highlighted in red.</li>
                     <li>Your app might be exceeding the 128MB memory limit. Optimize memory usage or check for memory leaks.</li>
@@ -1127,7 +1127,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 </div>
 
                 <div>
-                  <h3 className="text-base font-black text-[#0F172A] mb-2">Wrong project type detected</h3>
+                  <h3 className="text-base font-black text-[#0A0B0F] mb-2">Wrong project type detected</h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600 text-sm">
                     <li>CodeHost detects based on file presence. Remove conflicting files (e.g., an unused <InlineCode>package.json</InlineCode>).</li>
                     <li>For full control, use the <strong>Dockerfile Override</strong> option in Settings.</li>
@@ -1135,7 +1135,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 </div>
 
                 <div>
-                  <h3 className="text-base font-black text-[#0F172A] mb-2">Upload rejected</h3>
+                  <h3 className="text-base font-black text-[#0A0B0F] mb-2">Upload rejected</h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600 text-sm">
                     <li>Only <InlineCode>.zip</InlineCode> files are accepted.</li>
                     <li>Maximum file size is 50MB. Remove <InlineCode>node_modules</InlineCode>, <InlineCode>.git</InlineCode>, and other unnecessary files before zipping.</li>
@@ -1150,7 +1150,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 <div className="w-10 h-10 rounded-xl bg-[#FFB300]/10 flex items-center justify-center">
                   <Cpu size={20} className="text-[#FFB300]" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">Limits & Quotas</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">Limits & Quotas</h2>
               </div>
 
               <div className="overflow-x-auto">
@@ -1243,13 +1243,13 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 <div className="w-10 h-10 rounded-xl bg-blue-600/10 flex items-center justify-center">
                   <Sparkles size={20} className="text-blue-600" />
                 </div>
-                <h2 className="text-2xl font-black text-[#0F172A]">AI Agents &amp; MCP Server</h2>
+                <h2 className="text-2xl font-black text-[#0A0B0F]">AI Agents &amp; MCP Server</h2>
               </div>
               <p className="text-slate-600 leading-relaxed mb-6">
                 CodeHost is natively readable by Large Language Models and supports the <strong>Model Context Protocol (MCP)</strong> over Streamable HTTP JSON-RPC 2.0 so coding agents (Claude, Cursor, Windsurf, Antigravity) can deploy and manage apps directly.
               </p>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">LLM-Readable Documentation</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">LLM-Readable Documentation</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                 <a href="/llms.txt" target="_blank" className="p-4 rounded-xl border border-slate-200 hover:border-blue-300 bg-slate-50 transition-colors block">
                   <p className="text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Summary Context</p>
@@ -1263,9 +1263,9 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
                 </a>
               </div>
 
-              <h3 className="text-lg font-black text-[#0F172A] mb-3">Connect an MCP Client (Copy Prompt Workflow)</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mb-3">Connect an MCP Client (Copy Prompt Workflow)</h3>
               <p className="text-slate-600 text-sm leading-relaxed mb-4">
-                Configure your coding client on the <Link href="/#mcp" className="text-[#2563EB] font-semibold hover:underline">Homepage AI section</Link>, open <strong>AI Prompt</strong> in the Dashboard, or visit <strong>Dashboard &rarr; Profile</strong> (<InlineCode>/dashboard/profile</InlineCode>) or any project&apos;s <strong>Deploy &rarr; AI / MCP</strong> tab to copy a personalized prompt with your 90-day MCP token. Or point your MCP client manually to <InlineCode>https://api.code-host.online/mcp</InlineCode> with your Bearer token (or call <InlineCode>codehost_login</InlineCode>):
+                Configure your coding client on the <Link href="/#mcp" className="text-[#0052FF] font-semibold hover:underline">Homepage AI section</Link>, open <strong>AI Prompt</strong> in the Dashboard, or visit <strong>Dashboard &rarr; Profile</strong> (<InlineCode>/dashboard/profile</InlineCode>) or any project&apos;s <strong>Deploy &rarr; AI / MCP</strong> tab to copy a personalized prompt with your 90-day MCP token. Or point your MCP client manually to <InlineCode>https://api.code-host.online/mcp</InlineCode> with your Bearer token (or call <InlineCode>codehost_login</InlineCode>):
               </p>
               <CodeBlock>{`{
   "mcpServers": {
@@ -1278,7 +1278,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
   }
 }`}</CodeBlock>
 
-              <h3 className="text-lg font-black text-[#0F172A] mt-8 mb-3">Available MCP Tools, Resources &amp; Prompts</h3>
+              <h3 className="text-lg font-black text-[#0A0B0F] mt-8 mb-3">Available MCP Tools, Resources &amp; Prompts</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 {[
                   { name: 'get_account_context', desc: 'Account tier, wallet balance, slots, verified milestones, and contextual guidance.' },
@@ -1315,7 +1315,7 @@ app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));`}</Cod
               <div className="p-10 rounded-[2.5rem] bg-black border border-neutral-800 text-center">
                 <h3 className="text-2xl font-black text-white mb-3">Ready to deploy?</h3>
                 <p className="text-slate-400 font-medium mb-8">Get your project online in under a minute.</p>
-                <Link href="/signup" className="inline-flex items-center space-x-2 px-8 py-4 bg-[#2563EB] text-white text-sm font-semibold rounded-xl hover:bg-blue-500 transition-all">
+                <Link href="/signup" className="inline-flex items-center space-x-2 px-8 py-4 bg-[#0052FF] text-white text-sm font-semibold rounded-xl hover:bg-blue-500 transition-all">
                   <span>Start Hosting Free</span>
                   <ArrowRight size={16} />
                 </Link>

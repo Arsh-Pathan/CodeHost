@@ -817,7 +817,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
 
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight truncate">
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-[#0A0B0F] tracking-tight truncate">
                     {project.name}
                   </h1>
                   <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}>
@@ -839,12 +839,12 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                   <div className="inline-flex items-center space-x-1.5 min-w-0">
-                    <Globe size={13} className={isRunning ? 'text-[#2563EB] shrink-0' : 'text-slate-400 shrink-0'} />
+                    <Globe size={13} className={isRunning ? 'text-[#0052FF] shrink-0' : 'text-slate-400 shrink-0'} />
                     <a
                       href={`https://${projectDomain}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-slate-700 hover:text-[#2563EB] transition-colors truncate"
+                      className="font-mono text-slate-700 hover:text-[#0052FF] transition-colors truncate"
                     >
                       {projectDomain}
                     </a>
@@ -862,7 +862,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                     <>
                       <span className="hidden sm:inline text-slate-200" aria-hidden="true">|</span>
                       <span className="inline-flex items-center space-x-1 text-[11px] font-medium text-slate-600">
-                        <GitBranch size={12} className="text-[#2563EB] shrink-0" />
+                        <GitBranch size={12} className="text-[#0052FF] shrink-0" />
                         <span className="truncate max-w-[180px]">{repoSlug}</span>
                         <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 border border-slate-200/70">
                           {project.repoBranch || 'main'}
@@ -881,9 +881,9 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                   type="button"
                   onClick={() => handleAction('redeploy')}
                   disabled={actionLoading !== null || project.status === 'building'}
-                  className="h-9 px-3.5 inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#2563EB] transition-colors disabled:opacity-45 cursor-pointer"
+                  className="h-9 px-3.5 inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#0052FF] transition-colors disabled:opacity-45 cursor-pointer"
                 >
-                  {actionLoading === 'redeploy' ? <Loader2 size={14} className="animate-spin text-[#2563EB]" /> : <RotateCcw size={14} className="text-[#2563EB]" />}
+                  {actionLoading === 'redeploy' ? <Loader2 size={14} className="animate-spin text-[#0052FF]" /> : <RotateCcw size={14} className="text-[#0052FF]" />}
                   <span>Redeploy</span>
                 </button>
                 <button
@@ -910,7 +910,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                 href={`https://${projectDomain}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-9 px-4 inline-flex items-center space-x-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs"
+                className="h-9 px-4 inline-flex items-center space-x-1.5 rounded-xl bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs"
               >
                 <ExternalLink size={14} />
                 <span>Open App</span>
@@ -935,7 +935,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                   onClick={() => setActiveTab(tab.id as TabType)}
                   className={`relative flex items-center space-x-2 px-3.5 sm:px-4 py-3 text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer shrink-0 border-b-2 ${
                     isTabActive
-                      ? 'border-[#2563EB] text-[#2563EB]'
+                      ? 'border-[#0052FF] text-[#0052FF]'
                       : 'border-transparent text-slate-500 hover:text-slate-900'
                   }`}
                 >

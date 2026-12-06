@@ -140,7 +140,7 @@ function BillingContent() {
           email: user?.email || '',
         },
         theme: {
-          color: '#2563eb',
+          color: '#0052FF',
         },
         modal: {
           ondismiss: function () {
@@ -228,7 +228,7 @@ function BillingContent() {
           email: user?.email || '',
         },
         theme: {
-          color: '#2563eb',
+          color: '#0052FF',
         },
         modal: {
           ondismiss: function () {
@@ -351,7 +351,7 @@ function BillingContent() {
 
         {/* Preselected Credits Banner (from external query link) */}
         {validInitialCredits !== null && (
-          <div className="bg-gradient-to-r from-blue-50 via-white to-white border-2 border-blue-200 text-blue-900 p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div className="bg-[#EEF4FF] border-2 border-[#C2D6FF] text-slate-900 p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 bg-blue-100/80 px-2.5 py-1 rounded-full">
                 Pre-Configured Plan
@@ -364,7 +364,7 @@ function BillingContent() {
             <button
               onClick={() => handlePurchase(validInitialCredits, `Top-Up (${validInitialCredits} Credits)`)}
               disabled={purchasing !== null}
-              className="px-6 py-3.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-all shadow-sm disabled:opacity-50 flex items-center justify-center space-x-2 shrink-0 cursor-pointer active:scale-95"
+              className="px-6 py-3.5 bg-[#0052FF] hover:bg-blue-700 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-all shadow-sm disabled:opacity-50 flex items-center justify-center space-x-2 shrink-0 cursor-pointer active:scale-95"
             >
               {purchasing === validInitialCredits ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -389,7 +389,7 @@ function BillingContent() {
             {/* Card Header */}
             <div className="flex items-center justify-between relative z-10">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB]">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0052FF]">
                   <Wallet size={19} />
                 </div>
                 <div>
@@ -410,7 +410,7 @@ function BillingContent() {
                   <span className="text-5xl sm:text-6xl font-black tracking-tight text-slate-900 font-mono tabular-nums">
                     {walletBalance.toLocaleString()}
                   </span>
-                  <span className="text-[#2563EB] font-black text-sm uppercase tracking-wider">Credits</span>
+                  <span className="text-[#0052FF] font-black text-sm uppercase tracking-wider">Credits</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 mt-3 text-xs text-slate-600 font-semibold">
                   <span className="bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700">
@@ -429,7 +429,7 @@ function BillingContent() {
 
               <a
                 href="#top-up-packages"
-                className="inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-xs transition-all shrink-0"
+                className="inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-2xl bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider shadow-xs transition-all shrink-0"
               >
                 <CreditCard size={14} />
                 <span>Top Up Credits</span>
@@ -444,7 +444,7 @@ function BillingContent() {
               </div>
               <a
                 href="#top-up-packages"
-                className="inline-flex items-center space-x-1 text-xs font-bold text-[#2563EB] hover:text-blue-700 transition-colors"
+                className="inline-flex items-center space-x-1 text-xs font-bold text-[#0052FF] hover:text-blue-700 transition-colors"
               >
                 <span>View Packs</span>
                 <ChevronRight size={14} />
@@ -627,7 +627,7 @@ function BillingContent() {
                     disabled={purchasing !== null}
                     className={`w-full py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center space-x-2 cursor-pointer active:scale-95 ${
                       isPopular
-                        ? 'bg-[#2563EB] hover:bg-blue-700 text-white shadow-sm'
+                        ? 'bg-[#0052FF] hover:bg-blue-700 text-white shadow-sm'
                         : 'bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-900'
                     } disabled:opacity-50`}
                   >
@@ -646,7 +646,7 @@ function BillingContent() {
           </div>
 
           {/* CUSTOM AMOUNT TOP-UP CARD (ENHANCED SLIDER & CALCULATOR) */}
-          <div className="bg-gradient-to-br from-slate-50 via-white to-blue-50/30 rounded-3xl border border-slate-200 p-7 sm:p-8 shadow-sm">
+          <div className="bg-[#F8F9FB] rounded-3xl border border-[#E3E7EF] p-7 sm:p-8 shadow-sm">
             <div className="max-w-3xl">
               <div className="flex items-center space-x-2 text-blue-600 text-xs font-black uppercase tracking-wider mb-2">
                 <Sliders size={16} />
@@ -686,7 +686,7 @@ function BillingContent() {
                     value={Math.min(500, Math.max(10, isNaN(parsedCustomCredits) ? 10 : parsedCustomCredits))}
                     onChange={(e) => setCustomAmount(parseInt(e.target.value, 10))}
                     aria-label="Credit amount slider"
-                    className="w-full accent-[#2563EB] cursor-pointer"
+                    className="w-full accent-[#0052FF] cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] font-mono text-slate-400">
                     <span>10 cr</span>

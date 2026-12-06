@@ -169,10 +169,10 @@ function SignupForm() {
       <div className="w-full max-w-4xl bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         <div className="hidden lg:flex lg:col-span-5 bg-slate-50/80 border-r border-slate-200/80 p-8 flex-col justify-between">
           <div>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-[#2563EB]">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-[#0052FF]">
               Free Forever Tier
             </span>
-            <h3 className="text-xl font-black text-[#0F172A] tracking-tight mt-4">
+            <h3 className="text-xl font-black text-[#0A0B0F] tracking-tight mt-4">
               Your project live in under 30 seconds.
             </h3>
             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
@@ -218,7 +218,7 @@ function SignupForm() {
             Already have an account?{' '}
             <Link
               href={loginHref}
-              className="font-bold text-[#2563EB] hover:text-blue-500"
+              className="font-bold text-[#0052FF] hover:text-blue-500"
             >
               Sign in
             </Link>
@@ -347,7 +347,7 @@ function SignupForm() {
               <button
                 type="button"
                 onClick={() => setShowReferralInput(true)}
-                className="flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:text-blue-700 transition cursor-pointer"
+                className="flex items-center gap-1.5 text-xs font-bold text-[#0052FF] hover:text-blue-700 transition cursor-pointer"
               >
                 <Tag size={13} />
                 <span>Have a referral code?</span>
@@ -357,7 +357,7 @@ function SignupForm() {
               <div className="space-y-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <Tag size={13} className="text-[#2563EB]" />
+                    <Tag size={13} className="text-[#0052FF]" />
                     <span>Referral Code (Optional)</span>
                   </label>
                   {!initialRef && (
@@ -405,15 +405,15 @@ function SignupForm() {
                 required
                 checked={acceptedTos}
                 onChange={(e) => setAcceptedTos(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-blue-500 cursor-pointer"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0052FF] focus:ring-blue-500 cursor-pointer"
               />
               <span className="text-xs text-slate-600 leading-snug">
                 I agree to CodeHost&apos;s{' '}
-                <Link href="/terms" target="_blank" className="font-semibold text-[#2563EB] hover:underline">
+                <Link href="/terms" target="_blank" className="font-semibold text-[#0052FF] hover:underline">
                   Terms of Service
                 </Link>{' '}
                 and{' '}
-                <Link href="/privacy" target="_blank" className="font-semibold text-[#2563EB] hover:underline">
+                <Link href="/privacy" target="_blank" className="font-semibold text-[#0052FF] hover:underline">
                   Privacy Policy
                 </Link>
                 . <span className="text-red-500">*</span>
@@ -425,7 +425,7 @@ function SignupForm() {
                 type="checkbox"
                 checked={marketingEmails}
                 onChange={(e) => setMarketingEmails(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-blue-500 cursor-pointer"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0052FF] focus:ring-blue-500 cursor-pointer"
               />
               <span className="text-xs text-slate-500 leading-snug">
                 Send me deployment notifications, security updates, and free credit giveaways. (Unsubscribe anytime).
@@ -443,7 +443,7 @@ function SignupForm() {
             <button
               type="submit"
               disabled={loading}
-              className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-xs disabled:opacity-50 transition-all cursor-pointer"
+              className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-[#0052FF] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-xs disabled:opacity-50 transition-all cursor-pointer"
             >
               {loading && <Loader2 size={16} className="animate-spin" />}
               <span>{loading ? 'Creating account...' : 'Create my account'}</span>

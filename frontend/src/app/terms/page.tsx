@@ -19,13 +19,13 @@ export default function TermsPage() {
           <span>Back to Home</span>
         </Link>
 
-        <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#0F172A] mb-4">Terms of Service</h1>
+        <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#0A0B0F] mb-4">Terms of Service</h1>
         <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-16">Last updated: March 19, 2026</p>
 
         <div className="space-y-12 text-slate-600 leading-relaxed">
           {/* 1 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">1. Introduction</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">1. Introduction</h2>
             <p>
               Welcome to CodeHost, a cloud hosting platform operated by Arsh Pathan. By creating an account or using any part of the CodeHost platform — including the dashboard, deployment tools, APIs, and hosted subdomains — you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, do not use the platform.
             </p>
@@ -33,7 +33,7 @@ export default function TermsPage() {
 
           {/* 2 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">2. User Responsibilities</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">2. User Responsibilities</h2>
             <p className="mb-4">By using CodeHost, you agree to:</p>
             <ul className="list-disc pl-6 space-y-2">
               <li>Provide accurate information when creating your account, whether registering with email/password or via a third-party provider (Google, GitHub).</li>
@@ -47,7 +47,7 @@ export default function TermsPage() {
 
           {/* 3 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">3. Third-Party Authentication</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">3. Third-Party Authentication</h2>
             <p className="mb-4">
               CodeHost allows you to sign in using third-party providers, including Google and GitHub (&ldquo;OAuth Providers&rdquo;). By using these sign-in methods, you agree to the following:
             </p>
@@ -61,7 +61,7 @@ export default function TermsPage() {
 
           {/* 4 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">4. Acceptable Use</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">4. Acceptable Use</h2>
             <p className="mb-4">You may not use CodeHost to host, deploy, or distribute:</p>
             <ul className="list-disc pl-6 space-y-2">
               <li>Malware, viruses, phishing pages, or any malicious software.</li>
@@ -78,7 +78,7 @@ export default function TermsPage() {
 
           {/* 4 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">5. Service Availability</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">5. Service Availability</h2>
             <p>
               CodeHost is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. We do not guarantee uninterrupted or error-free service. Downtime may occur due to maintenance, infrastructure updates, or unforeseen technical issues. We make no uptime guarantees or service level agreements (SLAs) for free-tier users. While we strive to keep your projects running smoothly, CodeHost is not intended for mission-critical or production-grade workloads.
             </p>
@@ -86,7 +86,7 @@ export default function TermsPage() {
 
           {/* 6 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">6. Payments, Credits, and Tiers</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">6. Payments, Credits, and Tiers</h2>
             <p className="mb-4">
               CodeHost operates on a prepaid credit model (&quot;Credits&quot;). By using paid resource tiers, you agree to the following:
             </p>
@@ -101,7 +101,7 @@ export default function TermsPage() {
 
           {/* 7 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">7. Online Payment Processing</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">7. Online Payment Processing</h2>
             <p className="mb-4">
               We use certified third-party payment gateways for online transactions. By purchasing credits, you also agree to the payment provider&apos;s terms and conditions.
             </p>
@@ -114,7 +114,7 @@ export default function TermsPage() {
 
           {/* 8 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">8. Refunds and Expiration</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">8. Refunds and Expiration</h2>
             <p className="mb-4">
               All credit purchases are <strong>final and non-refundable</strong>.
             </p>
@@ -127,7 +127,7 @@ export default function TermsPage() {
 
           {/* 9 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">9. Insufficient Balance & Project Suspension</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">9. Insufficient Balance & Project Suspension</h2>
             <p className="mb-4">
               It is your responsibility to maintain a sufficient credit balance for your paid projects.
             </p>
@@ -140,7 +140,7 @@ export default function TermsPage() {
 
           {/* 10 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">10. Account Suspension & Termination</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">10. Account Suspension & Termination</h2>
             <p className="mb-4">We may suspend or permanently terminate your account if you:</p>
             <ul className="list-disc pl-6 space-y-2">
               <li>Violate these Terms of Service or the Acceptable Use policy.</li>
@@ -156,7 +156,7 @@ export default function TermsPage() {
 
           {/* 11 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">11. Limitation of Liability</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">11. Limitation of Liability</h2>
             <p>
               To the maximum extent permitted by law, CodeHost and its operator shall not be liable for any indirect, incidental, special, consequential, or punitive damages — including but not limited to loss of data, revenue, or profits — arising from your use of the platform. Our total liability for any claim shall not exceed the amount you have paid to CodeHost in the 12 months preceding the claim. This limitation applies whether the claim is based on warranty, contract, tort, or any other legal theory.
             </p>
@@ -164,7 +164,7 @@ export default function TermsPage() {
 
           {/* 12 */}
           <section>
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">12. Changes to Terms</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">12. Changes to Terms</h2>
             <p>
               We may update these Terms of Service from time to time. When we do, we will revise the &ldquo;Last updated&rdquo; date at the top of this page. Continued use of the platform after changes are posted constitutes your acceptance of the revised terms. For significant changes, we may notify you via email or a banner on the dashboard.
             </p>
@@ -172,10 +172,10 @@ export default function TermsPage() {
 
           {/* Contact */}
           <section className="pt-8 border-t border-slate-100">
-            <h2 className="text-xl font-black text-[#0F172A] mb-4">Contact</h2>
+            <h2 className="text-xl font-black text-[#0A0B0F] mb-4">Contact</h2>
             <p>
               If you have any questions about these Terms, reach out to us at{' '}
-              <a href="mailto:support@code-host.online" className="text-[#2563EB] font-semibold hover:underline">support@code-host.online</a>.
+              <a href="mailto:support@code-host.online" className="text-[#0052FF] font-semibold hover:underline">support@code-host.online</a>.
             </p>
           </section>
         </div>

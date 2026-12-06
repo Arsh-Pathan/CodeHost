@@ -128,9 +128,9 @@ export function getStatusMeta(status: string): StatusMeta {
     case 'queued':
       return {
         label: 'Building',
-        dotClass: 'bg-[#2563EB]',
-        pillClass: 'bg-blue-50 text-[#2563EB] border-blue-200/80',
-        barClass: 'bg-[#2563EB]',
+        dotClass: 'bg-[#0052FF]',
+        pillClass: 'bg-blue-50 text-[#0052FF] border-blue-200/80',
+        barClass: 'bg-[#0052FF]',
         pulse: true,
       };
     case 'idle':

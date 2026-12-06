@@ -97,7 +97,7 @@ export default function HomeMcpPromptCard() {
             <button
               type="button"
               onClick={handleCopyPromptClick}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm shadow-blue-600/20 transition-all cursor-pointer active:scale-[0.99]"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0052FF] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm shadow-blue-600/20 transition-all cursor-pointer active:scale-[0.99]"
             >
               <Sparkles size={15} />
               <span>Copy AI Prompt</span>

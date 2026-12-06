@@ -97,7 +97,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, fontFamily: 'system-ui, -apple-system, sans-serif', background: '#0f172a', color: '#f8fafc' }}>
+      <body style={{ margin: 0, fontFamily: 'system-ui, -apple-system, sans-serif', background: '#0A0B0F', color: '#F8F9FB' }}>
         {children}
       </body>
     </html>
@@ -273,8 +273,8 @@ app.listen(port, '0.0.0.0', () => {
 body {
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #0f172a;
-  color: #f8fafc;
+  background: #0A0B0F;
+  color: #F8F9FB;
   display: flex;
   align-items: center;
   justify-content: center;

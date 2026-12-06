@@ -81,7 +81,7 @@ export default function UserAvatar({
           ${sizeClasses[size]} 
           rounded-full overflow-hidden flex items-center justify-center font-black select-none
           border border-slate-200/80 shadow-xs transition-all duration-200
-          ${imgSrc ? 'bg-slate-100' : isGoogle ? 'bg-blue-600 text-white' : isGithub ? 'bg-[#0F172A] text-white' : 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white'}
+          ${imgSrc ? 'bg-slate-100' : isGoogle ? 'bg-[#0052FF] text-white' : isGithub ? 'bg-black text-white' : 'bg-[#0052FF] text-white'}
         `}
       >
         {imgSrc ? (
@@ -96,7 +96,7 @@ export default function UserAvatar({
         ) : (
           <div className="w-full h-full flex items-center justify-center relative">
             {isGoogle ? (
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-blue-600 text-white font-bold">
+              <div className="w-full h-full flex items-center justify-center bg-[#0052FF] text-white font-bold">
                 {size === 'xl' ? (
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <span className="leading-none">{initial}</span>
@@ -107,7 +107,7 @@ export default function UserAvatar({
                 )}
               </div>
             ) : isGithub ? (
-              <div className="w-full h-full flex items-center justify-center bg-[#0F172A] text-white font-bold">
+              <div className="w-full h-full flex items-center justify-center bg-black text-white font-bold">
                 {size === 'xl' ? (
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <Github className="w-12 h-12 text-slate-100" />
@@ -118,7 +118,7 @@ export default function UserAvatar({
                 )}
               </div>
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold">
+              <div className="w-full h-full flex items-center justify-center bg-[#0052FF] text-white font-bold">
                 <span className="leading-none">{initial}</span>
               </div>
             )}

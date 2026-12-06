@@ -63,14 +63,14 @@ export const LoadingScreen = () => {
             className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white"
         >
             <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.1]"
-                 style={{ backgroundImage: 'radial-gradient(#2563EB 2px, transparent 2px)', backgroundSize: '60px 60px' }} />
+                 style={{ backgroundImage: 'radial-gradient(#0052FF 2px, transparent 2px)', backgroundSize: '60px 60px' }} />
             <div
                 ref={logoRef}
                 className="flex items-center space-x-5"
                 style={{ opacity: 0, filter: "blur(24px)", scale: 3 }}
             >
                 <Logo className="w-20 h-20 drop-shadow-2xl" />
-                <div className="text-5xl font-black tracking-tighter text-[#0F172A]">
+                <div className="text-5xl font-black tracking-tighter text-[#0A0B0F]">
                     Code<span className="text-brand-gradient">Host</span>
                 </div>
             </div>
@@ -79,7 +79,7 @@ export const LoadingScreen = () => {
                 {[0, 1, 2].map((i) => (
                     <div
                         key={i}
-                        className="loading-dot w-2.5 h-2.5 rounded-full bg-[#2563EB]"
+                        className="loading-dot w-2.5 h-2.5 rounded-full bg-[#0052FF]"
                         style={{ opacity: 0.3 }}
                     />
                 ))}

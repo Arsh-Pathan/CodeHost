@@ -23,7 +23,7 @@ const contactSchema = z.object({
   companyWebsite: z.string().optional(),
 });
 
-const SUPPORT_INBOX = 'mail.arsh.pathan@gmail.com';
+const SUPPORT_INBOX = 'contact@code-host.online';
 
 router.post('/', contactLimiter, async (req: Request, res: Response) => {
   try {
@@ -77,7 +77,7 @@ router.post('/', contactLimiter, async (req: Request, res: Response) => {
     }
     logger.error({ err: error }, 'Failed to process contact request');
     return res.status(500).json({
-      error: 'Unable to send message right now. Please email mail.arsh.pathan@gmail.com or join Discord.',
+      error: 'Unable to send message right now. Please email contact@code-host.online or join Discord.',
     });
   }
 });

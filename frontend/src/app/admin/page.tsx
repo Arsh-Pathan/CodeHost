@@ -789,7 +789,7 @@ export default function AdminPage() {
   // 1. Initial Authentication Check Gate
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center text-slate-800">
+      <div className="min-h-screen bg-[#F8F9FB] flex flex-col items-center justify-center text-slate-800">
         <Loader2 className="w-10 h-10 text-blue-600 animate-spin mb-4" />
         <p className="text-xs font-bold tracking-wider uppercase text-slate-400">Verifying administrative access...</p>
       </div>
@@ -799,11 +799,11 @@ export default function AdminPage() {
   // 2. Unauthorized Barrier (Block Normal Users)
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center text-slate-800 p-4">
+      <div className="min-h-screen bg-[#F8F9FB] flex flex-col items-center justify-center text-slate-800 p-4">
         <div className="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 mb-4 shadow-sm">
           <ShieldAlert size={32} />
         </div>
-        <h1 className="text-xl font-extrabold text-[#0F172A] mb-2">Access Denied</h1>
+        <h1 className="text-xl font-extrabold text-[#0A0B0F] mb-2">Access Denied</h1>
         <p className="text-sm text-slate-500 max-w-sm text-center mb-6">
           This control center is strictly restricted to platform administrators. Redirecting to user console...
         </p>
@@ -820,7 +820,7 @@ export default function AdminPage() {
   // 3. Admin Data Loading State
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center text-slate-800">
+      <div className="min-h-screen bg-[#F8F9FB] flex flex-col items-center justify-center text-slate-800">
         <Loader2 className="w-10 h-10 text-blue-600 animate-spin mb-4" />
         <p className="text-xs font-bold tracking-wider uppercase text-slate-400">Loading CodeHost Control Center...</p>
       </div>
@@ -828,7 +828,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-blue-100 selection:text-blue-900 pb-20 font-sans">
+    <div className="min-h-screen bg-[#F8F9FB] text-[#0A0B0F] selection:bg-blue-100 selection:text-blue-900 pb-20 font-sans">
       
       {/* Toast Notification */}
       {notification && (
@@ -867,7 +867,7 @@ export default function AdminPage() {
                 <Logo className="w-8 h-8 shrink-0" />
                 <div>
                   <div className="flex items-center space-x-2">
-                    <span className="text-base font-black tracking-tight text-[#0F172A]">
+                    <span className="text-base font-black tracking-tight text-[#0A0B0F]">
                       Code<span className="text-brand-gradient">Host</span>
                     </span>
                     <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
@@ -1016,7 +1016,7 @@ export default function AdminPage() {
                     <DollarSign size={16} />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#0A0B0F] tracking-tight">
                   ₹{(revenueData?.summary?.totalRevenueInr || 0).toLocaleString()}
                 </div>
                 <div className="flex items-center space-x-1 text-[11px] text-emerald-600 font-semibold mt-2">
@@ -1032,7 +1032,7 @@ export default function AdminPage() {
                     <Box size={16} />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#0A0B0F] tracking-tight">
                   {stats?.activeContainers || 0}
                   <span className="text-sm font-normal text-slate-400 ml-1.5">/ {stats?.projects || 0} total</span>
                 </div>
@@ -1049,7 +1049,7 @@ export default function AdminPage() {
                     <Cpu size={16} />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#0A0B0F] tracking-tight">
                   {systemMetrics?.cpu?.percent ?? 0}%
                 </div>
                 <div className="flex items-center space-x-1 text-[11px] text-slate-500 font-semibold mt-2">
@@ -1066,7 +1066,7 @@ export default function AdminPage() {
                     <HardDrive size={16} />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#0A0B0F] tracking-tight">
                   {systemMetrics?.memory?.percent ?? 0}%
                 </div>
                 <div className="flex items-center space-x-1 text-[11px] text-purple-600 font-semibold mt-2">
@@ -1083,7 +1083,7 @@ export default function AdminPage() {
               <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#0F172A] tracking-tight flex items-center space-x-2">
+                    <h3 className="text-sm font-extrabold text-[#0A0B0F] tracking-tight flex items-center space-x-2">
                       <Cpu size={16} className="text-blue-600" />
                       <span>CPU Utilization Real-Time Trend</span>
                     </h3>
@@ -1106,13 +1106,13 @@ export default function AdminPage() {
                         <XAxis dataKey="timestamp" stroke="#94a3b8" tick={{ fontSize: 10 }} />
                         <YAxis stroke="#94a3b8" domain={[0, 100]} tick={{ fontSize: 10 }} unit="%" />
                         <Tooltip
-                          contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: 12, fontSize: 12, color: '#fff' }}
+                          contentStyle={{ backgroundColor: '#000000', borderColor: '#262626', borderRadius: 12, fontSize: 12, color: '#fff' }}
                           formatter={(value) => [`${value ?? 0}%`, 'CPU Usage']}
                         />
                         <Area
                           type="monotone"
                           dataKey="cpu"
-                          stroke="#2563EB"
+                          stroke="#0052FF"
                           strokeWidth={2}
                           fill="#dbeafe"
                           fillOpacity={0.4}
@@ -1128,7 +1128,7 @@ export default function AdminPage() {
               <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#0F172A] tracking-tight flex items-center space-x-2">
+                    <h3 className="text-sm font-extrabold text-[#0A0B0F] tracking-tight flex items-center space-x-2">
                       <HardDrive size={16} className="text-purple-600" />
                       <span>Host Memory (RAM) History</span>
                     </h3>
@@ -1151,7 +1151,7 @@ export default function AdminPage() {
                         <XAxis dataKey="timestamp" stroke="#94a3b8" tick={{ fontSize: 10 }} />
                         <YAxis stroke="#94a3b8" domain={[0, 100]} tick={{ fontSize: 10 }} unit="%" />
                         <Tooltip
-                          contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: 12, fontSize: 12, color: '#fff' }}
+                          contentStyle={{ backgroundColor: '#000000', borderColor: '#262626', borderRadius: 12, fontSize: 12, color: '#fff' }}
                           formatter={(value) => [`${value ?? 0}%`, 'Memory Usage']}
                         />
                         <Area
@@ -1177,7 +1177,7 @@ export default function AdminPage() {
               {/* Storage Breakdown Card */}
               <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center space-x-2">
+                  <h3 className="text-sm font-extrabold text-[#0A0B0F] flex items-center space-x-2">
                     <Database size={16} className="text-blue-600" />
                     <span>Disk & Storage Footprint</span>
                   </h3>
@@ -1216,7 +1216,7 @@ export default function AdminPage() {
 
               {/* Fleet Capacity Status */}
               <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
-                <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center space-x-2 mb-4">
+                <h3 className="text-sm font-extrabold text-[#0A0B0F] flex items-center space-x-2 mb-4">
                   <Sliders size={16} className="text-emerald-600" />
                   <span>Platform Health Checks</span>
                 </h3>
@@ -1251,7 +1251,7 @@ export default function AdminPage() {
               {/* Fast Operations Bar */}
               <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center space-x-2 mb-1.5">
+                  <h3 className="text-sm font-extrabold text-[#0A0B0F] flex items-center space-x-2 mb-1.5">
                     <Zap size={16} className="text-amber-500" />
                     <span>Quick Fleet Operations</span>
                   </h3>
@@ -1432,7 +1432,7 @@ export default function AdminPage() {
                                   {p.framework?.slice(0, 2).toUpperCase() || 'CH'}
                                 </div>
                                 <div>
-                                  <div className="font-bold text-[#0F172A] flex items-center space-x-1.5">
+                                  <div className="font-bold text-[#0A0B0F] flex items-center space-x-1.5">
                                     <Link href={`/dashboard/project/${p.id}`} className="hover:text-blue-600 transition-colors">
                                       {p.name}
                                     </Link>
@@ -1670,7 +1670,7 @@ export default function AdminPage() {
               <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center space-x-2">
+                    <h3 className="text-sm font-extrabold text-[#0A0B0F] flex items-center space-x-2">
                       <TrendingUp size={16} className="text-emerald-600" />
                       <span>30-Day Revenue Trajectory (₹ INR)</span>
                     </h3>
@@ -1686,7 +1686,7 @@ export default function AdminPage() {
                         <XAxis dataKey="date" stroke="#94a3b8" tick={{ fontSize: 10 }} />
                         <YAxis stroke="#94a3b8" tick={{ fontSize: 10 }} />
                         <Tooltip
-                          contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: 12, fontSize: 12, color: '#fff' }}
+                          contentStyle={{ backgroundColor: '#000000', borderColor: '#262626', borderRadius: 12, fontSize: 12, color: '#fff' }}
                           formatter={(val) => [`₹${val ?? 0}`, 'Revenue']}
                         />
                         <Area
@@ -1705,7 +1705,7 @@ export default function AdminPage() {
 
               {/* Tier Distribution Breakdown */}
               <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
-                <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center space-x-2 mb-4">
+                <h3 className="text-sm font-extrabold text-[#0A0B0F] flex items-center space-x-2 mb-4">
                   <Layers size={16} className="text-purple-600" />
                   <span>Tier Distribution</span>
                 </h3>
@@ -1721,7 +1721,7 @@ export default function AdminPage() {
                     return (
                       <div key={t.key} className="p-3 bg-slate-50 border border-slate-200/70 rounded-xl">
                         <div className="flex items-center justify-between text-xs font-bold mb-1">
-                          <span className="font-extrabold text-[#0F172A]">{t.label}</span>
+                          <span className="font-extrabold text-[#0A0B0F]">{t.label}</span>
                           <span className="text-slate-500 font-semibold">{t.price}</span>
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-slate-500">
@@ -1742,7 +1742,7 @@ export default function AdminPage() {
               {/* Ledger Header & Search */}
               <div className="p-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center space-x-2">
+                  <h3 className="text-sm font-extrabold text-[#0A0B0F] flex items-center space-x-2">
                     <CreditCard size={16} className="text-blue-600" />
                     <span>Transactions Ledger</span>
                   </h3>
@@ -1815,7 +1815,7 @@ export default function AdminPage() {
                               tx.type === 'purchase'
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : tx.type === 'referral_bonus'
-                                ? 'bg-blue-50 text-[#2563EB] border border-blue-200'
+                                ? 'bg-blue-50 text-[#0052FF] border border-blue-200'
                                 : tx.type === 'admin_grant'
                                 ? 'bg-purple-50 text-purple-700 border border-purple-200'
                                 : 'bg-slate-100 text-slate-600'
@@ -1979,7 +1979,7 @@ export default function AdminPage() {
                               <div className="flex items-center space-x-3">
                                 <UserAvatar user={u} size="sm" />
                                 <div>
-                                  <div className="font-bold text-[#0F172A] flex flex-wrap items-center gap-1.5">
+                                  <div className="font-bold text-[#0A0B0F] flex flex-wrap items-center gap-1.5">
                                     <span>{u.username}</span>
                                     {u.emailVerified && (
                                       <CheckCircle2 size={12} className="text-blue-600" />
@@ -1999,7 +1999,7 @@ export default function AdminPage() {
                                   {u.referralCode && (
                                     <div className="text-[10px] font-mono text-slate-500 flex items-center gap-1 mt-0.5">
                                       <span className="text-slate-400">Ref:</span>
-                                      <span className="font-bold text-[#2563EB]">{u.referralCode}</span>
+                                      <span className="font-bold text-[#0052FF]">{u.referralCode}</span>
                                       {(u._count?.referralsMade ?? 0) > 0 && (
                                         <span className="bg-emerald-50 text-emerald-700 px-1 rounded font-sans font-bold text-[9px]">
                                           {u._count?.referralsMade} invited
@@ -2128,7 +2128,7 @@ export default function AdminPage() {
               
               <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Node Architecture</span>
-                <div className="text-lg font-black text-[#0F172A] mt-1">
+                <div className="text-lg font-black text-[#0A0B0F] mt-1">
                   {systemMetrics?.host?.arch?.toUpperCase() || 'X64'}
                 </div>
                 <div className="text-[11px] text-slate-500 mt-0.5">
@@ -2138,7 +2138,7 @@ export default function AdminPage() {
 
               <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Server Hostname</span>
-                <div className="text-lg font-black text-[#0F172A] mt-1 truncate">
+                <div className="text-lg font-black text-[#0A0B0F] mt-1 truncate">
                   {systemMetrics?.host?.hostname || 'codehost-vps'}
                 </div>
                 <div className="text-[11px] text-slate-500 mt-0.5">Node.js {systemMetrics?.host?.nodeVersion || 'v20'}</div>
@@ -2173,7 +2173,7 @@ export default function AdminPage() {
                     <Database size={18} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-[#0F172A]">PostgreSQL Storage</h4>
+                    <h4 className="text-sm font-bold text-[#0A0B0F]">PostgreSQL Storage</h4>
                     <span className="text-[10px] text-emerald-600 font-semibold">Healthy & Connected</span>
                   </div>
                 </div>
@@ -2188,7 +2188,7 @@ export default function AdminPage() {
                     <Zap size={18} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-[#0F172A]">Redis Cache Store</h4>
+                    <h4 className="text-sm font-bold text-[#0A0B0F]">Redis Cache Store</h4>
                     <span className="text-[10px] text-emerald-600 font-semibold">Ping Latency: ~1ms</span>
                   </div>
                 </div>
@@ -2210,7 +2210,7 @@ export default function AdminPage() {
                     <Box size={18} />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-[#0F172A]">Docker Fleet Pruning</h4>
+                    <h4 className="text-sm font-bold text-[#0A0B0F]">Docker Fleet Pruning</h4>
                     <span className="text-[10px] text-amber-600 font-semibold">{systemMetrics?.docker?.imagesTotal || 0} images stored</span>
                   </div>
                 </div>
@@ -2247,7 +2247,7 @@ export default function AdminPage() {
                   <Terminal size={16} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#0F172A] flex items-center space-x-2">
+                  <h3 className="text-sm font-extrabold text-[#0A0B0F] flex items-center space-x-2">
                     <span>Logs: {logModalProject.name}</span>
                     <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono">
                       ID: {logModalProject.id.slice(0, 8)}
@@ -2323,7 +2323,7 @@ export default function AdminPage() {
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-extrabold text-[#0F172A]">Create New User</h3>
+              <h3 className="text-base font-extrabold text-[#0A0B0F]">Create New User</h3>
               <button onClick={() => setShowAddUserModal(false)} className="text-slate-400 hover:text-slate-700">
                 <X size={18} />
               </button>
@@ -2419,7 +2419,7 @@ export default function AdminPage() {
           <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-extrabold text-[#0F172A]">Override Subscription Tier</h3>
+                <h3 className="text-base font-extrabold text-[#0A0B0F]">Override Subscription Tier</h3>
                 <p className="text-[11px] text-slate-500">{tierModalUser.email}</p>
               </div>
               <button onClick={() => setTierModalUser(null)} className="text-slate-400 hover:text-slate-700">
@@ -2487,7 +2487,7 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
-                    <h3 className="text-base font-extrabold text-[#0F172A]">Send Platform Email</h3>
+                    <h3 className="text-base font-extrabold text-[#0A0B0F]">Send Platform Email</h3>
                     {smtpStatus && (
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${
@@ -2628,7 +2628,7 @@ export default function AdminPage() {
           <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-extrabold text-[#0F172A]">Adjust Wallet Credits</h3>
+                <h3 className="text-base font-extrabold text-[#0A0B0F]">Adjust Wallet Credits</h3>
                 <p className="text-[11px] text-slate-500">{creditModalUser.email} (Current: {creditModalUser.wallet?.balance ?? 0} cr)</p>
               </div>
               <button onClick={() => setCreditModalUser(null)} className="text-slate-400 hover:text-slate-700">

@@ -74,7 +74,7 @@ export function SiteHeader() {
           {isLoggedIn ? (
             <Link
               href="/dashboard"
-              className="px-5 py-2 bg-[#0F172A] text-white text-xs font-bold rounded-full hover:bg-slate-800 transition-all shadow-sm active:scale-95 flex items-center space-x-1.5 cursor-pointer"
+              className="px-5 py-2 bg-[#000000] text-white text-xs font-bold rounded-full hover:bg-slate-800 transition-all shadow-sm active:scale-95 flex items-center space-x-1.5 cursor-pointer"
             >
               <span>Dashboard</span>
               <ArrowRight size={13} />
@@ -89,7 +89,7 @@ export function SiteHeader() {
               </Link>
               <Link
                 href="/signup"
-                className="px-5 py-2 bg-[#0F172A] text-white text-xs font-bold rounded-full hover:bg-slate-800 transition-all shadow-sm active:scale-95 flex items-center space-x-1.5 cursor-pointer"
+                className="px-5 py-2 bg-[#000000] text-white text-xs font-bold rounded-full hover:bg-slate-800 transition-all shadow-sm active:scale-95 flex items-center space-x-1.5 cursor-pointer"
               >
                 <span>Get Started</span>
                 <ArrowRight size={13} />

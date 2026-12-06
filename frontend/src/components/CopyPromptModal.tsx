@@ -127,7 +127,7 @@ function CopyPromptModalInner({
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB] shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0052FF] shrink-0">
               <Sparkles size={17} />
             </div>
             <div className="min-w-0">
@@ -216,7 +216,7 @@ function CopyPromptModalInner({
         <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
           <Link
             href="/docs#mcp-server"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#2563EB] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0052FF] transition-colors"
           >
             <span>MCP Docs</span>
             <ExternalLink size={12} />
@@ -226,7 +226,7 @@ function CopyPromptModalInner({
             type="button"
             disabled={!token || loadingToken}
             onClick={() => void handleCopy()}
-            className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm shadow-blue-600/20 transition-all cursor-pointer disabled:opacity-50"
           >
             {copied ? (
               <>

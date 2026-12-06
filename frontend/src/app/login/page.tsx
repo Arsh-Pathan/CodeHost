@@ -125,10 +125,10 @@ function LoginForm() {
       <div className="w-full max-w-4xl bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         <div className="hidden lg:flex lg:col-span-5 bg-slate-50/80 border-r border-slate-200/80 p-8 flex-col justify-between">
           <div>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-[#2563EB]">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-wider text-[#0052FF]">
               CodeHost Cloud
             </span>
-            <h3 className="text-xl font-black text-[#0F172A] tracking-tight mt-4">
+            <h3 className="text-xl font-black text-[#0A0B0F] tracking-tight mt-4">
               Ship code without server setup.
             </h3>
             <p className="text-xs text-slate-500 mt-2 leading-relaxed">
@@ -179,7 +179,7 @@ function LoginForm() {
               Or{' '}
               <Link
                 href={signupHref}
-                className="font-bold text-[#2563EB] hover:text-blue-500"
+                className="font-bold text-[#0052FF] hover:text-blue-500"
               >
                 create a new account
               </Link>
@@ -237,7 +237,7 @@ function LoginForm() {
                       setError('');
                       setNotice('');
                     }}
-                    className="text-xs font-semibold text-[#2563EB] hover:text-blue-500 cursor-pointer"
+                    className="text-xs font-semibold text-[#0052FF] hover:text-blue-500 cursor-pointer"
                   >
                     Forgot password?
                   </button>
@@ -266,7 +266,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-xs disabled:opacity-50 transition cursor-pointer"
+                  className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-[#0052FF] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-xs disabled:opacity-50 transition cursor-pointer"
                 >
                   {loading && <Loader2 size={16} className="animate-spin" />}
                   <span>{loading ? 'Signing in...' : 'Sign in'}</span>
@@ -295,7 +295,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 transition cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0052FF] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 transition cursor-pointer"
             >
               {loading && <Loader2 size={16} className="animate-spin" />}
               <span>{loading ? 'Sending reset link...' : 'Send reset link'}</span>
@@ -366,7 +366,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 transition cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0052FF] hover:bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 transition cursor-pointer"
             >
               {loading && <Loader2 size={16} className="animate-spin" />}
               <span>{loading ? 'Resetting password...' : 'Update Password'}</span>

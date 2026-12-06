@@ -187,20 +187,20 @@ export default function PanelLayout({
         {isActive && (
           <span
             aria-hidden="true"
-            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#2563EB]"
+            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#0052FF]"
           />
         )}
         <Icon
           size={16}
           className={`shrink-0 transition-colors ${
-            isActive ? 'text-[#2563EB]' : 'text-slate-400 group-hover:text-slate-600'
+            isActive ? 'text-[#0052FF]' : 'text-slate-400 group-hover:text-slate-600'
           }`}
         />
         <span className={`truncate ${!isSidebarOpen && 'md:hidden'}`}>{item.name}</span>
         {item.badge && isSidebarOpen && (
           <span
             className={`ml-auto text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
-              isActive ? 'bg-blue-100 text-[#2563EB]' : 'bg-slate-100 text-slate-600'
+              isActive ? 'bg-blue-100 text-[#0052FF]' : 'bg-slate-100 text-slate-600'
             }`}
           >
             {item.badge}
@@ -213,7 +213,7 @@ export default function PanelLayout({
   const tierLabel = effectiveUser ? (effectiveUser.tier || 'FREE').toUpperCase() : null;
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex font-sans text-[#0F172A] selection:bg-blue-100 selection:text-blue-900 relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAFAFA] flex font-sans text-[#0A0B0F] selection:bg-blue-100 selection:text-blue-900 relative overflow-x-hidden">
       {/* Mobile Drawer Backdrop */}
       {isMobileOpen && (
         <div
@@ -241,8 +241,8 @@ export default function PanelLayout({
             className="flex items-center space-x-2.5 cursor-pointer hover:opacity-90 transition-opacity"
           >
             <Logo className="w-7 h-7 shrink-0" />
-            <span className={`text-lg font-extrabold tracking-tight text-[#0F172A] ${!isSidebarOpen && 'md:hidden'}`}>
-              Code<span className="text-[#2563EB]">Host</span>
+            <span className={`text-lg font-extrabold tracking-tight text-[#0A0B0F] ${!isSidebarOpen && 'md:hidden'}`}>
+              Code<span className="text-[#0052FF]">Host</span>
             </span>
           </Link>
           <button
@@ -314,7 +314,7 @@ export default function PanelLayout({
                 <button
                   type="button"
                   onClick={() => setIsTopUpOpen(true)}
-                  className="font-semibold text-[#2563EB] hover:text-blue-700 transition-colors cursor-pointer shrink-0 ml-2"
+                  className="font-semibold text-[#0052FF] hover:text-blue-700 transition-colors cursor-pointer shrink-0 ml-2"
                 >
                   Top up
                 </button>
@@ -346,7 +346,7 @@ export default function PanelLayout({
                   <>
                     <UserAvatar user={effectiveUser} size="sm" />
                     <div className={`flex flex-col min-w-0 ${!isSidebarOpen && 'md:hidden'}`}>
-                      <span className="text-xs font-semibold text-slate-900 truncate group-hover:text-[#2563EB] transition-colors">
+                      <span className="text-xs font-semibold text-slate-900 truncate group-hover:text-[#0052FF] transition-colors">
                         {effectiveUser.name || effectiveUser.username}
                       </span>
                       <span className="text-[11px] text-slate-400 truncate">
@@ -386,7 +386,7 @@ export default function PanelLayout({
                           {effectiveUser.email}
                         </span>
                         {tierLabel && (
-                          <span className="inline-block mt-1 text-[9px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded w-fit">
+                          <span className="inline-block mt-1 text-[9px] font-mono font-bold uppercase tracking-wider text-[#0052FF] bg-blue-50 px-1.5 py-0.5 rounded w-fit">
                             {tierLabel} PLAN
                           </span>
                         )}
@@ -407,18 +407,18 @@ export default function PanelLayout({
                   <Link
                     href="/dashboard/profile"
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex items-center space-x-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#2563EB] transition-colors group cursor-pointer"
+                    className="flex items-center space-x-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0052FF] transition-colors group cursor-pointer"
                   >
-                    <Settings size={14} className="text-slate-400 group-hover:text-[#2563EB]" />
+                    <Settings size={14} className="text-slate-400 group-hover:text-[#0052FF]" />
                     <span>Profile &amp; Settings</span>
                   </Link>
 
                   <Link
                     href="/docs"
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex items-center space-x-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#2563EB] transition-colors group cursor-pointer"
+                    className="flex items-center space-x-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0052FF] transition-colors group cursor-pointer"
                   >
-                    <Compass size={14} className="text-slate-400 group-hover:text-[#2563EB]" />
+                    <Compass size={14} className="text-slate-400 group-hover:text-[#0052FF]" />
                     <span>Docs &amp; MCP Agent</span>
                   </Link>
 
@@ -475,7 +475,7 @@ export default function PanelLayout({
             <button
               type="button"
               onClick={() => setIsMobileOpen(true)}
-              className="md:hidden p-1.5 -ml-1.5 text-slate-500 hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              className="md:hidden p-1.5 -ml-1.5 text-slate-500 hover:text-[#0A0B0F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
               aria-label="Open mobile menu"
             >
               <Menu size={18} />
@@ -484,7 +484,7 @@ export default function PanelLayout({
             <button
               type="button"
               onClick={() => setSidebarCollapsed(isSidebarOpen)}
-              className="hidden md:flex p-1.5 -ml-1.5 text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              className="hidden md:flex p-1.5 -ml-1.5 text-slate-400 hover:text-[#0A0B0F] hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
               aria-label="Toggle sidebar"
               title={isSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
             >
@@ -494,11 +494,11 @@ export default function PanelLayout({
             <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
 
             <div className="flex items-center space-x-1.5 text-xs truncate">
-              <Link href="/dashboard" className="text-slate-400 hover:text-[#2563EB] font-medium transition shrink-0">
+              <Link href="/dashboard" className="text-slate-400 hover:text-[#0052FF] font-medium transition shrink-0">
                 Console
               </Link>
               <ChevronRight size={12} className="text-slate-300 shrink-0" />
-              <span className="text-[#0F172A] font-semibold tracking-tight truncate max-w-[160px] sm:max-w-none">
+              <span className="text-[#0A0B0F] font-semibold tracking-tight truncate max-w-[160px] sm:max-w-none">
                 {!projectName || projectName.toLowerCase() === 'console' ? 'Servers' : projectName}
               </span>
             </div>
@@ -523,7 +523,7 @@ export default function PanelLayout({
               <button
                 type="button"
                 onClick={() => setIsTopUpOpen(true)}
-                className="px-2.5 py-1.5 bg-slate-50 hover:bg-[#2563EB] text-slate-700 hover:text-white border-l border-slate-200/90 text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center space-x-1"
+                className="px-2.5 py-1.5 bg-slate-50 hover:bg-[#0052FF] text-slate-700 hover:text-white border-l border-slate-200/90 text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center space-x-1"
               >
                 <Plus size={11} />
                 <span>Buy</span>
@@ -533,7 +533,7 @@ export default function PanelLayout({
             {effectiveUser?.role === 'ADMIN' && (
               <Link
                 href="/admin"
-                className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200/80 cursor-pointer"
+                className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#0052FF] bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200/80 cursor-pointer"
               >
                 Admin
               </Link>
@@ -573,13 +573,13 @@ export default function PanelLayout({
               key={tab.name}
               href={tab.href}
               className={`flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-lg transition-colors relative ${
-                isActive ? 'text-[#2563EB] font-semibold' : 'text-slate-400 hover:text-slate-700'
+                isActive ? 'text-[#0052FF] font-semibold' : 'text-slate-400 hover:text-slate-700'
               }`}
             >
               <div className="relative">
-                <Icon size={18} className={isActive ? 'text-[#2563EB]' : 'text-slate-400'} />
+                <Icon size={18} className={isActive ? 'text-[#0052FF]' : 'text-slate-400'} />
                 {tab.badge && (
-                  <span className="absolute -top-1.5 -right-3 text-[8px] font-mono font-bold bg-[#2563EB] text-white px-1 rounded-full leading-tight">
+                  <span className="absolute -top-1.5 -right-3 text-[8px] font-mono font-bold bg-[#0052FF] text-white px-1 rounded-full leading-tight">
                     {tab.badge}
                   </span>
                 )}

@@ -439,7 +439,7 @@ export default function StatusPage() {
       : 1;
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-sans text-[#0F172A] selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAFAFA] font-sans text-[#0A0B0F] selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
       <main className="pt-28 sm:pt-32 pb-20 px-4 sm:px-6 max-w-5xl mx-auto">
         {/* ─── Top Breadcrumb & Refresh Controls ─── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -518,7 +518,7 @@ export default function StatusPage() {
                     : `${degradedCount} Service${degradedCount > 1 ? 's' : ''} Degraded`}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A0B0F]">
                 {checkingCount === services.length
                   ? 'Checking Cluster Health...'
                   : allOperational
@@ -535,7 +535,7 @@ export default function StatusPage() {
               <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
                 90-Day Platform Uptime
               </div>
-              <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] tabular-nums">
+              <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0A0B0F] tabular-nums">
                 99.98%
               </div>
               <div className="text-[12px] font-medium text-emerald-600 mt-0.5">
@@ -550,7 +550,7 @@ export default function StatusPage() {
                 Web & CDN Edge
               </div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold text-[#0F172A] tabular-nums">
+                <span className="text-xl font-bold text-[#0A0B0F] tabular-nums">
                   {webLatency !== null ? `${webLatency} ms` : '—'}
                 </span>
                 <span className="text-[11px] font-medium text-emerald-600">Anycast PoP</span>
@@ -562,7 +562,7 @@ export default function StatusPage() {
                 API Gateway RTT
               </div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold text-[#0F172A] tabular-nums">
+                <span className="text-xl font-bold text-[#0A0B0F] tabular-nums">
                   {apiHealth.latency !== null ? `${apiHealth.latency} ms` : '—'}
                 </span>
                 <span
@@ -580,7 +580,7 @@ export default function StatusPage() {
                 Active Workloads
               </div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold text-[#0F172A] tabular-nums">
+                <span className="text-xl font-bold text-[#0A0B0F] tabular-nums">
                   {serverCount}+
                 </span>
                 <span className="text-[11px] font-medium text-slate-500">Live Containers</span>
@@ -603,7 +603,7 @@ export default function StatusPage() {
         <section className="mb-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-[#0F172A]">
+              <h2 className="text-lg font-bold tracking-tight text-[#0A0B0F]">
                 Core Cloud Infrastructure
               </h2>
               <p className="text-[13px] text-slate-500 mt-0.5">
@@ -642,7 +642,7 @@ export default function StatusPage() {
                       <ServiceIcon id={svc.id} />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-[14px] font-bold text-[#0F172A] truncate">
+                      <h3 className="text-[14px] font-bold text-[#0A0B0F] truncate">
                         {svc.name}
                       </h3>
                       <p className="text-[12px] text-slate-500 truncate">{svc.subtitle}</p>
@@ -725,7 +725,7 @@ export default function StatusPage() {
                                 )
                               }
                               className={`rounded-[2px] transition-all cursor-pointer ${barColor} ${
-                                isSelected ? 'ring-2 ring-[#0F172A] ring-offset-1 scale-y-110' : ''
+                                isSelected ? 'ring-2 ring-[#0A0B0F] ring-offset-1 scale-y-110' : ''
                               }`}
                             />
                           );
@@ -733,7 +733,7 @@ export default function StatusPage() {
                   </div>
 
                   {activeTooltip?.serviceId === svc.id && (
-                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0F172A] text-white text-[12px]">
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#000000] text-white text-[12px]">
                       <div className="flex items-center gap-2">
                         <span
                           className={`w-2 h-2 rounded-full ${
@@ -769,7 +769,7 @@ export default function StatusPage() {
               <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-600 mb-1">
                 Edge Network Diagnostics
               </div>
-              <h2 className="text-lg font-bold tracking-tight text-[#0F172A]">
+              <h2 className="text-lg font-bold tracking-tight text-[#0A0B0F]">
                 Live Latency Benchmark
               </h2>
               <p className="text-[13px] text-slate-500 mt-0.5 max-w-xl">
@@ -781,7 +781,7 @@ export default function StatusPage() {
               type="button"
               onClick={() => void runBenchmark()}
               disabled={isBenchmarking}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-[13px] font-semibold transition-all shadow-xs disabled:opacity-60 cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#000000] hover:bg-slate-800 text-white text-[13px] font-semibold transition-all shadow-xs disabled:opacity-60 cursor-pointer shrink-0"
             >
               <svg
                 className={`w-4 h-4 ${isBenchmarking ? 'animate-spin' : ''}`}
@@ -819,11 +819,11 @@ export default function StatusPage() {
                           </span>
                           <div className="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#2563EB] transition-all duration-300"
+                              className="h-full rounded-full bg-[#0052FF] transition-all duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <span className="w-16 text-right font-mono font-semibold text-[#0F172A] tabular-nums">
+                          <span className="w-16 text-right font-mono font-semibold text-[#0A0B0F] tabular-nums">
                             {ping} ms
                           </span>
                         </div>
@@ -836,7 +836,7 @@ export default function StatusPage() {
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         Min
                       </div>
-                      <div className="text-lg font-bold text-[#0F172A] tabular-nums mt-0.5">
+                      <div className="text-lg font-bold text-[#0A0B0F] tabular-nums mt-0.5">
                         {benchmarkResult.min}ms
                       </div>
                     </div>
@@ -844,7 +844,7 @@ export default function StatusPage() {
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-600">
                         Average
                       </div>
-                      <div className="text-lg font-bold text-[#2563EB] tabular-nums mt-0.5">
+                      <div className="text-lg font-bold text-[#0052FF] tabular-nums mt-0.5">
                         {benchmarkResult.avg}ms
                       </div>
                     </div>
@@ -852,7 +852,7 @@ export default function StatusPage() {
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         Max
                       </div>
-                      <div className="text-lg font-bold text-[#0F172A] tabular-nums mt-0.5">
+                      <div className="text-lg font-bold text-[#0A0B0F] tabular-nums mt-0.5">
                         {benchmarkResult.max}ms
                       </div>
                     </div>
@@ -866,7 +866,7 @@ export default function StatusPage() {
         {/* ─── Global Edge & Compute Regions ─── */}
         <section className="mb-10">
           <div className="mb-4">
-            <h2 className="text-lg font-bold tracking-tight text-[#0F172A]">
+            <h2 className="text-lg font-bold tracking-tight text-[#0A0B0F]">
               Global Edge & Compute Network
             </h2>
             <p className="text-[13px] text-slate-500 mt-0.5">
@@ -885,7 +885,7 @@ export default function StatusPage() {
                     {region.code}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[14px] font-bold text-[#0F172A] truncate">
+                    <div className="text-[14px] font-bold text-[#0A0B0F] truncate">
                       {region.name}
                     </div>
                     <div className="text-[12px] text-slate-500 truncate">{region.role}</div>
@@ -916,7 +916,7 @@ export default function StatusPage() {
         {/* ─── Incident Log & Scheduled Maintenance ─── */}
         <section className="mb-10">
           <div className="mb-4">
-            <h2 className="text-lg font-bold tracking-tight text-[#0F172A]">
+            <h2 className="text-lg font-bold tracking-tight text-[#0A0B0F]">
               Incidents & Maintenance Windows
             </h2>
           </div>
@@ -924,7 +924,7 @@ export default function StatusPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[13px] font-bold text-[#0F172A]">
+                <span className="text-[13px] font-bold text-[#0A0B0F]">
                   Past 30-Day Incident Log
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
@@ -938,7 +938,7 @@ export default function StatusPage() {
 
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[13px] font-bold text-[#0F172A]">
+                <span className="text-[13px] font-bold text-[#0A0B0F]">
                   Scheduled Rolling Updates
                 </span>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
@@ -961,7 +961,7 @@ export default function StatusPage() {
               </svg>
             </div>
             <div>
-              <h3 className="text-[14px] font-bold text-[#0F172A]">
+              <h3 className="text-[14px] font-bold text-[#0A0B0F]">
                 Subscribe to Live Cluster Notices
               </h3>
               <p className="text-[13px] text-slate-500">

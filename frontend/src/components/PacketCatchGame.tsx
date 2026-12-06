@@ -134,7 +134,7 @@ export default function PacketCatchGame({ mode = '404' }: PacketCatchGameProps) 
 
       // Draw crisp light CodeHost canvas
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = '#F8FAFC';
+      ctx.fillStyle = '#F8F9FB';
       ctx.fillRect(0, 0, width, height);
 
       // Subtle horizon line
@@ -166,12 +166,12 @@ export default function PacketCatchGame({ mode = '404' }: PacketCatchGameProps) 
 
       // Draw CodeHost Server Rack Paddle
       const px = paddleXRef.current - paddleW / 2;
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#0A0B0F';
       ctx.beginPath();
       ctx.roundRect(px, paddleY, paddleW, paddleH, 7);
       ctx.fill();
 
-      ctx.fillStyle = '#2563EB';
+      ctx.fillStyle = '#0052FF';
       ctx.beginPath();
       ctx.roundRect(px + 4, paddleY + 3, paddleW - 8, 4, 2);
       ctx.fill();
@@ -217,7 +217,7 @@ export default function PacketCatchGame({ mode = '404' }: PacketCatchGameProps) 
             <span
               key={i}
               className={`w-2.5 h-2.5 rounded-full ${
-                i < lives ? 'bg-[#2563EB]' : 'bg-slate-200'
+                i < lives ? 'bg-[#0052FF]' : 'bg-slate-200'
               }`}
             />
           ))}
@@ -240,11 +240,11 @@ export default function PacketCatchGame({ mode = '404' }: PacketCatchGameProps) 
             <p className="text-xs font-mono font-bold uppercase tracking-wider text-rose-600">
               Connection Dropped
             </p>
-            <p className="text-lg font-black text-[#0F172A]">Final Score: {score}</p>
+            <p className="text-lg font-black text-[#0A0B0F]">Final Score: {score}</p>
             <button
               type="button"
               onClick={resetGame}
-              className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center space-x-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center space-x-1.5 cursor-pointer"
             >
               <RotateCcw size={13} />
               <span>Play Again</span>

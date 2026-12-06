@@ -86,7 +86,7 @@ export default function ServerListView({
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/dashboard/project/${project.id}`}
-                      className="text-[15px] font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors truncate"
+                      className="text-[15px] font-bold text-[#0A0B0F] group-hover:text-[#0052FF] transition-colors truncate"
                     >
                       {project.name}
                     </Link>
@@ -103,7 +103,7 @@ export default function ServerListView({
                     </span>
 
                     {project.customDomain && (
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-[#2563EB] border border-blue-200/70">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-[#0052FF] border border-blue-200/70">
                         Custom Domain
                       </span>
                     )}
@@ -131,7 +131,7 @@ export default function ServerListView({
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
                     {/* URL & Copy */}
                     <div className="inline-flex items-center space-x-1.5 min-w-0 max-w-full">
-                      <Globe size={12} className={isRunning ? 'text-[#2563EB] shrink-0' : 'text-slate-400 shrink-0'} />
+                      <Globe size={12} className={isRunning ? 'text-[#0052FF] shrink-0' : 'text-slate-400 shrink-0'} />
                       <span
                         className={`font-mono truncate max-w-[230px] sm:max-w-[300px] ${
                           isRunning ? 'text-slate-700' : 'text-slate-400'
@@ -177,7 +177,7 @@ export default function ServerListView({
                     <div className="inline-flex items-center space-x-1.5 text-[11px] text-slate-500 min-w-0">
                       {repoSlug ? (
                         <>
-                          <GitBranch size={12} className="text-[#2563EB] shrink-0" />
+                          <GitBranch size={12} className="text-[#0052FF] shrink-0" />
                           <span className="font-medium text-slate-700 truncate max-w-[170px]" title={repoSlug}>
                             {repoSlug}
                           </span>
@@ -215,7 +215,7 @@ export default function ServerListView({
                     target="_blank"
                     rel="noopener noreferrer"
                     title={`Open https://${domain}`}
-                    className="h-9 px-3 inline-flex items-center space-x-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200/70 text-xs font-semibold transition-colors"
+                    className="h-9 px-3 inline-flex items-center space-x-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0052FF] border border-blue-200/70 text-xs font-semibold transition-colors"
                   >
                     <ExternalLink size={13} />
                     <span>Open</span>
@@ -246,7 +246,7 @@ export default function ServerListView({
 
                 <Link
                   href={`/dashboard/project/${project.id}`}
-                  className="h-9 px-3.5 inline-flex items-center space-x-1.5 rounded-xl bg-[#0F172A] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors shadow-2xs"
+                  className="h-9 px-3.5 inline-flex items-center space-x-1.5 rounded-xl bg-[#000000] hover:bg-[#0052FF] text-white text-xs font-semibold transition-colors shadow-2xs"
                 >
                   <Terminal size={13} />
                   <span>Open Console</span>

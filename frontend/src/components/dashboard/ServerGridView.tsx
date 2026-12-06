@@ -89,13 +89,13 @@ export default function ServerGridView({
                     <div className="min-w-0">
                       <Link
                         href={`/dashboard/project/${project.id}`}
-                        className="block text-base font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors truncate"
+                        className="block text-base font-bold text-[#0A0B0F] group-hover:text-[#0052FF] transition-colors truncate"
                       >
                         {project.name}
                       </Link>
                       <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                         {project.customDomain ? (
-                          <span className="text-[10px] font-mono font-semibold text-[#2563EB]">
+                          <span className="text-[10px] font-mono font-semibold text-[#0052FF]">
                             Custom domain
                           </span>
                         ) : (
@@ -136,7 +136,7 @@ export default function ServerGridView({
                 {/* Recessed URL Bar */}
                 <div className="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2 min-w-0">
-                    <Globe size={13} className={isRunning ? 'text-[#2563EB] shrink-0' : 'text-slate-400 shrink-0'} />
+                    <Globe size={13} className={isRunning ? 'text-[#0052FF] shrink-0' : 'text-slate-400 shrink-0'} />
                     <span
                       className={`text-xs font-mono truncate ${
                         isRunning ? 'text-slate-700' : 'text-slate-400'
@@ -166,7 +166,7 @@ export default function ServerGridView({
                         rel="noopener noreferrer"
                         title={`Open https://${domain}`}
                         aria-label={`Open ${project.name}`}
-                        className="p-1 rounded-md text-slate-400 hover:text-[#2563EB] hover:bg-blue-50 transition-colors"
+                        className="p-1 rounded-md text-slate-400 hover:text-[#0052FF] hover:bg-blue-50 transition-colors"
                       >
                         <ExternalLink size={12} />
                       </a>
@@ -183,7 +183,7 @@ export default function ServerGridView({
                     <div className="mt-1 flex items-center space-x-1.5 min-w-0">
                       {repoSlug ? (
                         <>
-                          <GitBranch size={12} className="text-[#2563EB] shrink-0" />
+                          <GitBranch size={12} className="text-[#0052FF] shrink-0" />
                           <span className="text-xs font-medium text-slate-700 truncate" title={repoSlug}>
                             {repoSlug}
                           </span>
@@ -249,7 +249,7 @@ export default function ServerGridView({
 
                   <Link
                     href={`/dashboard/project/${project.id}`}
-                    className="h-8 px-2.5 inline-flex items-center space-x-1 rounded-lg bg-slate-900 hover:bg-[#2563EB] text-white text-[11px] font-semibold transition-colors"
+                    className="h-8 px-2.5 inline-flex items-center space-x-1 rounded-lg bg-slate-900 hover:bg-[#0052FF] text-white text-[11px] font-semibold transition-colors"
                   >
                     <Terminal size={12} />
                     <span>Console</span>

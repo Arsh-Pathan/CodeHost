@@ -289,7 +289,7 @@ export default function ProfilePage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
                 <div className="space-y-1">
                   <p className="text-xs font-bold text-slate-700">
-                    Credential: <span className="text-[#2563EB]">Certified Cloud Deployer</span>
+                    Credential: <span className="text-[#0052FF]">Certified Cloud Deployer</span>
                   </p>
                   <p className="text-xs text-slate-500">
                     Issued to <strong>{user?.name || user?.username}</strong> • Verified on CodeHost Cloud Infrastructure.
@@ -308,7 +308,7 @@ export default function ProfilePage() {
                   <Link
                     href={`/certificate/${certStatus.certificate?.id || ''}`}
                     target="_blank"
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer active:scale-[0.98]"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer active:scale-[0.98]"
                   >
                     <span>View Certificate</span>
                     <ExternalLink size={14} />
@@ -330,7 +330,7 @@ export default function ProfilePage() {
                 <button
                   onClick={handleClaimCertificate}
                   disabled={claimingCert}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   <Award size={16} />
                   <span>{claimingCert ? 'Generating...' : 'Claim My Certificate'}</span>
@@ -347,7 +347,7 @@ export default function ProfilePage() {
 
                 <Link
                   href="/dashboard/new"
-                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shrink-0"
                 >
                   <span>Deploy a Project →</span>
                 </Link>
@@ -533,7 +533,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={passwordLoading}
-                    className="flex-1 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition disabled:opacity-50 cursor-pointer"
+                    className="flex-1 py-2.5 bg-[#0052FF] hover:bg-blue-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition disabled:opacity-50 cursor-pointer"
                   >
                     {passwordLoading ? 'Saving...' : 'Update Password'}
                   </button>

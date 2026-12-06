@@ -20,10 +20,10 @@ export default function EmptyServersState({ isUnverified }: EmptyServersStatePro
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Copy & CTAs */}
           <div className="lg:col-span-7 space-y-4">
-            <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-[10px] font-mono font-bold uppercase tracking-widest text-[#2563EB] shadow-2xs">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-[10px] font-mono font-bold uppercase tracking-widest text-[#0052FF] shadow-2xs">
               Ready to Deploy
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A0B0F] tracking-tight">
               Launch your first cloud server
             </h2>
             <p className="text-sm text-slate-600 max-w-lg leading-relaxed">
@@ -40,7 +40,7 @@ export default function EmptyServersState({ isUnverified }: EmptyServersStatePro
               ) : (
                 <Link
                   href="/dashboard/new"
-                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold shadow-xs transition-colors"
+                  className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#0052FF] hover:bg-blue-700 text-white text-sm font-semibold shadow-xs transition-colors"
                 >
                   <Plus size={16} />
                   <span>New Server</span>
@@ -100,11 +100,11 @@ export default function EmptyServersState({ isUnverified }: EmptyServersStatePro
                     key={item.step}
                     className="flex items-center space-x-3 p-2.5 rounded-lg bg-slate-50/80 border border-slate-200/70"
                   >
-                    <span className="text-[11px] font-mono font-bold text-[#2563EB] bg-blue-50 border border-blue-200/70 px-1.5 py-0.5 rounded">
+                    <span className="text-[11px] font-mono font-bold text-[#0052FF] bg-blue-50 border border-blue-200/70 px-1.5 py-0.5 rounded">
                       {item.step}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-[#0F172A]">{item.title}</p>
+                      <p className="text-xs font-bold text-[#0A0B0F]">{item.title}</p>
                       <p className="text-[11px] text-slate-500 truncate">{item.desc}</p>
                     </div>
                     <Icon size={15} className="text-slate-400 shrink-0" />
@@ -127,7 +127,7 @@ export default function EmptyServersState({ isUnverified }: EmptyServersStatePro
           {!isUnverified && (
             <Link
               href="/dashboard/new"
-              className="text-xs font-semibold text-[#2563EB] hover:text-blue-700 inline-flex items-center space-x-1"
+              className="text-xs font-semibold text-[#0052FF] hover:text-blue-700 inline-flex items-center space-x-1"
             >
               <span>All templates</span>
               <ArrowRight size={13} />
@@ -153,12 +153,12 @@ export default function EmptyServersState({ isUnverified }: EmptyServersStatePro
                     <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-white border border-slate-200/90 text-slate-600">
                       {tpl.tag}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-400 group-hover:text-[#2563EB] inline-flex items-center space-x-0.5 transition-colors">
+                    <span className="text-[11px] font-semibold text-slate-400 group-hover:text-[#0052FF] inline-flex items-center space-x-0.5 transition-colors">
                       <span>Deploy</span>
                       <ArrowRight size={12} />
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                  <h4 className="text-sm font-bold text-[#0A0B0F] group-hover:text-[#0052FF] transition-colors">
                     {tpl.name}
                   </h4>
                   <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">

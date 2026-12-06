@@ -17,17 +17,17 @@ export default function ErrorPage({
   const [playMode, setPlayMode] = useState(false);
 
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] flex flex-col justify-between">
+    <div className="min-h-screen bg-white text-[#0A0B0F] flex flex-col justify-between">
       <main className="flex-1 flex items-center justify-center px-6 pt-32 pb-20">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
             <div>
-              <h1 className="text-7xl sm:text-8xl font-black tracking-tighter leading-none text-[#0F172A] select-none">
-                5<span className="text-[#2563EB]">0</span>
+              <h1 className="text-7xl sm:text-8xl font-black tracking-tighter leading-none text-[#0A0B0F] select-none">
+                5<span className="text-[#0052FF]">0</span>
                 <span className="text-amber-500">0</span>
               </h1>
-              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0F172A] mt-3">
-                Oops! Something went <span className="text-[#2563EB]">wrong.</span>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0A0B0F] mt-3">
+                Oops! Something went <span className="text-[#0052FF]">wrong.</span>
               </h2>
               <p className="text-sm sm:text-base text-slate-500 mt-3 leading-relaxed max-w-md mx-auto lg:mx-0">
                 Don&apos;t worry — our cluster hit a quick bump. Try again or head back to the homepage.
@@ -41,7 +41,7 @@ export default function ErrorPage({
               <button
                 type="button"
                 onClick={() => reset()}
-                className="px-6 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold inline-flex items-center space-x-2 transition-colors cursor-pointer"
+                className="px-6 py-3 rounded-xl bg-[#0052FF] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold inline-flex items-center space-x-2 transition-colors cursor-pointer"
               >
                 <RefreshCw size={15} />
                 <span>Try Again</span>
@@ -60,11 +60,11 @@ export default function ErrorPage({
                 onClick={() => setPlayMode((v) => !v)}
                 className={`px-4 py-3 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center space-x-2 transition-colors cursor-pointer ${
                   playMode
-                    ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                    ? 'bg-[#000000] text-white border-[#0A0B0F]'
                     : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
                 }`}
               >
-                <Gamepad2 size={15} className={playMode ? 'text-blue-400' : 'text-[#2563EB]'} />
+                <Gamepad2 size={15} className={playMode ? 'text-blue-400' : 'text-[#0052FF]'} />
                 <span>{playMode ? 'Illustration' : 'Play'}</span>
               </button>
             </div>
@@ -80,7 +80,7 @@ export default function ErrorPage({
                   <button
                     type="button"
                     onClick={() => setPlayMode(false)}
-                    className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center space-x-1 cursor-pointer"
+                    className="text-xs font-semibold text-[#0052FF] hover:underline inline-flex items-center space-x-1 cursor-pointer"
                   >
                     <ArrowLeft size={12} />
                     <span>Illustration</span>

@@ -76,8 +76,8 @@ export function HeroDemoMockup() {
 
   return (
     <div className="relative w-full max-w-5xl mx-auto mt-10 sm:mt-14 group">
-      {/* Soft blue/slate ambient glow behind the mockup */}
-      <div className="absolute -inset-4 sm:-inset-6 rounded-[2.5rem] bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-transparent blur-2xl pointer-events-none" />
+      {/* Soft solid accent frame behind the mockup */}
+      <div className="hidden sm:block absolute -inset-3 rounded-[2rem] bg-[#EEF4FF] border border-[#DCE8FF] pointer-events-none" />
 
       {/* Main browser-style frame */}
       <div className="relative rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/10 overflow-hidden text-left">
@@ -101,7 +101,7 @@ export function HeroDemoMockup() {
               type="button"
               onClick={handlePlayIntro}
               disabled={isPlaying}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-1 rounded-full bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white text-[10px] font-bold tracking-wide transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-1 rounded-full bg-[#0052FF] hover:bg-blue-700 disabled:opacity-60 text-white text-[10px] font-bold tracking-wide transition-colors cursor-pointer shadow-xs"
             >
               {isPlaying ? (
                 <>

@@ -214,7 +214,7 @@ export default function NewProject() {
                 type="button"
                 onClick={handleUnlockSlot}
                 disabled={unlockingSlot}
-                className="px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                className="px-4 py-2.5 rounded-xl bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
               >
                 {unlockingSlot ? 'Unlocking...' : 'Unlock +1 Slot (25 cr)'}
               </button>
@@ -248,7 +248,7 @@ export default function NewProject() {
                     } ${clickable ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
                   >
                     <span className={`flex h-9 w-9 items-center justify-center rounded-xl shadow-xs transition-all ${
-                      step === s.id ? 'bg-[#2563EB] text-white' :
+                      step === s.id ? 'bg-[#0052FF] text-white' :
                       step > s.id ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'
                     }`}>
                       {step > s.id ? <Check size={18} /> : <s.icon size={17} />}
@@ -286,7 +286,7 @@ export default function NewProject() {
                 Project Name / Subdomain
               </label>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#2563EB] transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-[#0052FF] transition-colors">
                   <Code size={18} />
                 </div>
                 <input
@@ -299,8 +299,8 @@ export default function NewProject() {
                     nameError
                       ? 'border-rose-300 focus:border-rose-500'
                       : isNameValid
-                        ? 'border-emerald-300 focus:border-[#2563EB]'
-                        : 'border-slate-200 focus:border-[#2563EB]'
+                        ? 'border-emerald-300 focus:border-[#0052FF]'
+                        : 'border-slate-200 focus:border-[#0052FF]'
                   }`}
                   placeholder="my-cool-app"
                 />
@@ -310,7 +310,7 @@ export default function NewProject() {
               ) : isNameValid ? (
                 <div className="px-3.5 py-2.5 bg-blue-50/60 rounded-xl border border-blue-100 flex items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center space-x-1.5 text-slate-600 font-medium truncate">
-                    <Globe size={13} className="text-[#2563EB] shrink-0" />
+                    <Globe size={13} className="text-[#0052FF] shrink-0" />
                     <span className="font-mono font-bold text-slate-900 truncate">https://{name}.code-host.online</span>
                   </span>
                   <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
@@ -330,7 +330,7 @@ export default function NewProject() {
                 type="button"
                 onClick={() => handleCreate('free')}
                 disabled={loading || !isNameValid || isLimitReached}
-                className="w-full rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white px-6 py-4 text-sm font-black uppercase tracking-wider shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2 cursor-pointer"
+                className="w-full rounded-2xl bg-[#0052FF] hover:bg-blue-700 text-white px-6 py-4 text-sm font-black uppercase tracking-wider shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -375,7 +375,7 @@ export default function NewProject() {
             {/* Project Summary Bar */}
             <div className="max-w-2xl mx-auto mb-8 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center space-x-2 font-mono font-bold text-slate-800">
-                <Globe size={14} className="text-[#2563EB]" />
+                <Globe size={14} className="text-[#0052FF]" />
                 <span>{name}.code-host.online</span>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 font-bold text-slate-600">
@@ -405,7 +405,7 @@ export default function NewProject() {
                       key={t.id}
                       className={`relative rounded-2xl border-2 text-left transition-all flex flex-col justify-between ${
                         isSelected
-                          ? 'border-[#2563EB] bg-blue-50/40 shadow-md shadow-blue-500/10'
+                          ? 'border-[#0052FF] bg-blue-50/40 shadow-md shadow-blue-500/10'
                           : 'border-slate-200/80 hover:border-slate-300 bg-white'
                       } ${!canAfford ? 'opacity-80' : ''}`}
                     >
@@ -415,7 +415,7 @@ export default function NewProject() {
                         className="w-full p-5 text-left cursor-pointer rounded-2xl focus:outline-none"
                       >
                         {isSelected && (
-                          <div className="absolute top-3 right-3 w-6 h-6 bg-[#2563EB] rounded-full flex items-center justify-center">
+                          <div className="absolute top-3 right-3 w-6 h-6 bg-[#0052FF] rounded-full flex items-center justify-center">
                             <Check size={14} className="text-white" />
                           </div>
                         )}
@@ -490,7 +490,7 @@ export default function NewProject() {
                     setTopUpCredits(selectedTier.creditsPerMonth - resolvedWalletBalance);
                     setIsTopUpOpen(true);
                   }}
-                  className="px-3.5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-3.5 py-2 bg-[#0052FF] hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Top Up Credits
                 </button>
@@ -509,7 +509,7 @@ export default function NewProject() {
                 type="button"
                 onClick={() => handleCreate()}
                 disabled={loading || isLimitReached || (selectedTier && selectedTier.creditsPerMonth > 0 && resolvedWalletBalance < selectedTier.creditsPerMonth)}
-                className="flex-1 rounded-2xl bg-[#2563EB] px-6 py-3.5 text-sm font-black uppercase tracking-wider text-white shadow-sm hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2 cursor-pointer"
+                className="flex-1 rounded-2xl bg-[#0052FF] px-6 py-3.5 text-sm font-black uppercase tracking-wider text-white shadow-sm hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2 cursor-pointer"
               >
                 {loading ? <Loader2 className="animate-spin" size={18} /> : <span>Create Project</span>}
               </button>

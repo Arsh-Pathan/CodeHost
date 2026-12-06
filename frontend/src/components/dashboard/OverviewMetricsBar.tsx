@@ -76,7 +76,7 @@ export default function OverviewMetricsBar({
             )}
           </div>
           <div className="mt-2 flex items-baseline space-x-1">
-            <span className="text-2xl font-bold text-[#0F172A] tracking-tight font-mono tabular-nums">
+            <span className="text-2xl font-bold text-[#0A0B0F] tracking-tight font-mono tabular-nums">
               {onlineCount}
             </span>
             <span className="text-xs font-mono font-medium text-slate-400 tabular-nums">
@@ -105,7 +105,7 @@ export default function OverviewMetricsBar({
 
           <div className="mt-2 flex items-center justify-between gap-2">
             <div className="flex items-baseline space-x-1">
-              <span className="text-2xl font-bold text-[#0F172A] tracking-tight font-mono tabular-nums">
+              <span className="text-2xl font-bold text-[#0A0B0F] tracking-tight font-mono tabular-nums">
                 {projects.length}
               </span>
               <span className="text-xs font-mono font-medium text-slate-400 tabular-nums">
@@ -118,7 +118,7 @@ export default function OverviewMetricsBar({
                 type="button"
                 onClick={onUnlockSlot}
                 disabled={unlockingSlot}
-                className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-blue-50 hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-blue-200/80 hover:border-[#2563EB] text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-blue-50 hover:bg-[#0052FF] text-[#0052FF] hover:text-white border border-blue-200/80 hover:border-[#0052FF] text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {unlockingSlot ? (
                   <Loader2 size={11} className="animate-spin" />
@@ -139,7 +139,7 @@ export default function OverviewMetricsBar({
                     <span
                       key={idx}
                       className={`h-1.5 flex-1 rounded-full transition-colors ${
-                        used ? (isLimitReached ? 'bg-amber-500' : 'bg-[#2563EB]') : 'bg-slate-100'
+                        used ? (isLimitReached ? 'bg-amber-500' : 'bg-[#0052FF]') : 'bg-slate-100'
                       }`}
                     />
                   );
@@ -149,7 +149,7 @@ export default function OverviewMetricsBar({
               <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    isLimitReached ? 'bg-amber-500' : 'bg-[#2563EB]'
+                    isLimitReached ? 'bg-amber-500' : 'bg-[#0052FF]'
                   }`}
                   style={{ width: `${capacityPercent}%` }}
                 />
@@ -164,7 +164,7 @@ export default function OverviewMetricsBar({
             Allocated Compute
           </span>
           <div className="mt-2 flex items-baseline space-x-1.5 truncate">
-            <span className="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight font-mono tabular-nums truncate">
+            <span className="text-lg sm:text-xl font-bold text-[#0A0B0F] tracking-tight font-mono tabular-nums truncate">
               {projects.length === 0 ? '0 vCPU' : `${formattedCpus} vCPU`}
             </span>
             <span className="text-slate-300 font-mono">·</span>
@@ -186,13 +186,13 @@ export default function OverviewMetricsBar({
             <button
               type="button"
               onClick={onOpenTopUp}
-              className="text-[11px] font-semibold text-[#2563EB] hover:text-blue-700 transition-colors cursor-pointer"
+              className="text-[11px] font-semibold text-[#0052FF] hover:text-blue-700 transition-colors cursor-pointer"
             >
               + Top up
             </button>
           </div>
           <div className="mt-2 flex items-baseline space-x-1">
-            <span className="text-2xl font-bold text-[#0F172A] tracking-tight font-mono tabular-nums">
+            <span className="text-2xl font-bold text-[#0A0B0F] tracking-tight font-mono tabular-nums">
               {walletBalance}
             </span>
             <span className="text-xs font-mono font-semibold text-slate-400">cr</span>

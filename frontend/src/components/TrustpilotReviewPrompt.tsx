@@ -93,7 +93,7 @@ export default function TrustpilotReviewPrompt({ userKey }: TrustpilotReviewProm
               </span>
             ))}
           </div>
-          <span className="text-[11px] font-black tracking-tight text-[#0F172A]">
+          <span className="text-[11px] font-black tracking-tight text-[#0A0B0F]">
             Trustpilot
           </span>
         </div>
@@ -108,7 +108,7 @@ export default function TrustpilotReviewPrompt({ userKey }: TrustpilotReviewProm
         </button>
       </div>
 
-      <h3 className="text-sm font-extrabold text-[#0F172A] mt-2.5">
+      <h3 className="text-sm font-extrabold text-[#0A0B0F] mt-2.5">
         Enjoying CodeHost?
       </h3>
       <p className="text-xs text-slate-600 leading-relaxed mt-1">

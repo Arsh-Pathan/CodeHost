@@ -69,7 +69,7 @@ export default function ServerToolbar({
               onClick={() => onStatusFilterChange(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center space-x-1.5 ${
                 active
-                  ? 'bg-white text-[#0F172A] shadow-2xs'
+                  ? 'bg-white text-[#0A0B0F] shadow-2xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -89,8 +89,8 @@ export default function ServerToolbar({
       {/* Right Controls */}
       <div className="flex flex-wrap items-center gap-2">
         {hasBuildingProject && (
-          <div className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50/90 border border-blue-200/80 text-[11px] font-semibold text-[#2563EB]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] animate-pulse" />
+          <div className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50/90 border border-blue-200/80 text-[11px] font-semibold text-[#0052FF]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0052FF] animate-pulse" />
             <span>Live sync</span>
           </div>
         )}
@@ -104,7 +104,7 @@ export default function ServerToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full h-9 pl-8.5 pr-8 bg-white border border-slate-200/90 rounded-lg text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/10 transition-all"
+            className="w-full h-9 pl-8.5 pr-8 bg-white border border-slate-200/90 rounded-lg text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0052FF] focus:ring-2 focus:ring-blue-500/10 transition-all"
           />
           {searchQuery ? (
             <button
@@ -130,7 +130,7 @@ export default function ServerToolbar({
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value as SortOption)}
           aria-label="Sort servers"
-          className="h-9 px-3 bg-white border border-slate-200/90 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#2563EB] cursor-pointer"
+          className="h-9 px-3 bg-white border border-slate-200/90 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#0052FF] cursor-pointer"
         >
           <option value="updated">Recently Updated</option>
           <option value="newest">Newest</option>
@@ -150,7 +150,7 @@ export default function ServerToolbar({
             title="List view"
             className={`h-full px-2 rounded-md inline-flex items-center justify-center transition-colors cursor-pointer ${
               viewMode === 'list'
-                ? 'bg-white text-[#0F172A] shadow-2xs'
+                ? 'bg-white text-[#0A0B0F] shadow-2xs'
                 : 'text-slate-400 hover:text-slate-700'
             }`}
           >
@@ -163,7 +163,7 @@ export default function ServerToolbar({
             title="Grid view"
             className={`h-full px-2 rounded-md inline-flex items-center justify-center transition-colors cursor-pointer ${
               viewMode === 'grid'
-                ? 'bg-white text-[#0F172A] shadow-2xs'
+                ? 'bg-white text-[#0A0B0F] shadow-2xs'
                 : 'text-slate-400 hover:text-slate-700'
             }`}
           >
@@ -178,9 +178,9 @@ export default function ServerToolbar({
           disabled={refreshing}
           title="Refresh servers"
           aria-label="Refresh servers"
-          className="h-9 w-9 inline-flex items-center justify-center rounded-lg bg-white border border-slate-200/90 text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
+          className="h-9 w-9 inline-flex items-center justify-center rounded-lg bg-white border border-slate-200/90 text-slate-500 hover:text-[#0A0B0F] hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw size={14} className={refreshing ? 'animate-spin text-[#2563EB]' : ''} />
+          <RefreshCw size={14} className={refreshing ? 'animate-spin text-[#0052FF]' : ''} />
         </button>
       </div>
     </div>

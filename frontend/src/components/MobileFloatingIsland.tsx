@@ -97,7 +97,7 @@ export function MobileFloatingIsland({ isLoggedIn = false }: MobileFloatingIslan
           onClick={() => scrollToSection('hero', 'home')}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
             activeTab === 'home'
-              ? 'bg-[#0F172A] text-white shadow-xs scale-102'
+              ? 'bg-[#000000] text-white shadow-xs scale-102'
               : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
           }`}
           aria-label="Home"
@@ -111,7 +111,7 @@ export function MobileFloatingIsland({ isLoggedIn = false }: MobileFloatingIslan
           onClick={() => scrollToSection('features', 'features')}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
             activeTab === 'features'
-              ? 'bg-[#0F172A] text-white shadow-xs scale-102'
+              ? 'bg-[#000000] text-white shadow-xs scale-102'
               : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
           }`}
           aria-label="Features"
@@ -125,7 +125,7 @@ export function MobileFloatingIsland({ isLoggedIn = false }: MobileFloatingIslan
           onClick={() => scrollToSection('stacks', 'stacks')}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
             activeTab === 'stacks'
-              ? 'bg-[#0F172A] text-white shadow-xs scale-102'
+              ? 'bg-[#000000] text-white shadow-xs scale-102'
               : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
           }`}
           aria-label="Compatibility"
@@ -139,7 +139,7 @@ export function MobileFloatingIsland({ isLoggedIn = false }: MobileFloatingIslan
           onClick={() => scrollToSection('pricing', 'pricing')}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
             activeTab === 'pricing'
-              ? 'bg-[#0F172A] text-white shadow-xs scale-102'
+              ? 'bg-[#000000] text-white shadow-xs scale-102'
               : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
           }`}
           aria-label="Pricing"
@@ -164,7 +164,7 @@ export function MobileFloatingIsland({ isLoggedIn = false }: MobileFloatingIslan
         {/* Action Button: Dashboard or Deploy */}
         <Link
           href={isLoggedIn ? '/dashboard' : '/signup'}
-          className="px-3.5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-full text-xs font-bold tracking-tight transition-all shadow-xs active:scale-95 flex items-center space-x-1 flex-shrink-0 cursor-pointer"
+          className="px-3.5 py-2 bg-[#0052FF] hover:bg-blue-700 text-white rounded-full text-xs font-bold tracking-tight transition-all shadow-xs active:scale-95 flex items-center space-x-1 flex-shrink-0 cursor-pointer"
         >
           <span>{isLoggedIn ? 'Dashboard' : 'Deploy'}</span>
           <ArrowRight size={13} />

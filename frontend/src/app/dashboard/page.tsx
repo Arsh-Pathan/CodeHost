@@ -388,7 +388,7 @@ function DashboardContent() {
   if (!isMounted || !hasAuthToken) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center space-y-3 text-slate-500">
-        <Loader2 className="h-7 w-7 animate-spin text-[#2563EB]" />
+        <Loader2 className="h-7 w-7 animate-spin text-[#0052FF]" />
         <p className="text-xs font-medium tracking-wide">Loading workspace...</p>
       </div>
     );
@@ -482,7 +482,7 @@ function DashboardContent() {
             <p className="text-[11px] font-mono font-semibold uppercase tracking-widest text-slate-400">
               Workspace {user?.username ? `· ${user.username}` : ''}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mt-0.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A0B0F] tracking-tight mt-0.5">
               Servers
             </h1>
             <p className="text-sm text-slate-500 mt-1">
@@ -510,7 +510,7 @@ function DashboardContent() {
                   aria-pressed={effectiveScope === 'mine'}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     effectiveScope === 'mine'
-                      ? 'bg-white text-[#0F172A] shadow-2xs'
+                      ? 'bg-white text-[#0A0B0F] shadow-2xs'
                       : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
@@ -527,7 +527,7 @@ function DashboardContent() {
                   aria-pressed={effectiveScope === 'all'}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     effectiveScope === 'all'
-                      ? 'bg-white text-[#2563EB] shadow-2xs'
+                      ? 'bg-white text-[#0052FF] shadow-2xs'
                       : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
@@ -548,7 +548,7 @@ function DashboardContent() {
               className="inline-flex items-center space-x-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
               title="Generate and copy your personalized AI / MCP prompt"
             >
-              <Sparkles size={14} className="text-[#2563EB]" />
+              <Sparkles size={14} className="text-[#0052FF]" />
               <span>AI Prompt</span>
             </button>
 
@@ -565,7 +565,7 @@ function DashboardContent() {
                 type="button"
                 onClick={handleUnlockSlot}
                 disabled={unlockingSlot}
-                className="inline-flex items-center space-x-1.5 rounded-xl bg-slate-900 hover:bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center space-x-1.5 rounded-xl bg-slate-900 hover:bg-[#0052FF] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer disabled:opacity-60"
               >
                 {unlockingSlot ? <Loader2 size={14} className="animate-spin" /> : <Plus size={15} />}
                 <span>{unlockingSlot ? 'Unlocking...' : 'Unlock +1 Slot (25 cr)'}</span>
@@ -573,7 +573,7 @@ function DashboardContent() {
             ) : (
               <Link
                 href="/dashboard/new"
-                className="inline-flex items-center space-x-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors"
+                className="inline-flex items-center space-x-1.5 rounded-xl bg-[#0052FF] hover:bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors"
               >
                 <Plus size={15} />
                 <span>New Server</span>
@@ -728,7 +728,7 @@ export default function Dashboard() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center space-y-3 text-slate-500">
-          <Loader2 className="h-7 w-7 animate-spin text-[#2563EB]" />
+          <Loader2 className="h-7 w-7 animate-spin text-[#0052FF]" />
           <p className="text-xs font-medium tracking-wide">Loading workspace...</p>
         </div>
       }

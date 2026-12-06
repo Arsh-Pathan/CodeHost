@@ -35,7 +35,7 @@ export default function ContactSection() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('mail.arsh.pathan@gmail.com');
+      await navigator.clipboard.writeText('contact@code-host.online');
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
@@ -68,7 +68,7 @@ export default function ContactSection() {
       setSentMessage(data?.message || "Message sent! We'll get back to you shortly.");
       setMessage('');
     } catch {
-      setError('Network error while sending. Please email mail.arsh.pathan@gmail.com or reach out on Discord.');
+      setError('Network error while sending. Please email contact@code-host.online or reach out on Discord.');
     } finally {
       setSubmitting(false);
     }
@@ -80,10 +80,10 @@ export default function ContactSection() {
         {/* Left: Direct Channels */}
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <span className="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-[#2563EB] text-[11px] font-black uppercase tracking-widest">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-[#0052FF] text-[11px] font-black uppercase tracking-widest">
               Contact Us
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tight mt-4">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#0A0B0F] tracking-tight mt-4">
               Questions? Talk directly with our team.
             </h2>
             <p className="text-sm sm:text-base text-slate-500 font-medium mt-3 leading-relaxed">
@@ -93,18 +93,18 @@ export default function ContactSection() {
 
           <div className="space-y-3">
             {/* Email Channel */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F9FB] border border-slate-200/80 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EEF4FF] text-[#0052FF] border border-[#DCE8FF] flex items-center justify-center shrink-0">
                   <Mail size={18} />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Direct Support Email</p>
                   <a
-                    href="mailto:mail.arsh.pathan@gmail.com"
-                    className="text-sm font-bold text-slate-900 hover:text-[#2563EB] transition-colors truncate block"
+                    href="mailto:contact@code-host.online"
+                    className="text-sm font-bold text-slate-900 hover:text-[#0052FF] transition-colors truncate block"
                   >
-                    mail.arsh.pathan@gmail.com
+                    contact@code-host.online
                   </a>
                 </div>
               </div>
@@ -123,18 +123,18 @@ export default function ContactSection() {
               href="https://discord.gg/gsh2qpEXT4"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-4 sm:p-5 rounded-2xl bg-black border border-neutral-800 hover:border-neutral-700 text-white flex items-center justify-between gap-3 transition-colors group"
+              className="p-4 sm:p-5 rounded-2xl bg-[#5865F2] hover:bg-[#4752C4] text-white flex items-center justify-between gap-3 transition-colors group shadow-xs"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#5865F2] text-white flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
                   <MessageSquare size={18} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Fastest Reply</p>
+                  <p className="text-[11px] font-bold text-indigo-100 uppercase tracking-wider">Fastest Reply</p>
                   <p className="text-sm font-bold text-white truncate">Discord Community &amp; Live Tickets</p>
                 </div>
               </div>
-              <ArrowUpRight size={18} className="text-neutral-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+              <ArrowUpRight size={18} className="text-indigo-100 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
             </a>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function ContactSection() {
               <button
                 type="button"
                 onClick={() => setSentMessage(null)}
-                className="px-5 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold cursor-pointer transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-[#0052FF] hover:bg-[#0040D6] text-white text-xs font-bold cursor-pointer transition-colors"
               >
                 Send Another Message
               </button>
@@ -215,9 +215,9 @@ export default function ContactSection() {
                         key={topic}
                         type="button"
                         onClick={() => setSubject(topic)}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+                        className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
                           subject === topic
-                            ? 'bg-black text-white'
+                            ? 'bg-[#0052FF] text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -265,7 +265,7 @@ export default function ContactSection() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 px-6 rounded-xl bg-black hover:bg-neutral-800 disabled:opacity-60 text-white text-sm font-bold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-xl bg-[#0052FF] hover:bg-[#0040D6] disabled:opacity-60 text-white text-sm font-bold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
                 {submitting ? (
                   <>

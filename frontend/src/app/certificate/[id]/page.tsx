@@ -480,9 +480,9 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
                 {data.recipientName}
               </h2>
               <div className="flex items-center justify-center gap-2.5 mt-2">
-                <div className="w-28 sm:w-44 h-[1.5px] bg-gradient-to-r from-transparent via-[#C59B38] to-[#C59B38]" />
+                <div className="w-28 sm:w-44 h-[1.5px] bg-[#C59B38]/60" />
                 <div className="w-2 h-2 rotate-45 bg-[#C59B38]" />
-                <div className="w-28 sm:w-44 h-[1.5px] bg-gradient-to-l from-transparent via-[#C59B38] to-[#C59B38]" />
+                <div className="w-28 sm:w-44 h-[1.5px] bg-[#C59B38]/60" />
               </div>
             </div>
 

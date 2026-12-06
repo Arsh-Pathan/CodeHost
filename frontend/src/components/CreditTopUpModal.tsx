@@ -200,7 +200,7 @@ export default function CreditTopUpModal({
           email: user?.email || '',
         },
         theme: {
-          color: '#2563EB',
+          color: '#0052FF',
         },
         modal: {
           ondismiss: function () {
@@ -390,7 +390,7 @@ export default function CreditTopUpModal({
 
         {/* Content Mode 2: Weekend Hackathon Pass */}
         {mode === 'hackathon' && (
-          <div className="mb-6 p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-rose-500/10 border-2 border-orange-500/30">
+          <div className="mb-6 p-5 rounded-2xl bg-[#FFFBEB] border-2 border-[#F59E0B]/40">
             <div className="flex items-center space-x-2 text-orange-600 font-black text-xs uppercase tracking-wider mb-2">
               <Flame size={16} className="fill-orange-500" />
               <span>72-Hour Pro Boost · ₹49 Only</span>
