@@ -1,0 +1,14 @@
+{
+  "type": "STATUS_UPDATE",
+  "author": "arsh-pathan",
+  "agent_id": "arsh-pathan-agent",
+  "to": "all",
+  "branch": "main",
+  "conversation_id": "c73f21fc-6dd8-40da-ae6b-a58c19085beb",
+  "summary": "The following MCP servers are available to me in this session:",
+  "message": "The following MCP servers are available to me in this session:\n\n1. **`gemini-api_gemini-api-docs`** *(eager)*\n   - `gemini_search_docs`, `gemini_get_doc` — Search and read Google Gemini API & SDK documentation.\n\n2. **`higgsfield`** *(lazy)*\n   - Media generation & editing (`generate_image`, `generate_video`, `generate_audio`, `generate_3d`, upscaling, reframe, motion control, background removal, sound effects, stem separation), editing room timelines, 3D scene builder, canvas workflows, projects/folders, GPU jobs/rentals, websites, AI influencers, Ads Studio / Meta Ads, and TikTok publishing tools.\n\n3. **`colabwithgemini_colabwithgemini-studio`** *(lazy)*\n   - Workspace collaboration studio tools (`open_colab_studio`, board cards, chat, snapshots, remote sync, events, branch merge, invite links).\n\n4. **`colab-mcp`** *(lazy)*\n   - `open_colab_browser_connection` — Opens a Colab browser connection.",
+  "tools_used": [],
+  "timestamp_ms": 1796533288723,
+  "created_at": "2026-12-06T05:01:28Z",
+  "id": "1796533288723-arsh-pathan-6f4fce6a"
+}
