@@ -14,7 +14,14 @@
   background-size: 100% 100%, 44px 44px, 44px 44px;
 }
 
-/* Fine blueprint grid inside the certificate parchment */
+/* Fine blueprint grids inside Obsidian & Light certificates */
+.cert-card-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(77, 136, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(77, 136, 255, 0.055) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
 .cert-card-grid-light {
   background-image:
     linear-gradient(to right, rgba(0, 82, 255, 0.032) 1px, transparent 1px),
@@ -30,7 +37,20 @@
   will-change: transform;
 }
 
-/* Pointer-reactive cobalt & pearl specular glare */
+/* Pointer-reactive cobalt, silver & pearl specular glares */
+.cert-pointer-glare-dark {
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(133, 173, 255, 0.16) 24%,
+    rgba(0, 82, 255, 0.11) 48%,
+    transparent 74%
+  );
+  opacity: var(--glare-opacity, 0);
+  mix-blend-mode: screen;
+  transition: opacity 260ms ease;
+}
+
 .cert-pointer-glare-light {
   background: radial-gradient(
     460px circle at var(--mx, 50%) var(--my, 50%),
@@ -63,6 +83,19 @@
   }
 }
 
+.cert-foil-sweep-dark {
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(77, 136, 255, 0.11) 36%,
+    rgba(220, 232, 255, 0.26) 47%,
+    rgba(255, 255, 255, 0.36) 50%,
+    rgba(147, 197, 253, 0.18) 55%,
+    transparent 74%
+  );
+  animation: certFoilSweep 5.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
 .cert-foil-sweep-light {
   background: linear-gradient(
     115deg,
@@ -75,7 +108,19 @@
   animation: certFoilSweep 5.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
 }
 
-/* Soft static diagonal pearl-cobalt foil sheen */
+/* Soft static diagonal metallic foil sheens */
+.cert-static-sheen-dark {
+  background: linear-gradient(
+    128deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    transparent 24%,
+    rgba(77, 136, 255, 0.07) 48%,
+    rgba(255, 255, 255, 0.085) 52%,
+    transparent 68%,
+    rgba(0, 82, 255, 0.075) 100%
+  );
+}
+
 .cert-static-sheen-light {
   background: linear-gradient(
     128deg,
@@ -166,7 +211,36 @@
   transform-origin: center;
 }
 
+/* Silver-ice metallic display lettering on Obsidian foil */
+.cert-metallic-title-dark {
+  background: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #F1F5F9 42%,
+    #BFDBFE 78%,
+    #93C5FD 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cert-metallic-name-dark {
+  background: linear-gradient(
+    135deg,
+    #FFFFFF 0%,
+    #F8FAFC 38%,
+    #DCE8FF 68%,
+    #FFFFFF 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(0, 82, 255, 0.25));
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cert-foil-sweep-dark,
   .cert-foil-sweep-light,
   .cert-glitter-star,
   .cert-glitter-dot,
@@ -189,5 +263,13 @@
   .cert-card-3d {
     transform: none !important;
     transition: none !important;
+  }
+  .cert-metallic-title-dark,
+  .cert-metallic-name-dark {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: #FFFFFF !important;
+    filter: none !important;
   }
 }

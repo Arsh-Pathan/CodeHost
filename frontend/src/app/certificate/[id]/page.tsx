@@ -12,6 +12,8 @@ import {
   Sparkles,
   Linkedin,
   Award,
+  Moon,
+  Sun,
   Terminal,
   Calendar,
   Hash,
@@ -36,7 +38,13 @@ function XIcon({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
-function CodeHostCornerBracket({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
+function CodeHostCornerBracket({
+  position,
+  dark,
+}: {
+  position: 'tl' | 'tr' | 'bl' | 'br';
+  dark: boolean;
+}) {
   const rotMap = {
     tl: 'rotate-0 top-3.5 left-3.5 sm:top-5 sm:left-5',
     tr: 'rotate-90 top-3.5 right-3.5 sm:top-5 sm:right-5',
@@ -58,23 +66,25 @@ function CodeHostCornerBracket({ position }: { position: 'tl' | 'tr' | 'bl' | 'b
       />
       <path
         d="M11 28V12.5C11 11.6716 11.6716 11 12.5 11H28"
-        stroke="#0A0B0F"
-        strokeOpacity="0.35"
+        stroke={dark ? '#93C5FD' : '#0A0B0F'}
+        strokeOpacity={dark ? '0.65' : '0.35'}
         strokeWidth="1.2"
         strokeLinecap="round"
       />
-      <rect x="7" y="7" width="5" height="5" rx="1" fill="#0052FF" />
+      <rect x="7" y="7" width="5" height="5" rx="1" fill={dark ? '#FFFFFF' : '#0052FF'} />
     </svg>
   );
 }
 
-function CodeHostGuilloche() {
+function CodeHostGuilloche({ dark }: { dark: boolean }) {
   const angles = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
+  const primaryStroke = dark ? '#4D88FF' : '#0052FF';
+  const secondaryStroke = dark ? '#FFFFFF' : '#0A0B0F';
   return (
     <svg viewBox="0 0 420 420" className="w-full h-full" fill="none" aria-hidden="true">
-      <circle cx="210" cy="210" r="192" stroke="#0052FF" strokeWidth="0.9" strokeDasharray="3 5" />
-      <circle cx="210" cy="210" r="158" stroke="#0A0B0F" strokeWidth="0.8" />
-      <circle cx="210" cy="210" r="118" stroke="#0052FF" strokeWidth="0.85" />
+      <circle cx="210" cy="210" r="192" stroke={primaryStroke} strokeWidth="0.9" strokeDasharray="3 5" />
+      <circle cx="210" cy="210" r="158" stroke={secondaryStroke} strokeWidth="0.8" />
+      <circle cx="210" cy="210" r="118" stroke={primaryStroke} strokeWidth="0.85" />
       {angles.map((deg) => (
         <ellipse
           key={deg}
@@ -82,7 +92,7 @@ function CodeHostGuilloche() {
           cy="210"
           rx="174"
           ry="62"
-          stroke="#0052FF"
+          stroke={primaryStroke}
           strokeWidth="0.7"
           transform={`rotate(${deg} 210 210)`}
         />
@@ -91,7 +101,7 @@ function CodeHostGuilloche() {
   );
 }
 
-function CodeHostHolographicSeal() {
+function CodeHostHolographicSeal({ dark }: { dark: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const cx = 72;
   const cy = 68;
@@ -108,12 +118,14 @@ function CodeHostHolographicSeal() {
     <div data-testid="cert-seal-badge" className="relative inline-flex items-center justify-center">
       {/* Subtle cobalt ambient halo behind the badge */}
       <div
-        className="absolute inset-3 rounded-full bg-[#0052FF]/15 blur-xl pointer-events-none"
+        className={`absolute inset-3 rounded-full blur-xl pointer-events-none ${
+          dark ? 'bg-[#0052FF]/35' : 'bg-[#0052FF]/15'
+        }`}
         aria-hidden="true"
       />
       <svg
         viewBox="0 0 144 160"
-        className="relative w-28 h-[124px] sm:w-[122px] sm:h-[136px] drop-shadow-[0_12px_24px_rgba(0,82,255,0.22)]"
+        className="relative w-28 h-[124px] sm:w-[122px] sm:h-[136px] drop-shadow-[0_12px_24px_rgba(0,82,255,0.24)]"
         aria-label="Official CodeHost Verified Seal"
       >
         <defs>
@@ -137,7 +149,7 @@ function CodeHostHolographicSeal() {
             <stop offset="100%" stopColor="#00237A" />
           </linearGradient>
 
-          {/* Circular inscription paths inside dedicated dark ring r=41.5 (between r=34 and r=49) */}
+          {/* Circular inscription paths inside dedicated dark ring r=41.5 */}
           <path id={`ch-arc-top-${uid}`} d={`M ${cx - 41.5},${cy} A 41.5,41.5 0 0,1 ${cx + 41.5},${cy}`} />
           <path id={`ch-arc-bot-${uid}`} d={`M ${cx - 41.5},${cy} A 41.5,41.5 0 0,0 ${cx + 41.5},${cy}`} />
         </defs>
@@ -165,7 +177,7 @@ function CodeHostHolographicSeal() {
           />
         </g>
 
-        {/* Dedicated Dark Inscription Track Band (r=34 to r=49) */}
+        {/* Dedicated Dark Inscription Track Band */}
         <circle cx={cx} cy={cy} r="49" fill={`url(#ch-ring-${uid})`} stroke="#DCE8FF" strokeWidth="1.1" />
 
         {/* Curved Top & Bottom Inscriptions */}
@@ -200,7 +212,7 @@ function CodeHostHolographicSeal() {
         <circle cx={cx} cy={cy} r="33" fill={`url(#ch-core-${uid})`} stroke="#60A5FA" strokeWidth="1.3" />
         <circle cx={cx} cy={cy} r="29" fill="none" stroke="#4D88FF" strokeOpacity="0.65" strokeWidth="0.75" strokeDasharray="2 2.5" />
 
-        {/* Centered Layered CodeHost Stack Emblem (Zero Text Clutter Inside Core) */}
+        {/* Centered Layered CodeHost Stack Emblem */}
         <g transform={`translate(${cx - 21}, ${cy - 21}) scale(0.041)`}>
           <polygon points="512,520 820,730 512,920 204,730" fill="#1D4ED8" />
           <polygon points="512,320 820,530 512,720 204,530" fill="#4D88FF" />
@@ -217,25 +229,25 @@ const GLITTER_STARS: Array<{
   size: number;
   delay: string;
   duration: string;
-  color: 'cobalt' | 'sky' | 'navy';
+  tone: 'bright' | 'mid' | 'deep';
   desktopOnly?: boolean;
 }> = [
-  { top: '14%', left: '5.5%', size: 15, delay: '0s', duration: '2.9s', color: 'cobalt' },
-  { top: '18%', left: '11.5%', size: 10, delay: '1.1s', duration: '2.4s', color: 'sky', desktopOnly: true },
-  { top: '13%', left: '92.5%', size: 16, delay: '0.5s', duration: '3.2s', color: 'cobalt' },
-  { top: '19%', left: '86.5%', size: 10, delay: '1.7s', duration: '2.6s', color: 'navy', desktopOnly: true },
-  { top: '31%', left: '5%', size: 12, delay: '0.8s', duration: '3.4s', color: 'sky' },
-  { top: '30%', left: '94%', size: 13, delay: '2.0s', duration: '3.0s', color: 'cobalt' },
-  { top: '43%', left: '16%', size: 12, delay: '1.3s', duration: '2.8s', color: 'cobalt', desktopOnly: true },
-  { top: '42%', left: '83%', size: 13, delay: '0.3s', duration: '3.3s', color: 'sky', desktopOnly: true },
-  { top: '58%', left: '6.5%', size: 11, delay: '2.3s', duration: '2.9s', color: 'cobalt' },
-  { top: '61%', left: '92.5%', size: 11, delay: '1.6s', duration: '3.7s', color: 'sky' },
-  { top: '77%', left: '39%', size: 13, delay: '0.7s', duration: '2.6s', color: 'cobalt', desktopOnly: true },
-  { top: '75%', left: '59.5%', size: 14, delay: '1.9s', duration: '3.1s', color: 'sky', desktopOnly: true },
-  { top: '87%', left: '29%', size: 12, delay: '0.4s', duration: '3.4s', color: 'cobalt', desktopOnly: true },
-  { top: '90%', left: '57%', size: 11, delay: '1.4s', duration: '2.8s', color: 'navy', desktopOnly: true },
-  { top: '76%', left: '6%', size: 11, delay: '0.7s', duration: '2.8s', color: 'cobalt' },
-  { top: '78%', left: '94%', size: 11, delay: '1.8s', duration: '3.0s', color: 'sky' },
+  { top: '14%', left: '5.5%', size: 15, delay: '0s', duration: '2.9s', tone: 'bright' },
+  { top: '18%', left: '11.5%', size: 10, delay: '1.1s', duration: '2.4s', tone: 'mid', desktopOnly: true },
+  { top: '13%', left: '92.5%', size: 16, delay: '0.5s', duration: '3.2s', tone: 'deep' },
+  { top: '19%', left: '86.5%', size: 10, delay: '1.7s', duration: '2.6s', tone: 'bright', desktopOnly: true },
+  { top: '31%', left: '5%', size: 12, delay: '0.8s', duration: '3.4s', tone: 'mid' },
+  { top: '30%', left: '94%', size: 13, delay: '2.0s', duration: '3.0s', tone: 'bright' },
+  { top: '43%', left: '16%', size: 12, delay: '1.3s', duration: '2.8s', tone: 'deep', desktopOnly: true },
+  { top: '42%', left: '83%', size: 13, delay: '0.3s', duration: '3.3s', tone: 'bright', desktopOnly: true },
+  { top: '58%', left: '6.5%', size: 11, delay: '2.3s', duration: '2.9s', tone: 'deep' },
+  { top: '61%', left: '92.5%', size: 11, delay: '1.6s', duration: '3.7s', tone: 'mid' },
+  { top: '77%', left: '39%', size: 13, delay: '0.7s', duration: '2.6s', tone: 'bright', desktopOnly: true },
+  { top: '75%', left: '59.5%', size: 14, delay: '1.9s', duration: '3.1s', tone: 'mid', desktopOnly: true },
+  { top: '87%', left: '29%', size: 12, delay: '0.4s', duration: '3.4s', tone: 'deep', desktopOnly: true },
+  { top: '90%', left: '57%', size: 11, delay: '1.4s', duration: '2.8s', tone: 'bright', desktopOnly: true },
+  { top: '76%', left: '6%', size: 11, delay: '0.7s', duration: '2.8s', tone: 'deep' },
+  { top: '78%', left: '94%', size: 11, delay: '1.8s', duration: '3.0s', tone: 'mid' },
 ];
 
 const GLITTER_DUST: Array<{
@@ -258,31 +270,35 @@ const GLITTER_DUST: Array<{
   { top: '93%', left: '58.5%', size: 3, delay: '1.1s', duration: '2.4s', desktopOnly: true },
 ];
 
-function ShineUnderlay() {
+function ShineUnderlay({ dark }: { dark: boolean }) {
   return (
     <div className="cert-fx-layer absolute inset-0 overflow-hidden pointer-events-none select-none z-[4] print:hidden" aria-hidden="true">
-      {/* Subtle static pearl-cobalt luster */}
-      <div className="absolute inset-0 cert-static-sheen-light" />
-
-      {/* Ambient diagonal foil shine sweep */}
-      <div className="absolute inset-y-0 -left-1/2 w-[200%] cert-foil-sweep-light" />
-
-      {/* Pointer-reactive iridescent glare spotlight */}
-      <div className="absolute inset-0 cert-pointer-glare-light" />
+      <div
+        className={`absolute inset-0 ${
+          dark ? 'cert-static-sheen-dark' : 'cert-static-sheen-light'
+        }`}
+      />
+      <div
+        className={`absolute inset-y-0 -left-1/2 w-[200%] ${
+          dark ? 'cert-foil-sweep-dark' : 'cert-foil-sweep-light'
+        }`}
+      />
+      <div
+        className={`absolute inset-0 ${
+          dark ? 'cert-pointer-glare-dark' : 'cert-pointer-glare-light'
+        }`}
+      />
     </div>
   );
 }
 
-function GlitterOverlay() {
-  const colorMap = {
-    cobalt: '#0052FF',
-    sky: '#4D88FF',
-    navy: '#1E40AF',
-  };
+function GlitterOverlay({ dark }: { dark: boolean }) {
+  const colorMap = dark
+    ? { bright: '#FFFFFF', mid: '#BFDBFE', deep: '#4D88FF' }
+    : { bright: '#0052FF', mid: '#4D88FF', deep: '#1E40AF' };
 
   return (
     <div className="cert-fx-layer absolute inset-0 overflow-hidden pointer-events-none select-none z-20 print:hidden" aria-hidden="true">
-      {/* Fine cobalt metallic glitter dust */}
       {GLITTER_DUST.map((dot, idx) => (
         <span
           key={`dot-${idx}`}
@@ -292,15 +308,16 @@ function GlitterOverlay() {
             left: dot.left,
             width: `${dot.size}px`,
             height: `${dot.size}px`,
-            backgroundColor: '#0052FF',
-            boxShadow: '0 0 6px 1px rgba(0, 82, 255, 0.45)',
+            backgroundColor: dark ? '#E0EDFF' : '#0052FF',
+            boxShadow: dark
+              ? '0 0 8px 1px rgba(147, 197, 253, 0.85)'
+              : '0 0 6px 1px rgba(0, 82, 255, 0.45)',
             animationDelay: dot.delay,
             animationDuration: dot.duration,
           }}
         />
       ))}
 
-      {/* Twinkling 4-point diamond glitter sparkles */}
       {GLITTER_STARS.map((star, idx) => (
         <svg
           key={idx}
@@ -313,12 +330,14 @@ function GlitterOverlay() {
             height: `${star.size}px`,
             animationDelay: star.delay,
             animationDuration: star.duration,
-            filter: 'drop-shadow(0 0 5px rgba(0, 82, 255, 0.42))',
+            filter: dark
+              ? `drop-shadow(0 0 7px ${colorMap[star.tone]})`
+              : 'drop-shadow(0 0 5px rgba(0, 82, 255, 0.42))',
           }}
         >
           <path
             d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z"
-            fill={colorMap[star.color]}
+            fill={colorMap[star.tone]}
           />
         </svg>
       ))}
@@ -350,6 +369,7 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [cardTheme, setCardTheme] = useState<'obsidian' | 'light'>('obsidian');
   const cardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -447,6 +467,7 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
     );
   }
 
+  const isDarkCard = cardTheme === 'obsidian';
   const issueDateFormatted = new Date(data.issuedAt).toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
@@ -501,8 +522,8 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
             margin: 6mm;
           }
           body {
-            background: #FFFFFF !important;
-            color: #0A0B0F !important;
+            background: ${isDarkCard ? '#02050D' : '#FFFFFF'} !important;
+            color: ${isDarkCard ? '#FFFFFF' : '#0A0B0F'} !important;
             padding: 0 !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
@@ -533,9 +554,43 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
             </span>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200/90 rounded-full text-[11px] font-mono font-bold text-[#0A0B0F] self-start sm:self-auto shadow-xs">
-            <Hash size={12} className="text-[#0052FF]" />
-            <span>{data.certNumber}</span>
+          <div className="flex items-center gap-2.5 self-start sm:self-auto">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200/90 rounded-full text-[11px] font-mono font-bold text-[#0A0B0F] shadow-xs">
+              <Hash size={12} className="text-[#0052FF]" />
+              <span>{data.certNumber}</span>
+            </div>
+
+            {/* Obsidian / Light Foil Finish Switcher */}
+            <div
+              className="inline-flex items-center p-1 bg-white border border-slate-200/90 rounded-full shadow-xs"
+              role="group"
+              aria-label="Certificate surface finish"
+            >
+              <button
+                type="button"
+                onClick={() => setCardTheme('obsidian')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                  isDarkCard
+                    ? 'bg-[#000000] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-[#0A0B0F]'
+                }`}
+              >
+                <Moon size={12} className={isDarkCard ? 'text-[#4D88FF]' : ''} />
+                <span>Obsidian</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCardTheme('light')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                  !isDarkCard
+                    ? 'bg-[#0052FF] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-[#0A0B0F]'
+                }`}
+              >
+                <Sun size={12} />
+                <span>Light</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -623,85 +678,123 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
 
         {/* ─── CODEHOST FOIL & GLITTER CERTIFICATE ─── */}
         <div className="relative [perspective:1400px]">
+          {isDarkCard && (
+            <div
+              className="hidden sm:block absolute -inset-2 rounded-3xl bg-[radial-gradient(ellipse_at_top,rgba(0,82,255,0.28),transparent_65%)] blur-xl pointer-events-none print:hidden"
+              aria-hidden="true"
+            />
+          )}
+
           <div
             ref={cardRef}
             id="certificate-print-area"
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
-            className="cert-card-3d relative rounded-2xl overflow-hidden flex flex-col justify-between gap-5 sm:gap-6 p-6 sm:p-10 md:px-12 md:py-9 lg:px-14 lg:py-10 md:min-h-[700px] lg:min-h-[730px] print:min-h-[680px] print:p-9 print:rounded-lg bg-[#FFFFFF] text-[#0A0B0F] border border-[#CBD2DF] shadow-[0_28px_80px_-18px_rgba(10,11,15,0.16)] cert-card-grid-light"
+            className={`cert-card-3d relative rounded-2xl overflow-hidden flex flex-col justify-between gap-5 sm:gap-6 p-6 sm:p-10 md:px-12 md:py-9 lg:px-14 lg:py-10 md:min-h-[700px] lg:min-h-[730px] print:min-h-[680px] print:p-9 print:rounded-lg ${
+              isDarkCard
+                ? 'bg-[#02050D] text-white border border-[#0052FF]/55 shadow-[0_32px_90px_-18px_rgba(0,22,80,0.68)] cert-card-grid-dark'
+                : 'bg-[#FFFFFF] text-[#0A0B0F] border border-[#CBD2DF] shadow-[0_28px_80px_-18px_rgba(10,11,15,0.16)] cert-card-grid-light'
+            }`}
           >
-            {/* Subtle top cobalt glow inside certificate */}
+            {/* Radial Cobalt Spotlight inside card */}
             <div
               className="absolute inset-0 pointer-events-none select-none print:hidden"
               style={{
-                background:
-                  'radial-gradient(75% 50% at 50% 0%, rgba(0, 82, 255, 0.065) 0%, transparent 100%)',
+                background: isDarkCard
+                  ? 'radial-gradient(75% 58% at 50% 0%, rgba(0, 82, 255, 0.24) 0%, rgba(0, 82, 255, 0.05) 55%, transparent 100%)'
+                  : 'radial-gradient(75% 50% at 50% 0%, rgba(0, 82, 255, 0.065) 0%, transparent 100%)',
               }}
               aria-hidden="true"
             />
 
             {/* Outer Engraved Foil Framing & Corner Brackets */}
             <div
-              className="cert-rim-pulse absolute inset-3 sm:inset-4 rounded-xl border border-[#0052FF]/35 pointer-events-none"
+              className={`cert-rim-pulse absolute inset-3 sm:inset-4 rounded-xl border pointer-events-none ${
+                isDarkCard ? 'border-[#0052FF]/45' : 'border-[#0052FF]/35'
+              }`}
               aria-hidden="true"
             />
             <div
-              className="absolute inset-4.5 sm:inset-5.5 rounded-lg border border-slate-200/90 pointer-events-none"
+              className={`absolute inset-4.5 sm:inset-5.5 rounded-lg border pointer-events-none ${
+                isDarkCard ? 'border-white/12' : 'border-slate-200/90'
+              }`}
               aria-hidden="true"
             />
 
-            <CodeHostCornerBracket position="tl" />
-            <CodeHostCornerBracket position="tr" />
-            <CodeHostCornerBracket position="bl" />
-            <CodeHostCornerBracket position="br" />
+            <CodeHostCornerBracket position="tl" dark={isDarkCard} />
+            <CodeHostCornerBracket position="tr" dark={isDarkCard} />
+            <CodeHostCornerBracket position="bl" dark={isDarkCard} />
+            <CodeHostCornerBracket position="br" dark={isDarkCard} />
 
             {/* Central Guilloché Security Pattern & Faint CodeHost Stack Watermark */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none" aria-hidden="true">
-              <div className="w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] opacity-[0.06]">
-                <CodeHostGuilloche />
+              <div className={`w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] ${isDarkCard ? 'opacity-[0.09]' : 'opacity-[0.06]'}`}>
+                <CodeHostGuilloche dark={isDarkCard} />
               </div>
-              <div className="absolute opacity-[0.032]">
+              <div className={`absolute ${isDarkCard ? 'opacity-[0.05]' : 'opacity-[0.032]'}`}>
                 <LogoSvg className="w-52 h-52 sm:w-68 sm:h-68" />
               </div>
             </div>
 
             {/* Foil Shine & Pointer Glare Underlay (keeps ink crisp above at z-10) */}
-            <ShineUnderlay />
+            <ShineUnderlay dark={isDarkCard} />
 
             {/* Perimeter Diamond Glitter Sparkles */}
-            <GlitterOverlay />
+            <GlitterOverlay dark={isDarkCard} />
 
             {/* ─── HEADER: CODEHOST AUTHORITY & DISPLAY TITLE ─── */}
             <div className="relative z-10 text-center space-y-2 pt-1">
               <div className="flex items-center justify-between gap-2 text-[8.5px] sm:text-[9.5px] font-mono uppercase tracking-[0.12em] sm:tracking-[0.22em] px-3 sm:px-4">
-                <span className="truncate text-[#0052FF] font-bold">
+                <span className={`truncate font-bold ${isDarkCard ? 'text-[#85ADFF]' : 'text-[#0052FF]'}`}>
                   CH-AUTH // CLOUD CREDENTIAL
                 </span>
-                <span className="shrink-0 text-slate-500 font-semibold">
+                <span className={`shrink-0 font-semibold ${isDarkCard ? 'text-slate-400' : 'text-slate-500'}`}>
                   REGISTRY ACTIVE
                 </span>
               </div>
 
               <div className="flex flex-col items-center justify-center gap-1.5 pt-1">
-                <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border bg-[#F8F9FB] border-slate-200 shadow-2xs">
+                <div
+                  className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border shadow-2xs ${
+                    isDarkCard
+                      ? 'bg-white/[0.04] border-white/15'
+                      : 'bg-[#F8F9FB] border-slate-200'
+                  }`}
+                >
                   <LogoSvg className="w-6 h-6 sm:w-7 sm:h-7" />
-                  <span className="text-sm sm:text-base font-black tracking-tight text-[#0A0B0F]">
-                    Code<span className="text-[#0052FF]">Host</span>
+                  <span className={`text-sm sm:text-base font-black tracking-tight ${isDarkCard ? 'text-white' : 'text-[#0A0B0F]'}`}>
+                    Code<span className={isDarkCard ? 'text-[#4D88FF]' : 'text-[#0052FF]'}>Host</span>
                   </span>
-                  <span className="hidden sm:inline-block w-px h-3.5 bg-slate-300" />
-                  <span className="hidden sm:inline-block text-[9.5px] font-bold tracking-[0.2em] uppercase text-slate-500">
+                  <span
+                    className={`hidden sm:inline-block w-px h-3.5 ${
+                      isDarkCard ? 'bg-white/20' : 'bg-slate-300'
+                    }`}
+                  />
+                  <span
+                    className={`hidden sm:inline-block text-[9.5px] font-bold tracking-[0.2em] uppercase ${
+                      isDarkCard ? 'text-slate-300' : 'text-slate-500'
+                    }`}
+                  >
                     Cloud Authority
                   </span>
                 </div>
               </div>
 
               <div className="pt-1">
-                <h1 className="font-[family-name:var(--font-cert-serif)] text-[26px] sm:text-5xl md:text-[54px] font-bold tracking-[0.11em] sm:tracking-[0.18em] uppercase leading-none text-[#0A0B0F]">
+                <h1
+                  className={`font-[family-name:var(--font-cert-serif)] text-[26px] sm:text-5xl md:text-[54px] font-bold tracking-[0.11em] sm:tracking-[0.18em] uppercase leading-none ${
+                    isDarkCard ? 'cert-metallic-title-dark' : 'text-[#0A0B0F]'
+                  }`}
+                >
                   Certificate
                 </h1>
                 <div className="flex items-center justify-center gap-2.5 sm:gap-3 mt-2">
                   <span className="w-7 sm:w-20 h-px bg-gradient-to-r from-transparent via-[#0052FF] to-[#85ADFF]" />
-                  <p className="text-[9.5px] sm:text-xs font-extrabold tracking-[0.22em] sm:tracking-[0.32em] uppercase text-[#0052FF]">
+                  <p
+                    className={`text-[9.5px] sm:text-xs font-extrabold tracking-[0.22em] sm:tracking-[0.32em] uppercase ${
+                      isDarkCard ? 'text-[#85ADFF]' : 'text-[#0052FF]'
+                    }`}
+                  >
                     Of Cloud Deployment
                   </p>
                   <span className="w-7 sm:w-20 h-px bg-gradient-to-l from-transparent via-[#0052FF] to-[#85ADFF]" />
@@ -711,43 +804,85 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
 
             {/* ─── CENTERPIECE: RECIPIENT & DEPLOYMENT CONFERRAL ─── */}
             <div className="relative z-10 text-center my-4 sm:my-auto max-w-2xl mx-auto space-y-2.5 py-1">
-              <p className="font-[family-name:var(--font-cert-serif)] italic text-lg sm:text-xl text-slate-600">
+              <p
+                className={`font-[family-name:var(--font-cert-serif)] italic text-lg sm:text-xl ${
+                  isDarkCard ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
                 This is proudly presented to
               </p>
 
               <div>
-                <h2 className="font-[family-name:var(--font-cert-serif)] text-4xl sm:text-5xl md:text-[56px] font-bold capitalize tracking-tight leading-tight text-[#0A0B0F]">
+                <h2
+                  className={`font-[family-name:var(--font-cert-serif)] text-4xl sm:text-5xl md:text-[56px] font-bold capitalize tracking-tight leading-tight ${
+                    isDarkCard ? 'cert-metallic-name-dark' : 'text-[#0A0B0F]'
+                  }`}
+                >
                   {data.recipientName}
                 </h2>
                 <div className="flex items-center justify-center gap-2.5 mt-2">
-                  <div className="w-28 sm:w-44 h-[1.5px] bg-gradient-to-r from-transparent to-[#0052FF]" />
+                  <div
+                    className={`w-28 sm:w-44 h-[1.5px] ${
+                      isDarkCard
+                        ? 'bg-gradient-to-r from-transparent to-[#4D88FF]'
+                        : 'bg-gradient-to-r from-transparent to-[#0052FF]'
+                    }`}
+                  />
                   <div className="w-2 h-2 rotate-45 bg-[#0052FF] ring-2 ring-[#85ADFF]/40" />
-                  <div className="w-28 sm:w-44 h-[1.5px] bg-gradient-to-l from-transparent to-[#0052FF]" />
+                  <div
+                    className={`w-28 sm:w-44 h-[1.5px] ${
+                      isDarkCard
+                        ? 'bg-gradient-to-l from-transparent to-[#4D88FF]'
+                        : 'bg-gradient-to-l from-transparent to-[#0052FF]'
+                    }`}
+                  />
                 </div>
               </div>
 
               <div className="pt-0.5">
-                <span className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full border border-[#C2D6FF] bg-[#EEF4FF] text-[#0052FF] text-[10.5px] sm:text-xs font-extrabold tracking-[0.22em] uppercase">
-                  <ShieldCheck size={14} className="text-[#0052FF]" />
+                <span
+                  className={`inline-flex items-center gap-2 px-5 py-1.5 rounded-full border text-[10.5px] sm:text-xs font-extrabold tracking-[0.22em] uppercase ${
+                    isDarkCard
+                      ? 'border-[#0052FF]/70 bg-[#0052FF]/15 text-[#DCE8FF]'
+                      : 'border-[#C2D6FF] bg-[#EEF4FF] text-[#0052FF]'
+                  }`}
+                >
+                  <ShieldCheck size={14} className={isDarkCard ? 'text-[#60A5FA]' : 'text-[#0052FF]'} />
                   <span>Certified Cloud Deployer</span>
                 </span>
               </div>
 
-              <p className="text-xs sm:text-[13.5px] leading-relaxed max-w-xl mx-auto font-medium text-slate-600">
+              <p
+                className={`text-xs sm:text-[13.5px] leading-relaxed max-w-xl mx-auto font-medium ${
+                  isDarkCard ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
                 has demonstrated practical engineering proficiency in production cloud deployment by building, configuring, and launching a live HTTPS-secured web application on CodeHost Cloud Infrastructure.
               </p>
 
               {(resolvedDeploymentUrl || data.framework) && (
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
                   {resolvedDeploymentUrl && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border bg-[#F8F9FB] border-slate-200 text-[#0A0B0F] text-[11px] font-mono font-semibold">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-[11px] font-mono font-semibold ${
+                        isDarkCard
+                          ? 'bg-white/[0.05] border-white/15 text-[#BFDBFE]'
+                          : 'bg-[#F8F9FB] border-slate-200 text-[#0A0B0F]'
+                      }`}
+                    >
                       <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-                      <Globe size={12} className="text-[#0052FF]" />
+                      <Globe size={12} className={isDarkCard ? 'text-[#4D88FF]' : 'text-[#0052FF]'} />
                       <span>{resolvedDeploymentUrl}</span>
                     </span>
                   )}
                   {data.framework && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border bg-[#EEF4FF] border-[#C2D6FF] text-[#0052FF] text-[11px] font-mono font-bold">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold ${
+                        isDarkCard
+                          ? 'bg-[#0052FF]/15 border-[#0052FF]/40 text-[#93C5FD]'
+                          : 'bg-[#EEF4FF] border-[#C2D6FF] text-[#0052FF]'
+                      }`}
+                    >
                       <Terminal size={11} />
                       <span>{data.framework}</span>
                     </span>
@@ -757,51 +892,83 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
             </div>
 
             {/* ─── 3-COLUMN AUTHORITY FOOTER (ZERO OVERLAP OR CLIPPING) ─── */}
-            <div className="relative z-10 pt-5 pb-3 sm:pb-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 items-end gap-6">
+            <div
+              className={`relative z-10 pt-5 pb-3 sm:pb-4 border-t grid grid-cols-1 sm:grid-cols-3 items-end gap-6 ${
+                isDarkCard ? 'border-white/14' : 'border-slate-200'
+              }`}
+            >
               {/* Left: Real Authorized Digital Signature */}
               <div
                 data-testid="cert-signature-block"
                 className="flex flex-col items-center sm:items-start text-center sm:text-left order-2 sm:order-1 pl-1 sm:pl-2"
               >
-                <FounderSignature className="h-14 sm:h-16 w-auto mb-1 text-[#0A0B0F]" />
-                <div className="w-44 sm:w-48 h-px mb-1.5 bg-slate-400" />
-                <p className="text-xs font-extrabold tracking-wide text-[#0A0B0F]">
+                <FounderSignature className={`h-14 sm:h-16 w-auto mb-1 ${isDarkCard ? 'text-white' : 'text-[#0A0B0F]'}`} />
+                <div className={`w-44 sm:w-48 h-px mb-1.5 ${isDarkCard ? 'bg-white/35' : 'bg-slate-400'}`} />
+                <p className={`text-xs font-extrabold tracking-wide ${isDarkCard ? 'text-white' : 'text-[#0A0B0F]'}`}>
                   Arsh Pathan
                 </p>
-                <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-500">
+                <p
+                  className={`text-[10px] uppercase tracking-wider font-semibold ${
+                    isDarkCard ? 'text-slate-400' : 'text-slate-500'
+                  }`}
+                >
                   Founder &amp; Cloud Architect, CodeHost
                 </p>
               </div>
 
               {/* Center: Bespoke CodeHost Curved Seal Badge */}
               <div className="flex flex-col items-center justify-center order-1 sm:order-2 -my-1">
-                <CodeHostHolographicSeal />
+                <CodeHostHolographicSeal dark={isDarkCard} />
               </div>
 
               {/* Right: Registry Ledger & Quiet-Zone QR Code */}
               <div className="flex items-end justify-center sm:justify-end gap-3.5 order-3 pr-1 sm:pr-2">
                 <div className="text-right space-y-1.5">
                   <div>
-                    <p className="text-[8px] font-bold uppercase tracking-widest text-slate-500">
+                    <p
+                      className={`text-[8px] font-bold uppercase tracking-widest ${
+                        isDarkCard ? 'text-slate-400' : 'text-slate-500'
+                      }`}
+                    >
                       Certificate ID
                     </p>
-                    <p className="font-mono font-bold text-[11px] sm:text-xs text-[#0A0B0F]">
+                    <p
+                      className={`font-mono font-bold text-[11px] sm:text-xs ${
+                        isDarkCard ? 'text-white' : 'text-[#0A0B0F]'
+                      }`}
+                    >
                       {data.certNumber}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[8px] font-bold uppercase tracking-widest text-slate-500">
+                    <p
+                      className={`text-[8px] font-bold uppercase tracking-widest ${
+                        isDarkCard ? 'text-slate-400' : 'text-slate-500'
+                      }`}
+                    >
                       Issued
                     </p>
-                    <p className="font-semibold text-[11px] sm:text-xs text-[#0A0B0F]">
+                    <p
+                      className={`font-semibold text-[11px] sm:text-xs ${
+                        isDarkCard ? 'text-slate-200' : 'text-[#0A0B0F]'
+                      }`}
+                    >
                       {issueDateFormatted}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[8px] font-bold uppercase tracking-widest text-slate-500">
+                    <p
+                      className={`text-[8px] font-bold uppercase tracking-widest ${
+                        isDarkCard ? 'text-slate-400' : 'text-slate-500'
+                      }`}
+                    >
                       Status
                     </p>
-                    <p className="font-extrabold text-[11px] text-[#00875A]">
+                    <p
+                      className={`font-extrabold text-[11px] ${
+                        isDarkCard ? 'text-[#34D399]' : 'text-[#00875A]'
+                      }`}
+                    >
                       Verified Active
                     </p>
                   </div>
@@ -818,7 +985,11 @@ export default function CertificatePage({ params: paramsPromise }: { params: Pro
                       className="rounded-sm block"
                     />
                   </div>
-                  <p className="text-[7.5px] font-black uppercase tracking-widest text-slate-500">
+                  <p
+                    className={`text-[7.5px] font-black uppercase tracking-widest ${
+                      isDarkCard ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
                     Scan to Verify
                   </p>
                 </div>
