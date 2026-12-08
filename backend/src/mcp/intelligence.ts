@@ -5,6 +5,7 @@ import { docker } from '@codehost/docker';
 import { redis } from '@codehost/redis';
 import { RESOURCE_TIERS } from '@codehost/config';
 import { DEFAULT_FREE_EXPIRY_DAYS } from '../services/lifecycle.js';
+import { RunnerService } from '../services/runner.js';
 import { getAppBaseUrl, getAuthoritativePricingCatalog, resolveNavigationLink } from './catalog.js';
 
 export interface VerifiedMilestone {
@@ -301,6 +302,150 @@ export function buildContextualRecommendations(params: {
   return recs;
 }
 
+export interface DiagnosticIssue {
+  severity: 'error' | 'warning' | 'info';
+  code: string;
+  message: string;
+  fix: string;
+  docUrl?: string;
+  recommendedTier?: string;
+}
+
+export interface UpstreamHttpProbeResult {
+  checked: boolean;
+  reachable: boolean;
+  status?: number | null;
+  error?: string | null;
+}
+
+export interface ProxyRoutingInput {
+  expectedHost: string;
+  liveUrl: string;
+  containerRunning: boolean;
+  attachedToProxyNetwork: boolean | null;
+  virtualHost: string | null;
+  virtualPort: string | null;
+  publicPorts: number[];
+  loopbackPorts: number[];
+  directUpstreamCheck: UpstreamHttpProbeResult;
+  liveEdgeCheck: UpstreamHttpProbeResult;
+}
+
+/**
+ * Pure evaluator for upstream port, loopback binding, proxy network, and edge 502/503 mismatches
+ * so diagnostics never report a 502-failing running container as healthy.
+ */
+export function evaluateProxyRoutingDiagnostics(input: ProxyRoutingInput): DiagnosticIssue[] {
+  const issues: DiagnosticIssue[] = [];
+  if (!input.containerRunning) return issues;
+
+  const docsUrl = `${getAppBaseUrl()}/docs#troubleshooting`;
+
+  if (input.attachedToProxyNetwork === false) {
+    issues.push({
+      severity: 'error',
+      code: 'PROXY_NETWORK_MISSING',
+      message: 'Running container is not attached to the Docker `proxy` network; reverse proxy cannot route requests.',
+      fix: 'Trigger `control_project` (`action: "restart"`) to recreate the container on the `proxy` network.',
+      docUrl: docsUrl,
+    });
+  }
+
+  const configuredHosts = (input.virtualHost || '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  if (configuredHosts.length === 0 || !configuredHosts.includes(input.expectedHost.toLowerCase())) {
+    issues.push({
+      severity: 'error',
+      code: 'VIRTUAL_HOST_MISMATCH',
+      message: `Container VIRTUAL_HOST (${input.virtualHost || 'unset'}) does not include expected hostname "${input.expectedHost}".`,
+      fix: 'Restart or redeploy the project so proxy environment variables match the project hostname.',
+      docUrl: docsUrl,
+    });
+  }
+
+  if (input.publicPorts.length === 0 && input.loopbackPorts.length > 0) {
+    issues.push({
+      severity: 'error',
+      code: 'APP_BOUND_TO_LOOPBACK',
+      message: `Process is bound only to loopback (127.0.0.1:${input.loopbackPorts.join(',')}) inside the container instead of 0.0.0.0.`,
+      fix: 'Update your start command or server config to listen on `0.0.0.0:$PORT` (never `127.0.0.1` or `localhost`) and redeploy.',
+      docUrl: `${getAppBaseUrl()}/docs#project-requirements`,
+    });
+  } else if (
+    input.virtualPort &&
+    input.publicPorts.length > 0 &&
+    !input.publicPorts.includes(parseInt(input.virtualPort, 10))
+  ) {
+    issues.push({
+      severity: 'error',
+      code: 'UPSTREAM_PORT_MISMATCH',
+      message: `Reverse proxy VIRTUAL_PORT is ${input.virtualPort}, but app is listening on port(s) ${input.publicPorts.join(', ')}.`,
+      fix: 'Restart the project (which reconciles VIRTUAL_PORT) or set `EXPOSE` / `PORT` to match the listening port.',
+      docUrl: docsUrl,
+    });
+  } else if (input.directUpstreamCheck.checked && !input.directUpstreamCheck.reachable) {
+    issues.push({
+      severity: 'error',
+      code: 'UPSTREAM_UNREACHABLE',
+      message: `Container upstream port ${input.virtualPort || input.publicPorts[0] || 'unknown'} did not respond on the proxy network (${input.directUpstreamCheck.error || 'connection failed'}).`,
+      fix: 'Check runtime logs for startup errors or slow initialization blocking the HTTP server from accepting connections.',
+      docUrl: docsUrl,
+    });
+  }
+
+  const edgeStatus = input.liveEdgeCheck.status;
+  if (
+    input.liveEdgeCheck.checked &&
+    (edgeStatus === 502 || edgeStatus === 503 || (typeof edgeStatus === 'number' && edgeStatus >= 520 && edgeStatus <= 530))
+  ) {
+    const hasContainerIssue = issues.some((i) =>
+      ['PROXY_NETWORK_MISSING', 'VIRTUAL_HOST_MISMATCH', 'APP_BOUND_TO_LOOPBACK', 'UPSTREAM_PORT_MISMATCH', 'UPSTREAM_UNREACHABLE'].includes(i.code)
+    );
+    if (!hasContainerIssue && input.directUpstreamCheck.checked && input.directUpstreamCheck.reachable) {
+      issues.push({
+        severity: 'error',
+        code: 'EDGE_PROXY_BAD_GATEWAY',
+        message: `Container responded directly on the proxy network (HTTP ${input.directUpstreamCheck.status}), but public URL ${input.liveUrl} returned HTTP ${edgeStatus}.`,
+        fix: 'Inspect nginx-proxy generated vhost/TLS config (`LETSENCRYPT_HOST`) and Cloudflare DNS/SSL/Tunnel origin routing for this subdomain.',
+        docUrl: docsUrl,
+      });
+    } else if (!hasContainerIssue) {
+      issues.push({
+        severity: 'error',
+        code: 'LIVE_URL_BAD_GATEWAY',
+        message: `Public URL ${input.liveUrl} returned HTTP ${edgeStatus}.`,
+        fix: 'Inspect `get_project_logs` and verify nginx-proxy + Cloudflare origin routing for this hostname.',
+        docUrl: docsUrl,
+      });
+    }
+  }
+
+  return issues;
+}
+
+async function probeHttpEndpoint(
+  url: string,
+  timeoutMs: number
+): Promise<UpstreamHttpProbeResult> {
+  try {
+    const resp = await fetch(url, {
+      method: 'GET',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    return { checked: true, reachable: true, status: resp.status, error: null };
+  } catch (err: any) {
+    return {
+      checked: true,
+      reachable: false,
+      status: null,
+      error: err?.cause?.code || err?.message || 'request failed',
+    };
+  }
+}
+
 export async function diagnoseProjectHealth(project: {
   id: string;
   name: string;
@@ -342,6 +487,19 @@ export async function diagnoseProjectHealth(project: {
     restartCount: number;
   } | null = null;
 
+  let virtualHost: string | null = null;
+  let virtualPort: string | null = null;
+  let attachedToProxyNetwork: boolean | null = null;
+  let proxyIp: string | null = null;
+  let publicPorts: number[] = [];
+  let loopbackPorts: number[] = [];
+
+  const domain = process.env.DOMAIN || 'code-host.online';
+  const expectedHost = `${project.name.toLowerCase()}.${domain}`;
+  const liveUrl = project.customDomain
+    ? `https://${project.customDomain}`
+    : `https://${expectedHost}`;
+
   try {
     const container = docker.getContainer(project.containerId || `codehost-run-${project.id}`);
     const info = await container.inspect().catch(() => null);
@@ -353,23 +511,54 @@ export async function diagnoseProjectHealth(project: {
         exitCode: typeof info.State?.ExitCode === 'number' ? info.State.ExitCode : null,
         restartCount: Number(info.RestartCount || 0),
       };
+
+      const envMap = new Map<string, string>();
+      for (const entry of info.Config?.Env || []) {
+        const idx = entry.indexOf('=');
+        if (idx > 0) envMap.set(entry.slice(0, idx), entry.slice(idx + 1));
+      }
+      virtualHost = envMap.get('VIRTUAL_HOST') || null;
+      virtualPort = envMap.get('VIRTUAL_PORT') || null;
+
+      const proxyNet = info.NetworkSettings?.Networks?.['proxy'];
+      attachedToProxyNetwork = Boolean(proxyNet);
+      proxyIp = proxyNet?.IPAddress || null;
+
+      if (containerState.running) {
+        const sockets = await RunnerService.probeContainerSockets(container);
+        publicPorts = sockets.publicPorts;
+        loopbackPorts = sockets.loopbackPorts;
+      }
     }
   } catch {
     containerState = null;
+  }
+
+  let directUpstreamCheck: UpstreamHttpProbeResult = { checked: false, reachable: false };
+  let liveEdgeCheck: UpstreamHttpProbeResult = { checked: false, reachable: false };
+  if (process.env.NODE_ENV !== 'test' && containerState?.running) {
+    const probePort = virtualPort || (publicPorts[0] ? String(publicPorts[0]) : null);
+    const probes: Promise<void>[] = [];
+    if (proxyIp && probePort) {
+      probes.push(
+        probeHttpEndpoint(`http://${proxyIp}:${probePort}/`, 2500).then((res) => {
+          directUpstreamCheck = res;
+        })
+      );
+    }
+    probes.push(
+      probeHttpEndpoint(liveUrl, 3500).then((res) => {
+        liveEdgeCheck = res;
+      })
+    );
+    await Promise.all(probes);
   }
 
   const tierKey = RESOURCE_TIERS[project.tier] ? project.tier : 'free';
   const tierConfig = RESOURCE_TIERS[tierKey];
   const envKeys = Object.keys((project.envVars as Record<string, string>) || {});
 
-  const issues: Array<{
-    severity: 'error' | 'warning' | 'info';
-    code: string;
-    message: string;
-    fix: string;
-    docUrl?: string;
-    recommendedTier?: string;
-  }> = [];
+  const issues: DiagnosticIssue[] = [];
 
   if (locked === 1) {
     issues.push({
@@ -448,6 +637,23 @@ export async function diagnoseProjectHealth(project: {
     });
   }
 
+  if (containerState?.running) {
+    issues.push(
+      ...evaluateProxyRoutingDiagnostics({
+        expectedHost,
+        liveUrl,
+        containerRunning: true,
+        attachedToProxyNetwork,
+        virtualHost,
+        virtualPort,
+        publicPorts,
+        loopbackPorts,
+        directUpstreamCheck,
+        liveEdgeCheck,
+      })
+    );
+  }
+
   const pricing = getAuthoritativePricingCatalog();
   const nextTier =
     tierKey === 'free'
@@ -462,9 +668,7 @@ export async function diagnoseProjectHealth(project: {
       name: project.name,
       status: project.status,
       tier: tierKey,
-      liveUrl: project.customDomain
-        ? `https://${project.customDomain}`
-        : `https://${project.name.toLowerCase()}.${process.env.DOMAIN || 'code-host.online'}`,
+      liveUrl,
       customDomain: project.customDomain || null,
       repoUrl: project.repoUrl || null,
       repoBranch: project.repoBranch || null,
@@ -483,6 +687,18 @@ export async function diagnoseProjectHealth(project: {
       daysRemainingInFreeCycle: daysRemaining,
     },
     container: containerState,
+    routing: containerState
+      ? {
+          virtualHost,
+          virtualPort,
+          attachedToProxyNetwork,
+          proxyIp,
+          listeningPorts: publicPorts,
+          loopbackOnlyPorts: loopbackPorts,
+          directUpstreamCheck,
+          liveEdgeCheck,
+        }
+      : null,
     recentDeployments: recentDeployments.map((d) => ({
       id: d.id,
       status: d.status,
