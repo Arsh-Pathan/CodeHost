@@ -13,9 +13,9 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12 pb-16 border-b border-slate-100">
           {/* Column 1: PRODUCTS & SOLUTIONS */}
           <div className="space-y-4">
-            <h4 className="font-black text-slate-900 text-[11px] uppercase tracking-widest">
+            <h3 className="font-black text-slate-900 text-[11px] uppercase tracking-widest">
               Products &amp; Platform
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <Link href="/#templates" className="hover:text-blue-600 transition-colors flex items-center space-x-1.5">
@@ -54,9 +54,9 @@ export function SiteFooter() {
 
           {/* Column 2: DEVELOPERS & RUNTIMES */}
           <div className="space-y-4">
-            <h4 className="font-black text-slate-900 text-[11px] uppercase tracking-widest">
+            <h3 className="font-black text-slate-900 text-[11px] uppercase tracking-widest">
               Developers &amp; Runtimes
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <Link href="/#stacks" className="hover:text-blue-600 transition-colors">
@@ -94,9 +94,9 @@ export function SiteFooter() {
 
           {/* Column 3: POLICIES & LICENSING */}
           <div className="space-y-4">
-            <h4 className="font-black text-slate-900 text-[11px] uppercase tracking-widest">
+            <h3 className="font-black text-slate-900 text-[11px] uppercase tracking-widest">
               Policies &amp; Governance
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <Link href="/terms" className="hover:text-blue-600 transition-colors">
@@ -134,9 +134,9 @@ export function SiteFooter() {
 
           {/* Column 4: ORDER & CONNECT */}
           <div className="space-y-4">
-            <h4 className="font-black text-slate-900 text-[11px] uppercase tracking-widest">
+            <h3 className="font-black text-slate-900 text-[11px] uppercase tracking-widest">
               Order &amp; Connect
-            </h4>
+            </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <Link href="/signup" className="hover:text-blue-600 transition-colors flex items-center space-x-1 text-blue-600 font-bold">
@@ -209,7 +209,7 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-2.5 gap-y-1 text-center lg:text-right shrink-0">
             <span>&copy; {new Date().getFullYear()} CodeHost by Arsh Pathan.</span>
             <span className="text-slate-300" aria-hidden="true">&middot;</span>
-            <span className="text-slate-400">Powered by <strong className="text-slate-700 font-semibold">CSky Developments</strong></span>
+            <span className="text-slate-500">Powered by <strong className="text-slate-700 font-semibold">CSky Developments</strong></span>
           </div>
         </div>
       </div>

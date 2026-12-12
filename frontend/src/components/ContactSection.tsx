@@ -99,7 +99,7 @@ export default function ContactSection() {
                   <Mail size={18} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Direct Support Email</p>
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Direct Support Email</p>
                   <a
                     href="mailto:contact@code-host.online"
                     className="text-xs sm:text-sm font-bold text-slate-900 hover:text-[#0052FF] transition-colors break-all sm:break-normal block"

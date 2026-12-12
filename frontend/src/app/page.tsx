@@ -929,11 +929,24 @@ export default function Home() {
         });
       };
       window.addEventListener("mousemove", onMouseMove, { passive: true });
-      const refreshId = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+      const idleWin = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      let idleId: number | null = null;
+      let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+      if (typeof idleWin.requestIdleCallback === "function") {
+        idleId = idleWin.requestIdleCallback(() => ScrollTrigger.refresh(), { timeout: 600 });
+      } else {
+        fallbackTimer = setTimeout(() => ScrollTrigger.refresh(), 50);
+      }
 
       return () => {
         window.removeEventListener("mousemove", onMouseMove);
-        window.cancelAnimationFrame(refreshId);
+        if (idleId !== null && typeof idleWin.cancelIdleCallback === "function") {
+          idleWin.cancelIdleCallback(idleId);
+        }
+        if (fallbackTimer !== null) clearTimeout(fallbackTimer);
         if (rafId) window.cancelAnimationFrame(rafId);
         ctx.revert();
       };
@@ -962,6 +975,7 @@ export default function Home() {
 
 
       {/* Hero Section */}
+      <main>
       <header id="hero" ref={heroRef} className="relative pt-28 sm:pt-36 md:pt-40 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
@@ -1019,6 +1033,8 @@ export default function Home() {
               width={680}
               height={510}
               priority
+              fetchPriority="high"
+              sizes="(max-width: 1024px) 100vw, 576px"
               className="w-full max-w-lg lg:max-w-xl h-auto object-contain mix-blend-multiply animate-gentle-float"
             />
           </div>
@@ -1077,7 +1093,7 @@ export default function Home() {
                 <span className="inline-flex items-center space-x-1.5 truncate"><GitBranch size={12} className="text-blue-600 shrink-0" /><span className="truncate">github.com/student/app</span></span>
                 <span className="text-[9px] font-sans font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">main</span>
               </div>
-              <div className="border border-dashed border-slate-300 rounded-xl py-2 text-center text-[10px] font-semibold text-slate-400">
+              <div className="border border-dashed border-slate-300 rounded-xl py-2 text-center text-[10px] font-semibold text-slate-500">
                 or drop project.zip here
               </div>
             </div>
@@ -1231,15 +1247,15 @@ export default function Home() {
                       <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg border ${t.badgeColor}`}>
                         {t.badge}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400 font-bold">{t.time}</span>
+                      <span className="text-[11px] font-mono text-slate-500 font-bold">{t.time}</span>
                     </div>
                     <h3 className="font-black text-slate-900 text-base mb-1">{t.name}</h3>
                     <p className="text-xs text-slate-500 font-medium leading-relaxed mb-4">{t.desc}</p>
                   </div>
 
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="font-mono text-[10px] text-slate-400 font-bold">{t.tag}</span>
-                    <span className={`font-black text-xs flex items-center space-x-1 ${isSelected ? 'text-blue-600' : 'text-slate-400'}`}>
+                    <span className="font-mono text-[10px] text-slate-500 font-bold">{t.tag}</span>
+                    <span className={`font-black text-xs flex items-center space-x-1 ${isSelected ? 'text-blue-600' : 'text-slate-500'}`}>
                       <span>{isSelected ? 'Selected' : 'Preview'}</span>
                       <ArrowRight size={12} />
                     </span>
@@ -1466,7 +1482,7 @@ export default function Home() {
               </div>
 
               <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   <span>DATABASE_URL</span>
                   <span className="text-emerald-600">TLS 1.3 &middot; Daily Backups</span>
                 </div>
@@ -1524,13 +1540,13 @@ export default function Home() {
                     <h3 className="text-sm font-black text-slate-900 group-hover:text-blue-600 transition-colors">
                       {stack.name}
                     </h3>
-                    <p className="text-[11px] text-slate-400 font-medium mt-0.5 truncate">
+                    <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">
                       {stack.tag}
                     </p>
                   </div>
 
                   <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-slate-400 font-sans font-medium text-[9px] uppercase tracking-wider">Detects</span>
+                    <span className="text-slate-500 font-sans font-medium text-[9px] uppercase tracking-wider">Detects</span>
                     <span className="font-bold text-slate-700 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200/60 group-hover:bg-blue-50 group-hover:text-blue-700 transition-colors">
                       {stack.detect}
                     </span>
@@ -1565,13 +1581,13 @@ export default function Home() {
                     <h3 className="text-sm font-black text-slate-900 group-hover:text-blue-600 transition-colors">
                       {stack.name}
                     </h3>
-                    <p className="text-[11px] text-slate-400 font-medium mt-0.5 truncate">
+                    <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">
                       {stack.tag}
                     </p>
                   </div>
 
                   <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-slate-400 font-sans font-medium text-[9px] uppercase tracking-wider">Detects</span>
+                    <span className="text-slate-500 font-sans font-medium text-[9px] uppercase tracking-wider">Detects</span>
                     <span className="font-bold text-slate-700 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200/60 group-hover:bg-blue-50 group-hover:text-blue-700 transition-colors">
                       {stack.detect}
                     </span>
@@ -1590,7 +1606,7 @@ export default function Home() {
               <DockerIcon size={28} />
             </div>
             <div>
-              <h4 className="text-sm sm:text-base font-black text-white">Don&apos;t see your favorite framework or runtime?</h4>
+              <h3 className="text-sm sm:text-base font-black text-white">Don&apos;t see your favorite framework or runtime?</h3>
               <p className="text-xs text-slate-400 mt-0.5">Bring any standard Dockerfile or container image. CodeHost executes custom build arguments with persistent volume support.</p>
             </div>
           </div>
@@ -1628,7 +1644,7 @@ export default function Home() {
                 <Server size={22} />
               </div>
               <h3 className="text-lg font-black text-slate-900">Traditional VPS</h3>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">DigitalOcean, Linode, Hetzner</p>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">DigitalOcean, Linode, Hetzner</p>
 
               <div className="mt-6 space-y-3.5 text-xs text-slate-600">
                 <div className="flex items-start space-x-2.5">
@@ -1653,7 +1669,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="mt-8 pt-4 border-t border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="mt-8 pt-4 border-t border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Verdict: High Maintenance
             </div>
           </div>
@@ -1665,7 +1681,7 @@ export default function Home() {
                 <Zap size={22} />
               </div>
               <h3 className="text-lg font-black text-slate-900">Legacy PaaS</h3>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">Heroku, Render</p>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">Heroku, Render</p>
 
               <div className="mt-6 space-y-3.5 text-xs text-slate-600">
                 <div className="flex items-start space-x-2.5">
@@ -1690,7 +1706,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="mt-8 pt-4 border-t border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="mt-8 pt-4 border-t border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Verdict: Expensive Scaling
             </div>
           </div>
@@ -1702,7 +1718,7 @@ export default function Home() {
                 <Cloud size={22} />
               </div>
               <h3 className="text-lg font-black text-slate-900">Hyperscalers</h3>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">AWS, GCP, Azure</p>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">AWS, GCP, Azure</p>
 
               <div className="mt-6 space-y-3.5 text-xs text-slate-600">
                 <div className="flex items-start space-x-2.5">
@@ -1727,7 +1743,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="mt-8 pt-4 border-t border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="mt-8 pt-4 border-t border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Verdict: Enterprise Bloat
             </div>
           </div>
@@ -1869,7 +1885,7 @@ export default function Home() {
                    <p className="text-xs font-medium text-slate-500 mb-5">For students &amp; class projects</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
                       <span className="text-4xl font-black text-slate-900 tracking-tight">₹0</span>
-                      <span className="text-slate-400 font-semibold text-xs">/ forever</span>
+                      <span className="text-slate-500 font-semibold text-xs">/ forever</span>
                    </div>
                    <ul className="space-y-3 mb-8">
                       <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
@@ -1905,7 +1921,7 @@ export default function Home() {
                    <p className="text-xs font-medium text-slate-500 mb-5">For hobbyists &amp; portfolios</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
                       <span className="text-4xl font-black text-slate-900 tracking-tight">₹80</span>
-                      <span className="text-slate-400 font-semibold text-xs">/ month</span>
+                      <span className="text-slate-500 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
                       <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
@@ -1944,7 +1960,7 @@ export default function Home() {
                    <p className="text-xs font-medium text-blue-600 mb-5">For full-stack builders</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
                       <span className="text-4xl font-black text-slate-900 tracking-tight">₹240</span>
-                      <span className="text-slate-400 font-semibold text-xs">/ month</span>
+                      <span className="text-slate-500 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
                       <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-700">
@@ -1980,7 +1996,7 @@ export default function Home() {
                    <p className="text-xs font-medium text-slate-500 mb-5">For high-traffic apps</p>
                    <div className="flex items-baseline space-x-1 pb-6 mb-6 border-b border-slate-100">
                       <span className="text-4xl font-black text-slate-900 tracking-tight">₹640</span>
-                      <span className="text-slate-400 font-semibold text-xs">/ month</span>
+                      <span className="text-slate-500 font-semibold text-xs">/ month</span>
                    </div>
                    <ul className="space-y-3 mb-8">
                       <li className="flex items-center space-x-2.5 text-xs font-medium text-slate-600">
@@ -2221,7 +2237,7 @@ export default function Home() {
                   Read Docs
                 </Link>
               </div>
-              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-[11px] font-mono text-slate-400">
+              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-[11px] font-mono text-slate-500">
                 <span>Free tier forever</span>
                 <span aria-hidden="true">·</span>
                 <span>Auto HTTPS</span>
@@ -2244,6 +2260,7 @@ export default function Home() {
       </section>
 
       <ContactSection />
+      </main>
 
       <SiteFooter />
 
