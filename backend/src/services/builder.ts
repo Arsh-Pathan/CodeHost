@@ -664,7 +664,7 @@ RUN mkdir -p /frontend_out && if [ -d /frontend/dist ]; then cp -r /frontend/dis
 
       return `
 ${feBuilderStage ? `${feBuilderStage}\n` : ''}FROM python:3.11-slim
-RUN apt-get update && apt-get install -y --no-install-recommends nginx && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends nginx && rm -rf /var/lib/apt/lists/* && rm -f /var/log/nginx/access.log /var/log/nginx/error.log && mkdir -p /var/log/nginx /var/lib/nginx/body /var/lib/nginx/proxy /var/lib/nginx/fastcgi /var/lib/nginx/scgi /var/lib/nginx/uwsgi /run && chmod -R 777 /var/log/nginx /var/lib/nginx /run && sed -i 's|^pid .*|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf
 WORKDIR /app
 ${pyDepCopyStep}${pyInstallCmd ? `RUN ${pyInstallCmd}\n` : ''}COPY ${JSON.stringify([`${beRel}/.`, './'])}
 RUN mkdir -p /usr/share/nginx/html && rm -rf /usr/share/nginx/html/*
@@ -700,7 +700,7 @@ ${this.cmdFrom(`(PORT=8000 ${backendStartCmd} &) && exec nginx -g 'daemon off;'`
 
     return `
 ${feBuilderStage ? `${feBuilderStage}\n` : ''}FROM node:20-alpine
-RUN apk add --no-cache nginx && mkdir -p /run/nginx /etc/nginx/http.d /usr/share/nginx/html && rm -rf /usr/share/nginx/html/*
+RUN apk add --no-cache nginx && rm -f /var/log/nginx/access.log /var/log/nginx/error.log && mkdir -p /run/nginx /etc/nginx/http.d /usr/share/nginx/html /var/log/nginx /var/lib/nginx/tmp && rm -rf /usr/share/nginx/html/* && chmod -R 777 /var/log/nginx /var/lib/nginx /run/nginx && sed -i 's|^pid .*|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf
 WORKDIR /app
 COPY ${JSON.stringify([...beManifests, './'])}
 RUN ${beInstallCmd}
@@ -1129,7 +1129,12 @@ EXPOSE 80
     }
 
     // ── Generic Node.js server (Express, Fastify, Hapi, etc.) ────────
-    const startCmd = project.startCommand || (packageJson.scripts?.start ? 'npm start' : null);
+    const rawStartCmd = project.startCommand ? this.sanitizeShellLine(String(project.startCommand)) : '';
+    const isBrokenNpmStart =
+      /^npm\s+(run\s+)?start$/i.test(rawStartCmd) &&
+      !packageJson.scripts?.start &&
+      !files.includes('server.js');
+    const startCmd = (!isBrokenNpmStart && rawStartCmd) || (packageJson.scripts?.start ? 'npm start' : null);
     if (startCmd) {
       const framework = deps['express'] ? 'Express' : deps['fastify'] ? 'Fastify' : deps['hapi'] || deps['@hapi/hapi'] ? 'Hapi' : deps['koa'] ? 'Koa' : 'Node.js';
       logger.info(`Detected ${framework} server project`);
@@ -1155,7 +1160,7 @@ COPY package*.json yarn.lock* pnpm-lock.yaml* ./
 RUN ${installCmd}
 COPY . .
 RUN ${resolvedBuildCmd('npm run build')}
-RUN mkdir -p /app/_static_out && if [ -d /app/dist ]; then cp -r /app/dist/. /app/_static_out/; elif [ -d /app/build ]; then cp -r /app/build/. /app/_static_out/; elif [ -d /app/out ]; then cp -r /app/out/. /app/_static_out/; fi
+RUN mkdir -p /app/_static_out && if [ -d /app/dist ]; then cp -r /app/dist/. /app/_static_out/; elif [ -d /app/build ]; then cp -r /app/build/. /app/_static_out/; elif [ -d /app/out ]; then cp -r /app/out/. /app/_static_out/; elif [ -f /app/public/index.html ]; then cp -r /app/public/. /app/_static_out/; fi
 FROM nginx:alpine
 ${SPA_NGINX_CONF_RUN}
 ${CODEHOST_FALLBACK_RUN}

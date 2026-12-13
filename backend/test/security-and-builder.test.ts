@@ -444,8 +444,49 @@ test('BuilderService embeds branded noindex fallback and 50x error pages into st
 
     const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
     assert.ok(df.includes('rm -rf /usr/share/nginx/html/*'));
+    assert.ok(df.includes('chmod -R 777 /var/log/nginx'));
+    assert.ok(df.includes('pid /tmp/nginx.pid;'));
     assert.ok(df.includes('error_page 403 404 /_codehost_fallback.html;'));
     assert.ok(df.includes('error_page 500 502 503 504 /_codehost_error.html;'));
     assert.equal(decodeBase64Matches(df).length, 2);
+  });
+
+  // Node monorepo includes cap-drop-safe nginx log/pid permissions
+  await withTempDir(async (dir) => {
+    await fs.ensureDir(path.join(dir, 'frontend'));
+    await fs.writeFile(path.join(dir, 'frontend', 'index.html'), '<h1>App</h1>');
+    await fs.ensureDir(path.join(dir, 'backend'));
+    await fs.writeJson(path.join(dir, 'backend', 'package.json'), {
+      scripts: { start: 'node index.js' },
+      dependencies: { express: '^4.21.0' },
+    });
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('chmod -R 777 /var/log/nginx'));
+    assert.ok(df.includes('pid /tmp/nginx.pid;'));
+  });
+});
+
+test('BuilderService ignores invalid npm start override on static Wrangler/Node repos and serves public/', async () => {
+  await withTempDir(async (dir) => {
+    await fs.ensureDir(path.join(dir, 'Kelly-Leahy-Landscaping-main', 'public'));
+    await fs.writeJson(path.join(dir, 'Kelly-Leahy-Landscaping-main', 'package.json'), {
+      name: 'colorado-frosty-pines',
+      scripts: { build: 'echo Cloudflare static assets ready', deploy: 'wrangler deploy' },
+      devDependencies: { wrangler: '^4.41.0' },
+    });
+    await fs.writeFile(
+      path.join(dir, 'Kelly-Leahy-Landscaping-main', 'public', 'index.html'),
+      '<h1>Colorado Frosty Pines</h1>'
+    );
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {
+      buildCommand: 'npm install',
+      startCommand: 'npm start',
+    });
+    assert.equal(df.includes('["sh","-c","npm start"]'), false);
+    assert.ok(df.includes('elif [ -f /app/public/index.html ]; then cp -r /app/public/. /app/_static_out/;'));
+    assert.ok(df.includes('FROM nginx:alpine'));
+    assert.ok(df.includes('EXPOSE 80'));
   });
 });
