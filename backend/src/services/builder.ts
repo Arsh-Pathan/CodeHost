@@ -1586,8 +1586,6 @@ ${this.cmdFrom(startCmd)}
       } else if (gitOptions) {
         emitLog(`> Cloning repository from GitHub...`);
         emitLog(`> Branch: ${gitOptions.branch}${gitOptions.subdir ? `, Directory: ${gitOptions.subdir}` : ''}`);
-        await fs.ensureDir(sourceDir);
-        await fs.emptyDir(sourceDir);
         await fs.ensureDir(cloneTempDir);
 
         try {
@@ -1597,6 +1595,8 @@ ${this.cmdFrom(startCmd)}
             cloneTempDir,
             gitOptions.subdir
           );
+          await fs.ensureDir(sourceDir);
+          await fs.emptyDir(sourceDir);
           await fs.copy(clonedPath, sourceDir, { overwrite: true, dereference: false });
           await this.stripSymlinksRecursive(sourceDir);
           emitLog('> Repository cloned successfully!');
