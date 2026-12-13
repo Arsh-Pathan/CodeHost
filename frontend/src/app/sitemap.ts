@@ -1,63 +1,46 @@
 import { MetadataRoute } from 'next';
 
+const LAST_MODIFIED = new Date('2026-12-13T00:00:00.000Z');
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://code-host.online';
-  const now = new Date();
 
   return [
     {
       url: `${baseUrl}`,
-      lastModified: now,
+      lastModified: LAST_MODIFIED,
       changeFrequency: 'daily',
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/signup`,
-      lastModified: now,
+      url: `${baseUrl}/docs`,
+      lastModified: LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/login`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.7,
+      url: `${baseUrl}/status`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: 'daily',
+      priority: 0.8,
     },
     {
-      url: `${baseUrl}/docs`,
-      lastModified: now,
+      url: `${baseUrl}/signup`,
+      lastModified: LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: now,
+      lastModified: LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.4,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: now,
+      lastModified: LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/status`,
-      lastModified: now,
-      changeFrequency: 'always',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/llms.txt`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/llms-full.txt`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.8,
     },
   ];
 }

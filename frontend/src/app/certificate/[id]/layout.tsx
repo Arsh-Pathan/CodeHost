@@ -39,7 +39,9 @@ export async function generateMetadata({ params: paramsPromise }: { params: Prom
   return {
     title: shareTitle,
     description: shareDesc,
-    ...(cert ? {} : { robots: { index: false, follow: false } }),
+    ...(cert
+      ? { alternates: { canonical: `https://code-host.online/certificate/${encodeURIComponent(certId)}` } }
+      : { robots: { index: false, follow: false } }),
     openGraph: {
       title: shareTitle,
       description: shareDesc,

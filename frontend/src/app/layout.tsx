@@ -26,6 +26,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://code-host.online"),
+  alternates: {
+    canonical: "https://code-host.online",
+  },
   title: {
     default: "CodeHost | The Simplest Cloud Platform for Developers & Students",
     template: "%s | CodeHost",

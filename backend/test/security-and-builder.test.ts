@@ -226,3 +226,226 @@ test('resolveVerifiedOrderGrant blocks cross-user claims and derives grants stri
   assert.equal(amountFallback.isHackathon, false);
   assert.equal(amountFallback.creditsToAdd, 100);
 });
+
+test('BuilderService supports full-stack Python monorepo (novai pattern) without leaking NODE_ENV into frontend builder', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'README.md'), '# NOVA AI\n');
+    await fs.ensureDir(path.join(dir, 'frontend'));
+    await fs.writeJson(path.join(dir, 'frontend', 'package.json'), {
+      name: 'nova-ai-frontend',
+      scripts: { build: 'vite build' },
+      dependencies: { react: '^18.3.1' },
+      devDependencies: { vite: '^5.4.10' },
+    });
+    await fs.ensureDir(path.join(dir, 'backend', 'app'));
+    await fs.writeFile(path.join(dir, 'backend', 'requirements.txt'), 'fastapi>=0.115.0\nuvicorn>=0.32.0\n');
+    await fs.writeFile(path.join(dir, 'backend', 'app', 'main.py'), 'from fastapi import FastAPI\napp = FastAPI()\n');
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {
+      envVars: { NODE_ENV: 'production', GEMINI_API_KEY: 'gk_secret' },
+    });
+
+    assert.match(df, /FROM node:20-alpine AS frontend-builder/);
+    assert.ok(df.includes('["frontend/package.json","./"]'));
+    assert.ok(df.includes('npm run build'));
+    assert.ok(df.includes('COPY --from=frontend-builder /frontend_out /usr/share/nginx/html'));
+    assert.ok(df.includes('proxy_pass http://127.0.0.1:8000;'));
+    assert.ok(df.includes('uvicorn app.main:app --host 127.0.0.1 --port 8000'));
+    assert.ok(df.includes("exec nginx -g 'daemon off;'"));
+    assert.ok(df.includes('EXPOSE 80'));
+
+    const runtimeSplit = df.split(/FROM python:3\.11-slim/i);
+    assert.equal(runtimeSplit.length, 2);
+    assert.equal(runtimeSplit[0].includes('ENV NODE_ENV='), false, 'frontend-builder must not receive NODE_ENV=production');
+    assert.ok(runtimeSplit[0].includes('ENV GEMINI_API_KEY="gk_secret"'));
+    assert.ok(runtimeSplit[1].includes('ENV NODE_ENV="production"'));
+    assert.ok(runtimeSplit[1].includes('ENV GEMINI_API_KEY="gk_secret"'));
+  });
+});
+
+test('BuilderService supports full-stack Node monorepo (client Vite + server Express)', async () => {
+  await withTempDir(async (dir) => {
+    await fs.ensureDir(path.join(dir, 'client'));
+    await fs.writeJson(path.join(dir, 'client', 'package.json'), {
+      scripts: { build: 'vite build' },
+      devDependencies: { vite: '^5.0.0' },
+    });
+    await fs.ensureDir(path.join(dir, 'server'));
+    await fs.writeJson(path.join(dir, 'server', 'package.json'), {
+      scripts: { start: 'node index.js' },
+      dependencies: { express: '^4.21.0' },
+    });
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('AS frontend-builder'));
+    assert.ok(df.includes('["client/package.json","./"]'));
+    assert.ok(df.includes('["server/package.json","./"]'));
+    assert.ok(df.includes('proxy_pass http://127.0.0.1:3000;'));
+    assert.ok(df.includes('PORT=3000 HOST=127.0.0.1 npm start'));
+    assert.ok(df.includes("exec nginx -g 'daemon off;'"));
+    assert.ok(df.includes('EXPOSE 80'));
+  });
+});
+
+test('BuilderService detects single nested app folder and prefixes COPY paths', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'README.md'), '# Wrapper repo\n');
+    await fs.ensureDir(path.join(dir, 'MyApp-main'));
+    await fs.writeJson(path.join(dir, 'MyApp-main', 'package.json'), {
+      scripts: { build: 'vite build' },
+      devDependencies: { vite: '^5.4.0' },
+    });
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('COPY MyApp-main/package*.json MyApp-main/yarn.lock* MyApp-main/pnpm-lock.yaml* ./'));
+    assert.ok(df.includes('COPY MyApp-main/. .'));
+    assert.ok(df.includes('COPY --from=builder /app/dist /usr/share/nginx/html'));
+    assert.ok(df.includes('chmod -R a+rX /usr/share/nginx/html'));
+  });
+});
+
+test('BuilderService resolves nested static index.html directories and enforces readable permissions', async () => {
+  for (const nestedRel of [
+    'public',
+    'FreeDomains-main',
+    'Kelly-Leahy-Landscaping-main/public',
+    'app/static',
+  ]) {
+    await withTempDir(async (dir) => {
+      await fs.writeFile(path.join(dir, 'README.md'), '# Docs\n');
+      await fs.ensureDir(path.join(dir, nestedRel));
+      await fs.writeFile(path.join(dir, nestedRel, 'index.html'), '<h1>Nested Site</h1>');
+
+      const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+      assert.ok(
+        df.includes(`COPY ["${nestedRel}/.","/usr/share/nginx/html"]`),
+        `Expected Dockerfile to copy from ${nestedRel}/., got:\n${df}`
+      );
+      assert.ok(df.includes('chmod -R a+rX /usr/share/nginx/html'));
+    });
+  }
+});
+
+test('BuilderService handles case-sensitive Index.html and single root HTML entry files', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'Index.html'), '<h1>Capitalized Index</h1>');
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('index Index.html index.html index.htm;'));
+    assert.ok(df.includes('chmod -R a+rX /usr/share/nginx/html'));
+  });
+
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'landing.html'), '<h1>Landing Page</h1>');
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('index landing.html index.html index.htm;'));
+    assert.ok(df.includes('chmod -R a+rX /usr/share/nginx/html'));
+  });
+});
+
+test('BuilderService resolves FastAPI app/main.py entry at root', async () => {
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'requirements.txt'), 'fastapi==0.115.0\nuvicorn==0.32.0\n');
+    await fs.ensureDir(path.join(dir, 'app'));
+    await fs.writeFile(path.join(dir, 'app', 'main.py'), 'from fastapi import FastAPI\napp = FastAPI()\n');
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('uvicorn app.main:app --host 0.0.0.0 --port 8000'));
+  });
+});
+
+test('BuilderService ignores legacy 3-line static Dockerfiles without header while preserving custom user Dockerfiles', async () => {
+  const legacyDf = 'FROM nginx:alpine\nCOPY . /usr/share/nginx/html\nEXPOSE 80\n';
+  const legacyWithEnvDf = 'FROM nginx:alpine\nENV PORT="80"\nCOPY . /usr/share/nginx/html\nEXPOSE 80\n';
+  assert.equal(BuilderService.isAutoGeneratedDockerfile(legacyDf), true);
+  assert.equal(BuilderService.isAutoGeneratedDockerfile(legacyWithEnvDf), true);
+
+  // 1. Nested Node app wrapped alongside legacy static Dockerfile re-detects as Node.js
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'Dockerfile'), legacyDf);
+    await fs.ensureDir(path.join(dir, 'CODEVERSE_3.0'));
+    await fs.writeJson(path.join(dir, 'CODEVERSE_3.0', 'package.json'), {
+      name: 'codeverse',
+      scripts: { start: 'node server.js' },
+      dependencies: { express: '^4.21.0' },
+    });
+    await fs.writeFile(path.join(dir, 'CODEVERSE_3.0', 'server.js'), 'console.log("ok");');
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.startsWith(CODEHOST_DOCKERFILE_HEADER));
+    assert.ok(df.includes('FROM node:20-alpine'));
+    assert.ok(df.includes('COPY CODEVERSE_3.0/. .'));
+  });
+
+  // 2. Empty/JSON-only directory with legacy static Dockerfile upgrades to hardened static Nginx
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'Dockerfile'), legacyWithEnvDf);
+    await fs.writeJson(path.join(dir, 'Chata.json'), { ok: true });
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.startsWith(CODEHOST_DOCKERFILE_HEADER));
+    assert.ok(df.includes('rm -rf /usr/share/nginx/html/*'));
+    assert.ok(df.includes('_codehost_fallback.html'));
+    assert.ok(df.includes('_codehost_error.html'));
+    assert.ok(df.includes('error_page 500 502 503 504 /_codehost_error.html;'));
+  });
+
+  // 3. Genuine user-authored nginx:alpine Dockerfile with extra RUN instructions must still be preserved
+  await withTempDir(async (dir) => {
+    const customNginxDf = 'FROM nginx:alpine\nRUN apk add --no-cache curl\nCOPY . /usr/share/nginx/html\nEXPOSE 80\n';
+    assert.equal(BuilderService.isAutoGeneratedDockerfile(customNginxDf), false);
+    await fs.writeFile(path.join(dir, 'Dockerfile'), customNginxDf);
+    await fs.writeFile(path.join(dir, 'index.html'), '<h1>Custom</h1>');
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.equal(df.startsWith(CODEHOST_DOCKERFILE_HEADER), false);
+    assert.ok(df.includes('RUN apk add --no-cache curl'));
+  });
+});
+
+test('BuilderService embeds branded noindex fallback and 50x error pages into static, SPA, and monorepo Nginx images', async () => {
+  const decodeBase64Matches = (df: string): string[] => {
+    const matches = [...df.matchAll(/echo '([A-Za-z0-9+/=]+)' \| base64 -d/g)];
+    return matches.map((m) => Buffer.from(m[1], 'base64').toString('utf8'));
+  };
+
+  // Static site
+  await withTempDir(async (dir) => {
+    await fs.writeFile(path.join(dir, 'index.html'), '<h1>Hello</h1>');
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('error_page 500 502 503 504 /_codehost_error.html;'));
+    const pages = decodeBase64Matches(df);
+    assert.equal(pages.length, 2);
+    for (const html of pages) {
+      assert.ok(html.includes('<meta name="robots" content="noindex, nofollow"/>'));
+    }
+    assert.ok(pages[0].includes('Your server is live'));
+    assert.ok(pages[1].includes('Something went wrong on this'));
+  });
+
+  // Vite SPA
+  await withTempDir(async (dir) => {
+    await fs.writeJson(path.join(dir, 'package.json'), {
+      devDependencies: { vite: '^5.0.0' },
+      scripts: { build: 'vite build' },
+    });
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('_codehost_fallback.html'));
+    assert.ok(df.includes('error_page 500 502 503 504 /_codehost_error.html;'));
+    assert.equal(decodeBase64Matches(df).length, 2);
+  });
+
+  // Python monorepo
+  await withTempDir(async (dir) => {
+    await fs.ensureDir(path.join(dir, 'frontend'));
+    await fs.writeFile(path.join(dir, 'frontend', 'index.html'), '<h1>App</h1>');
+    await fs.ensureDir(path.join(dir, 'backend'));
+    await fs.writeFile(path.join(dir, 'backend', 'requirements.txt'), 'fastapi\nuvicorn\n');
+    await fs.writeFile(path.join(dir, 'backend', 'main.py'), 'from fastapi import FastAPI\napp = FastAPI()\n');
+
+    const df = await BuilderService.detectAndGenerateDockerfile(dir, {});
+    assert.ok(df.includes('rm -rf /usr/share/nginx/html/*'));
+    assert.ok(df.includes('error_page 403 404 /_codehost_fallback.html;'));
+    assert.ok(df.includes('error_page 500 502 503 504 /_codehost_error.html;'));
+    assert.equal(decodeBase64Matches(df).length, 2);
+  });
+});
