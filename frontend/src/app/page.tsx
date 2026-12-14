@@ -25,11 +25,8 @@ import {
   FileCode,
   Copy
 } from 'lucide-react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getApiUrl } from '@/lib/api';
 import { useHasAuthToken } from '@/lib/client-hooks';
-import { LoadingScreen } from '@/components/LoadingScreen';
 import { MobileFloatingIsland } from '@/components/MobileFloatingIsland';
 import { DeployFlowMockup, CodeEditorMockup } from '@/components/HeroDemoMockup';
 import HomeMcpPromptCard from '@/components/HomeMcpPromptCard';
@@ -60,25 +57,10 @@ import {
   DockerIcon
 } from '@/components/TechIcons';
 
-gsap.registerPlugin(ScrollTrigger);
-
 const TechSymbol = ({ children, className, style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) => (
   <div className={`absolute select-none pointer-events-none text-slate-200/40 font-mono text-4xl font-bold floating-symbol ${className}`} style={style}>
     {children}
   </div>
-);
-
-const SplitText = ({ text, className }: { text: string; className?: string }) => (
-  <>
-    {text.split("").map((char, i) => (
-      <span
-        key={i}
-        className={`hero-letter inline-block ${className || ""}`}
-      >
-        {char === " " ? "\u00A0" : char}
-      </span>
-    ))}
-  </>
 );
 
 const STARTER_TEMPLATES = [
@@ -443,7 +425,6 @@ export default function Home() {
   };
 
   const pageRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
 
   const selectedTpl = STARTER_TEMPLATES.find(t => t.id === selectedTplId) || STARTER_TEMPLATES[0];
   const filteredTemplates = tplCategory === 'all' ? STARTER_TEMPLATES : STARTER_TEMPLATES.filter(t => t.category === tplCategory);
@@ -462,504 +443,99 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const mm = gsap.matchMedia();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        // 1. Global Scroll Progress Hairline
-        gsap.to(".scroll-progress-bar", {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: pageRef.current,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.15,
-          },
-        });
+    const root = pageRef.current;
+    if (!root) return;
 
-        // 2. Hero Entrance + Scroll-Driven Scatter & Illustration Parallax
-        gsap.from(".hero-badge", {
-          y: 16,
-          opacity: 0,
-          duration: 0.7,
-          delay: 0.1,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".hero-subtext", {
-          y: 28,
-          opacity: 0,
-          duration: 0.9,
-          delay: 0.25,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".hero-btns", {
-          y: 22,
-          opacity: 0,
-          duration: 0.9,
-          delay: 0.4,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".hero-visual", {
-          y: 30,
-          scale: 0.96,
-          opacity: 0,
-          duration: 1,
-          delay: 0.25,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.to(".hero-visual", {
-          y: -44,
-          scale: 0.97,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-
-        document.querySelectorAll(".hero-letter").forEach((letter) => {
-          const randX = gsap.utils.random(-200, 200);
-          const randY = gsap.utils.random(-150, 150);
-          const randRotate = gsap.utils.random(-90, 90);
-
-          gsap.to(letter, {
-            x: randX,
-            y: randY,
-            rotation: randRotate,
-            opacity: 0,
-            ease: "power2.in",
-            scrollTrigger: {
-              trigger: ".hero-title",
-              start: "top 20%",
-              end: "bottom -20%",
-              scrub: 1,
-            },
-          });
-        });
-
-        // 3. Metrics Bar Counters
-        gsap.from(".gsap-metric", {
-          scrollTrigger: {
-            trigger: ".gsap-metrics-section",
-            start: "top 90%",
-            once: true,
-          },
-          y: 24,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        // 4. 3-Step Flow + Showcase Mockups
-        gsap.from(".gsap-steps-heading", {
-          scrollTrigger: {
-            trigger: ".gsap-steps-heading",
-            start: "top 88%",
-            once: true,
-          },
-          y: 28,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".gsap-steps-grid > div", {
-          scrollTrigger: {
-            trigger: ".gsap-steps-grid",
-            start: "top 85%",
-            once: true,
-          },
-          y: 38,
-          scale: 0.98,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.12,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.utils.toArray<HTMLElement>(".gsap-showcase-row").forEach((row) => {
-          const children = row.children;
-          if (children.length >= 2) {
-            gsap.from(children, {
-              scrollTrigger: {
-                trigger: row,
-                start: "top 84%",
-                once: true,
-              },
-              y: 34,
-              opacity: 0,
-              duration: 0.8,
-              stagger: 0.14,
-              ease: "power3.out",
-              clearProps: "transform,opacity",
-            });
-          }
-        });
-
-        gsap.utils.toArray<HTMLElement>(".gsap-showcase-parallax").forEach((el) => {
-          gsap.fromTo(
-            el,
-            { y: 18 },
-            {
-              y: -22,
-              ease: "none",
-              scrollTrigger: {
-                trigger: el,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1,
-              },
-            }
-          );
-        });
-
-        // 5. Starter Templates Marketplace
-        gsap.from(".gsap-templates-heading", {
-          scrollTrigger: {
-            trigger: ".gsap-templates-heading",
-            start: "top 88%",
-            once: true,
-          },
-          y: 28,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".gsap-tpl-grid > div", {
-          scrollTrigger: {
-            trigger: ".gsap-tpl-grid",
-            start: "top 85%",
-            once: true,
-          },
-          y: 28,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.06,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".gsap-tpl-preview", {
-          scrollTrigger: {
-            trigger: ".gsap-tpl-preview",
-            start: "top 85%",
-            once: true,
-          },
-          y: 36,
-          scale: 0.97,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        // 6. Core Platform Bento Grid (Cards 01-04)
-        gsap.from(".gsap-bento-heading", {
-          scrollTrigger: {
-            trigger: ".gsap-bento-heading",
-            start: "top 88%",
-            once: true,
-          },
-          y: 28,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".gsap-bento-grid > div", {
-          scrollTrigger: {
-            trigger: ".gsap-bento-grid",
-            start: "top 84%",
-            once: true,
-          },
-          y: 40,
-          scale: 0.98,
-          opacity: 0,
-          duration: 0.75,
-          stagger: 0.1,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        // 7. Universal Compatibility Stacks Marquee
-        gsap.from(".gsap-stacks-section", {
-          scrollTrigger: {
-            trigger: ".gsap-stacks-section",
-            start: "top 85%",
-            once: true,
-          },
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        // 8. Market Comparison Cards (preserve lg:-translate-y-2 via opacity clear only)
-        gsap.from(".gsap-compare-heading", {
-          scrollTrigger: {
-            trigger: ".gsap-compare-heading",
-            start: "top 88%",
-            once: true,
-          },
-          y: 28,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".gsap-compare-grid > div", {
-          scrollTrigger: {
-            trigger: ".gsap-compare-grid",
-            start: "top 84%",
-            once: true,
-          },
-          y: 38,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.09,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        // 9. Infrastructure Capabilities
-        gsap.from(".features-heading", {
-          scrollTrigger: {
-            trigger: ".features-heading",
-            start: "top 88%",
-            once: true,
-          },
-          y: 28,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".feature-card", {
-          scrollTrigger: {
-            trigger: ".features-section",
-            start: "top 82%",
-            once: true,
-          },
-          y: 36,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.07,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        // 10. Pricing & Hackathon Pass
-        gsap.from(".pricing-heading", {
-          scrollTrigger: {
-            trigger: ".pricing-heading",
-            start: "top 88%",
-            once: true,
-          },
-          y: 28,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".pricing-card", {
-          scrollTrigger: {
-            trigger: ".pricing-card",
-            start: "top 85%",
-            once: true,
-          },
-          y: 38,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.09,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from("#hackathon", {
-          scrollTrigger: {
-            trigger: "#hackathon",
-            start: "top 88%",
-            once: true,
-          },
-          y: 30,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        // 11. FAQ Items
-        gsap.from(".gsap-faq-list > div", {
-          scrollTrigger: {
-            trigger: ".gsap-faq-list",
-            start: "top 86%",
-            once: true,
-          },
-          y: 22,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.05,
-          ease: "power2.out",
-          clearProps: "transform,opacity",
-        });
-
-        // 12. Trustpilot, Launch CTA + Illustration Parallax, Contact Us, Footer
-        gsap.from(".gsap-reviews-card", {
-          scrollTrigger: {
-            trigger: ".gsap-reviews-card",
-            start: "top 88%",
-            once: true,
-          },
-          y: 28,
-          opacity: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".gsap-launch-card", {
-          scrollTrigger: {
-            trigger: ".gsap-launch-card",
-            start: "top 86%",
-            once: true,
-          },
-          y: 32,
-          scale: 0.985,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.fromTo(
-          ".gsap-launch-visual",
-          { y: 18 },
-          {
-            y: -18,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".gsap-launch-card",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          }
-        );
-
-        gsap.from("#contact > div > div", {
-          scrollTrigger: {
-            trigger: "#contact",
-            start: "top 86%",
-            once: true,
-          },
-          y: 32,
-          opacity: 0,
-          duration: 0.75,
-          stagger: 0.12,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        gsap.from(".footer-content", {
-          scrollTrigger: {
-            trigger: ".footer-content",
-            start: "top 92%",
-            once: true,
-          },
-          y: 20,
-          opacity: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-
-        // Ambient Hero floating tech symbols
-        gsap.to(".floating-symbol", {
-          y: "random(-30, 30)",
-          x: "random(-20, 20)",
-          rotation: "random(-15, 15)",
-          duration: "random(3, 5)",
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          stagger: {
-            amount: 2,
-            from: "random",
-          },
-        });
-      }, pageRef);
-
-      let rafId: number | null = null;
-      const onMouseMove = (e: MouseEvent) => {
-        if (rafId) return;
-        rafId = window.requestAnimationFrame(() => {
-          const { clientX, clientY } = e;
-          const xPos = clientX / window.innerWidth - 0.5;
-          const yPos = clientY / window.innerHeight - 0.5;
-          gsap.to(".floating-symbol", {
-            xPercent: xPos * 15,
-            yPercent: yPos * 15,
-            duration: 0.8,
-            ease: "power2.out",
-            stagger: 0.01,
-          });
+    // 1. Scroll progress bar fallback only when CSS scroll() timeline is unsupported
+    let cleanupScrollFallback: (() => void) | null = null;
+    if (!CSS.supports("animation-timeline: scroll()")) {
+      const progressEl = root.querySelector<HTMLElement>(".scroll-progress-bar");
+      if (progressEl) {
+        let rafId: number | null = null;
+        const updateProgress = () => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+          progressEl.style.transform = `scaleX(${pct})`;
           rafId = null;
-        });
-      };
-      window.addEventListener("mousemove", onMouseMove, { passive: true });
-      const idleWin = window as Window & {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
-      };
-      let idleId: number | null = null;
-      let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
-      if (typeof idleWin.requestIdleCallback === "function") {
-        idleId = idleWin.requestIdleCallback(() => ScrollTrigger.refresh(), { timeout: 600 });
-      } else {
-        fallbackTimer = setTimeout(() => ScrollTrigger.refresh(), 50);
+        };
+        const onScroll = () => {
+          if (rafId !== null) return;
+          rafId = window.requestAnimationFrame(updateProgress);
+        };
+        updateProgress();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        cleanupScrollFallback = () => {
+          window.removeEventListener("scroll", onScroll);
+          if (rafId !== null) window.cancelAnimationFrame(rafId);
+        };
       }
+    }
 
-      return () => {
-        window.removeEventListener("mousemove", onMouseMove);
-        if (idleId !== null && typeof idleWin.cancelIdleCallback === "function") {
-          idleWin.cancelIdleCallback(idleId);
+    // 2. Single eager IntersectionObserver for smooth scroll-triggered reveals
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("ch-reveal-in");
+            observer.unobserve(entry.target);
+          }
         }
-        if (fallbackTimer !== null) clearTimeout(fallbackTimer);
-        if (rafId) window.cancelAnimationFrame(rafId);
-        ctx.revert();
-      };
-    });
+      },
+      { threshold: 0.01, rootMargin: "0px 0px 90px 0px" }
+    );
 
-    return () => mm.revert();
+    const revealGroups = [
+      ".gsap-metric",
+      ".gsap-steps-heading",
+      ".gsap-steps-grid > div",
+      ".gsap-showcase-row > *",
+      ".gsap-templates-heading",
+      ".gsap-tpl-grid > div",
+      ".gsap-tpl-preview",
+      ".gsap-bento-heading",
+      ".gsap-bento-grid > div",
+      ".gsap-stacks-section",
+      ".gsap-compare-heading",
+      ".gsap-compare-grid > div",
+      ".features-heading",
+      ".feature-card",
+      ".pricing-heading",
+      ".pricing-card",
+      "#hackathon",
+      ".gsap-faq-list > div",
+      ".gsap-reviews-card",
+      ".gsap-launch-card",
+      "#contact > div > div",
+      ".footer-content",
+    ];
+
+    const viewportThreshold = window.innerHeight + 90;
+    for (const selector of revealGroups) {
+      const nodes = root.querySelectorAll<HTMLElement>(selector);
+      nodes.forEach((el, idx) => {
+        if (el.getBoundingClientRect().top <= viewportThreshold) {
+          return;
+        }
+        el.style.setProperty("--ch-delay", `${Math.min(idx * 40, 160)}ms`);
+        el.classList.add("ch-reveal");
+        observer.observe(el);
+      });
+    }
+
+    return () => {
+      observer.disconnect();
+      cleanupScrollFallback?.();
+    };
   }, []);
 
    return (
      <div ref={pageRef} className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-clip">
        {/* Fixed Scroll Progress Bar */}
-       <div className="scroll-progress-bar fixed top-0 left-0 right-0 h-[2.5px] bg-[#0052FF] origin-left scale-x-0 z-[60] pointer-events-none" />
-       <LoadingScreen />
+       <div aria-hidden="true" className="scroll-progress-bar fixed top-0 left-0 right-0 h-[2.5px] bg-[#0052FF] z-[60] pointer-events-none" />
 
        <div className="hidden xl:block absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <TechSymbol className="top-[14%] left-[4%] text-[#FF6B6B]/15" style={{ fontSize: '96px' }}>{"{"}</TechSymbol>
@@ -976,7 +552,7 @@ export default function Home() {
 
       {/* Hero Section */}
       <main>
-      <header id="hero" ref={heroRef} className="relative pt-28 sm:pt-36 md:pt-40 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
+      <header id="hero" className="relative pt-28 sm:pt-36 md:pt-40 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
             <Link
@@ -989,8 +565,8 @@ export default function Home() {
             </Link>
 
             <h1 className="hero-title text-4xl sm:text-6xl xl:text-7xl font-black tracking-tightest leading-[1.03] mb-6 text-[#0A0B0F]">
-              <span className="block"><SplitText text="Cloud, Made" /></span>
-              <span className="block"><SplitText text="Simple" className="text-brand-gradient" /></span>
+              <span className="block">Cloud, Made</span>
+              <span className="block text-brand-gradient">Simple</span>
             </h1>
 
             <p className="hero-subtext text-base sm:text-lg text-slate-500 font-medium max-w-xl mb-8">
