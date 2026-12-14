@@ -267,47 +267,53 @@ export class BuilderService {
     sourceDir: string,
     dockerfileOverride?: string | null
   ): Promise<void> {
-    const policyMessage =
-      'Policy Violation: Hosting proxy servers, VPNs, traffic tunneling services, or cryptocurrency miners is prohibited under CodeHost Terms of Service (Section 4).';
+    const buildPolicyMessage = (label: string) =>
+      `Policy Violation [${label}]: Hosting proxy servers, VPNs, traffic tunneling services, or cryptocurrency miners is prohibited under CodeHost Terms of Service (Section 4).`;
 
-    const rules: Array<{ name: string; pattern: RegExp }> = [
+    const rules: Array<{ name: string; label: string; pattern: RegExp }> = [
       {
         name: 'proxy-binary-or-image',
+        label: 'Proxy / VPN Binary or Image',
         pattern:
           /(?:\b(?:XTLS\/Xray-core|v2fly\/v2ray-core|SagerNet\/sing-box|Xray-linux-(?:64|arm64)|raturaj\/)|(?:\/usr\/local\/bin\/xray|\/opt\/core\/xray|\/app\/xray)\b)/i,
       },
       {
         name: 'proxy-runner-cli',
+        label: 'Proxy Runner CLI (Xray / V2Ray / Sing-box)',
         pattern: /\b(xray|v2ray|sing-box)\s+(run\s+)?-c(onfig)?\b/i,
       },
       {
         name: 'proxy-protocol-config',
+        label: 'Proxy Protocol Config (VLESS / VMess / Trojan / Shadowsocks)',
         pattern: /["']?protocol["']?\s*:\s*["'](vless|vmess|trojan|shadowsocks)["']/i,
       },
       {
         name: 'proxy-transport-banner',
+        label: 'Proxy / Tunnel Transport Signature',
         pattern: /\b(VLESS\+WS|VLESS-WS|VLESS\+XHTTP|Telegram SOCKS5 proxy|MTProto.{0,40}VLESS)\b/i,
       },
       {
         name: 'disguised-tunnel',
+        label: 'Disguised Reverse Tunnel',
         pattern: /\b(cloudflared|svc-helper)\s+tunnel\b/i,
       },
       {
         name: 'crypto-miner',
+        label: 'Cryptocurrency Miner',
         pattern: /\b(xmrig|stratum\+(tcp|ssl):\/\/|moneroocean|hashvault\.pro|minexmr|coinhive)\b/i,
       },
     ];
 
-    const inspectText = (label: string, text: string) => {
+    const inspectText = (fileLabel: string, text: string) => {
       for (const rule of rules) {
         if (rule.pattern.test(text)) {
-          logger.warn({ file: label, rule: rule.name }, 'Blocked prohibited workload during build scan');
-          throw new Error(policyMessage);
+          logger.warn({ file: fileLabel, rule: rule.name }, 'Blocked prohibited workload during build scan');
+          throw new Error(buildPolicyMessage(rule.label));
         }
       }
       if (/websocket/i.test(text) && text.includes('.Dial("tcp"') && text.includes('.Dial("udp"')) {
-        logger.warn({ file: label, rule: 'ws-raw-tcp-udp-relay' }, 'Blocked prohibited workload during build scan');
-        throw new Error(policyMessage);
+        logger.warn({ file: fileLabel, rule: 'ws-raw-tcp-udp-relay' }, 'Blocked prohibited workload during build scan');
+        throw new Error(buildPolicyMessage('Raw TCP/UDP WebSocket Relay'));
       }
     };
 
@@ -1802,7 +1808,19 @@ ${this.cmdFrom(startCmd)}
       logger.info(`Successfully built image ${imageName}`);
       return imageName;
     } catch (error: any) {
-      emitLog(`> Something went wrong: ${error.message || 'Unknown error'}`);
+      const msg = String(error?.message || '');
+      if (msg.startsWith('Policy Violation')) {
+        const sigMatch = msg.match(/^Policy Violation \[([^\]]+)\]:/i);
+        const signature = sigMatch ? sigMatch[1] : 'Prohibited Proxy / Tunnel / Miner Workload';
+        emitLog('[CODEHOST SHIELD] ──────────────────────────────────────────────');
+        emitLog('[CODEHOST SHIELD] DEPLOYMENT INTERCEPTED — NICE TRY.');
+        emitLog(`[CODEHOST SHIELD] Signature : ${signature}`);
+        emitLog('[CODEHOST SHIELD] Policy    : CodeHost Terms of Service (Section 4)');
+        emitLog('[CODEHOST SHIELD] Action    : Build aborted before container launch.');
+        emitLog('[CODEHOST SHIELD] ──────────────────────────────────────────────');
+      } else {
+        emitLog(`> Something went wrong: ${msg || 'Unknown error'}`);
+      }
       logger.error(`Build failed for deployment ${deploymentId}`, error);
       await prisma.deployment.update({
         where: { id: deploymentId },

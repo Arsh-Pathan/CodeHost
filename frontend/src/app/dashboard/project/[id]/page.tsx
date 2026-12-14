@@ -36,7 +36,8 @@ import {
   Eye,
   EyeOff,
   Plus,
-  AlertTriangle
+  AlertTriangle,
+  ShieldAlert
 } from 'lucide-react';
 import { io } from 'socket.io-client';
 import PanelLayout from '@/components/PanelLayout';
@@ -110,6 +111,9 @@ function cleanLog(raw: string): string {
 }
 
 function getLogColor(line: string): string {
+  if (line.startsWith('[CODEHOST SHIELD]') || line.includes('Policy Violation')) {
+    return 'text-rose-400 font-semibold';
+  }
   if (line.startsWith('Missing file:')) {
     return 'text-amber-400';
   }
@@ -137,6 +141,31 @@ function getLogColor(line: string): string {
     return 'text-cyan-400';
   }
   return 'text-slate-300';
+}
+
+function extractPolicyIntercept(entries: LogEntry[]): { id: number; signature: string } | null {
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const entry = entries[i];
+    if (!entry.message.includes('[CODEHOST SHIELD]') && !entry.message.includes('Policy Violation')) {
+      continue;
+    }
+    let signature = 'Proxy / VPN / Tunnel / Miner Workload';
+    for (let j = i; j >= Math.max(0, i - 6); j--) {
+      const msg = entries[j].message;
+      const shieldMatch = msg.match(/\[CODEHOST SHIELD\]\s*Signature\s*:\s*(.+)$/i);
+      if (shieldMatch) {
+        signature = shieldMatch[1].trim();
+        break;
+      }
+      const errMatch = msg.match(/Policy Violation\s*\[([^\]]+)\]:/i);
+      if (errMatch) {
+        signature = errMatch[1].trim();
+        break;
+      }
+    }
+    return { id: entry.id, signature };
+  }
+  return null;
 }
 
 interface Project {
@@ -283,6 +312,8 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [unseenCount, setUnseenCount] = useState(0);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [dismissedInterceptId, setDismissedInterceptId] = useState<number | null>(null);
+  const policyIntercept = extractPolicyIntercept(logs);
 
   const [stats, setStats] = useState<{cpu: number; memory: {usage: number; limit: number; percent: number}} | null>(null);
   const [socketStatus, setSocketStatus] = useState<'connected' | 'reconnecting' | 'offline'>('offline');
@@ -1069,7 +1100,7 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                     <div className="flex items-center space-x-2">
                        <button
                          type="button"
-                         onClick={() => { setLogs([]); setUnseenCount(0); }}
+                         onClick={() => { setLogs([]); setUnseenCount(0); setDismissedInterceptId(null); }}
                          className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 border border-neutral-800 px-2 py-1 rounded hover:border-neutral-600 transition-colors cursor-pointer"
                        >
                          Clear
@@ -1122,6 +1153,76 @@ export default function ProjectDetail({ params: paramsPromise }: { params: Promi
                           </span>
                         </div>
                       ))
+                    )}
+
+                    {policyIntercept && policyIntercept.id !== dismissedInterceptId && (
+                      <div className="mt-4 rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/75 via-neutral-950 to-black p-5 shadow-[0_0_32px_rgba(244,63,94,0.16)] relative overflow-hidden">
+                        <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center shrink-0">
+                              <ShieldAlert className="w-4.5 h-4.5 text-rose-400" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
+                              <span className="text-[10px] font-black tracking-[0.18em] uppercase text-rose-400">
+                                CODEHOST SHIELD // DEPLOYMENT INTERCEPTED
+                              </span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setDismissedInterceptId(policyIntercept.id)}
+                            aria-label="Dismiss security intercept notice"
+                            className="text-slate-500 hover:text-slate-200 transition-colors cursor-pointer p-1"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+
+                        <h4 className="mt-3 text-base font-black text-white tracking-tight">
+                          Nice try. Build blocked by CodeHost Shield.
+                        </h4>
+                        <p className="mt-1 text-xs text-slate-400 leading-relaxed font-sans">
+                          Our pre-build security scanner detected a prohibited workload and aborted this deployment before container launch.
+                        </p>
+
+                        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <div className="rounded-xl bg-black/60 border border-rose-500/20 px-3 py-2">
+                            <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500">SIGNATURE</div>
+                            <div className="mt-0.5 text-[11px] font-semibold text-rose-300 truncate" title={policyIntercept.signature}>
+                              {policyIntercept.signature}
+                            </div>
+                          </div>
+                          <div className="rounded-xl bg-black/60 border border-rose-500/20 px-3 py-2">
+                            <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500">ENFORCEMENT</div>
+                            <div className="mt-0.5 text-[11px] font-semibold text-slate-200">
+                              BLOCKED PRE-BUILD
+                            </div>
+                          </div>
+                          <div className="rounded-xl bg-black/60 border border-rose-500/20 px-3 py-2">
+                            <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500">POLICY</div>
+                            <div className="mt-0.5 text-[11px] font-semibold text-slate-200">
+                              Terms of Service §4
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 font-sans">
+                          <span className="text-[11px] text-slate-500">
+                            Deploy a web app, API, portfolio, or student project — proxies, VPNs, tunnels &amp; miners are automatically rejected.
+                          </span>
+                          <a
+                            href="/terms"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400 hover:text-rose-300 transition-colors shrink-0"
+                          >
+                            <span>Read Terms §4</span>
+                            <ExternalLink size={11} />
+                          </a>
+                        </div>
+                      </div>
                     )}
                   </div>
 
