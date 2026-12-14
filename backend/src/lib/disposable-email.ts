@@ -7,6 +7,13 @@ import { env } from '@codehost/config';
  */
 export const DISPOSABLE_EMAIL_DOMAINS = new Set<string>([
   // Observed abuse domains + direct aliases
+  'euploading.com',
+  'airmail.cc',
+  'dpdns.org',
+  'lelepro.my.id',
+  'dustmail.net',
+  'exdonuts.com',
+  '520141025.xyz',
   'jobkeeping.com',
   'sharklasers.com',
   'guerrillamail.com',
@@ -463,6 +470,9 @@ export function isDisposableEmail(rawEmail: string): boolean {
   if (!domain) return false;
 
   const extraBlocked = getExtraBlockedDomains();
+  if (/^\d+\.(xyz|top|cc|pw|icu|site|online|tk|ml|ga|cf|gq)$/i.test(domain)) {
+    return true;
+  }
   const parts = domain.split('.').filter(Boolean);
   for (let i = 0; i <= parts.length - 2; i++) {
     const candidate = parts.slice(i).join('.');

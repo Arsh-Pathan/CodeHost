@@ -19,6 +19,14 @@ test('isDisposableEmail blocks temp-mail domains, parent subdomains, and env ove
     'bot@sub.sharklasers.com',
     'test@MAILINATOR.COM',
     'user@yopmail.com',
+    'codehost7f3a@euploading.com',
+    'calmbrook7391@airmail.cc',
+    'farg8dbyh7@penguinsqie.dpdns.org',
+    'leinode9@520141025.xyz',
+    'user@99887766.xyz',
+    'codehost4jp4jm8k@lelepro.my.id',
+    'stellarsummit3389@dustmail.net',
+    'pitsunmud@exdonuts.com',
   ];
 
   for (const email of suspiciousEmails) {

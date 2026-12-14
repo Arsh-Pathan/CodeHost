@@ -490,3 +490,69 @@ test('BuilderService ignores invalid npm start override on static Wrangler/Node 
     assert.ok(df.includes('EXPOSE 80'));
   });
 });
+
+test('BuilderService.scanSourceForProhibitedWorkloads blocks proxy, VPN, tunnel, and miner workloads while allowing normal apps', async () => {
+  const maliciousSamples: Array<{ name: string; file: string; content: string; override?: string }> = [
+    {
+      name: 'Xray Dockerfile',
+      file: 'Dockerfile',
+      content: 'FROM alpine:3.20\nRUN curl -fsSL -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip\n',
+    },
+    {
+      name: 'VLESS server.js',
+      file: 'server.js',
+      content: 'const cfg = { inbounds: [{ protocol: "vless", port: 18080 }] };',
+    },
+    {
+      name: 'Disguised tunnel wrapper',
+      file: 'run.sh',
+      content: '/var/tmp/.cache/svc-helper tunnel --url http://127.0.0.1:3000 --no-autoupdate',
+    },
+    {
+      name: 'Telegram SOCKS5 / VLESS multiplexer',
+      file: 'tg_proxy.py',
+      content: '# Telegram SOCKS5 proxy and MTProto + VLESS multiplexer\n',
+    },
+    {
+      name: 'Go WebSocket raw TCP+UDP relay',
+      file: 'main.go',
+      content: 'import "github.com/gorilla/websocket"\nfunc a(){ d.Dial("tcp", x) }\nfunc b(){ d.Dial("udp", y) }\n',
+    },
+    {
+      name: 'Crypto miner command',
+      file: 'start.sh',
+      content: './xmrig -o stratum+tcp://pool.hashvault.pro:443',
+    },
+    {
+      name: 'Dockerfile override xray binary',
+      file: 'index.html',
+      content: '<h1>ok</h1>',
+      override: 'FROM raturaj/ej9133lz0j5e:latest\nEXPOSE 3000',
+    },
+  ];
+
+  for (const sample of maliciousSamples) {
+    await withTempDir(async (dir) => {
+      await fs.writeFile(path.join(dir, sample.file), sample.content);
+      await assert.rejects(
+        () => BuilderService.scanSourceForProhibitedWorkloads(dir, sample.override),
+        /Policy Violation/i,
+        `Expected ${sample.name} to be blocked`
+      );
+    });
+  }
+
+  // Normal web app + WebSocket chat must be allowed
+  await withTempDir(async (dir) => {
+    await fs.writeJson(path.join(dir, 'package.json'), {
+      name: 'normal-chat-app',
+      scripts: { start: 'node server.js' },
+      dependencies: { express: '^4.21.0', ws: '^8.18.0' },
+    });
+    await fs.writeFile(
+      path.join(dir, 'server.js'),
+      'const express = require("express"); const { WebSocketServer } = require("ws"); console.log("ok");'
+    );
+    await BuilderService.scanSourceForProhibitedWorkloads(dir);
+  });
+});

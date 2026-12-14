@@ -260,6 +260,100 @@ export class BuilderService {
     return cmd.replace(/[\r\n]+/g, ' ').trim();
   }
 
+  /**
+   * Scans source files and optional Dockerfile override for prohibited proxy, VPN, tunnel, or miner workloads.
+   */
+  public static async scanSourceForProhibitedWorkloads(
+    sourceDir: string,
+    dockerfileOverride?: string | null
+  ): Promise<void> {
+    const policyMessage =
+      'Policy Violation: Hosting proxy servers, VPNs, traffic tunneling services, or cryptocurrency miners is prohibited under CodeHost Terms of Service (Section 4).';
+
+    const rules: Array<{ name: string; pattern: RegExp }> = [
+      {
+        name: 'proxy-binary-or-image',
+        pattern:
+          /(?:\b(?:XTLS\/Xray-core|v2fly\/v2ray-core|SagerNet\/sing-box|Xray-linux-(?:64|arm64)|raturaj\/)|(?:\/usr\/local\/bin\/xray|\/opt\/core\/xray|\/app\/xray)\b)/i,
+      },
+      {
+        name: 'proxy-runner-cli',
+        pattern: /\b(xray|v2ray|sing-box)\s+(run\s+)?-c(onfig)?\b/i,
+      },
+      {
+        name: 'proxy-protocol-config',
+        pattern: /["']?protocol["']?\s*:\s*["'](vless|vmess|trojan|shadowsocks)["']/i,
+      },
+      {
+        name: 'proxy-transport-banner',
+        pattern: /\b(VLESS\+WS|VLESS-WS|VLESS\+XHTTP|Telegram SOCKS5 proxy|MTProto.{0,40}VLESS)\b/i,
+      },
+      {
+        name: 'disguised-tunnel',
+        pattern: /\b(cloudflared|svc-helper)\s+tunnel\b/i,
+      },
+      {
+        name: 'crypto-miner',
+        pattern: /\b(xmrig|stratum\+(tcp|ssl):\/\/|moneroocean|hashvault\.pro|minexmr|coinhive)\b/i,
+      },
+    ];
+
+    const inspectText = (label: string, text: string) => {
+      for (const rule of rules) {
+        if (rule.pattern.test(text)) {
+          logger.warn({ file: label, rule: rule.name }, 'Blocked prohibited workload during build scan');
+          throw new Error(policyMessage);
+        }
+      }
+      if (/websocket/i.test(text) && text.includes('.Dial("tcp"') && text.includes('.Dial("udp"')) {
+        logger.warn({ file: label, rule: 'ws-raw-tcp-udp-relay' }, 'Blocked prohibited workload during build scan');
+        throw new Error(policyMessage);
+      }
+    };
+
+    if (dockerfileOverride && dockerfileOverride.trim()) {
+      inspectText('Dockerfile(override)', dockerfileOverride);
+    }
+
+    const skipDirs = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.nuxt', 'vendor']);
+    const skipFiles = new Set(['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'cargo.lock', 'composer.lock']);
+    const allowedExt = new Set([
+      '.sh', '.js', '.mjs', '.cjs', '.ts', '.py', '.go', '.json', '.yml', '.yaml', '.toml', '.conf', '.ini',
+    ]);
+    let scannedCount = 0;
+
+    const walk = async (dirPath: string, depth: number) => {
+      if (depth > 4 || scannedCount >= 300) return;
+      const entries = await fs.readdir(dirPath, { withFileTypes: true }).catch((): fs.Dirent[] => []);
+      for (const entry of entries) {
+        if (scannedCount >= 300) break;
+        if (entry.isSymbolicLink()) continue;
+        const nameLower = entry.name.toLowerCase();
+        const fullPath = path.join(dirPath, entry.name);
+        if (entry.isDirectory()) {
+          if (!skipDirs.has(nameLower)) {
+            await walk(fullPath, depth + 1);
+          }
+          continue;
+        }
+        if (!entry.isFile() || skipFiles.has(nameLower)) continue;
+        const isDockerfile = nameLower === 'dockerfile' || nameLower.startsWith('dockerfile.');
+        const ext = path.extname(nameLower);
+        if (!isDockerfile && !allowedExt.has(ext)) continue;
+
+        const stat = await fs.lstat(fullPath).catch(() => null);
+        if (!stat || stat.size > 512 * 1024) continue;
+        scannedCount++;
+        const content = await fs.readFile(fullPath, 'utf8').catch(() => '');
+        if (content) {
+          inspectText(path.relative(sourceDir, fullPath).replace(/\\/g, '/'), content);
+        }
+      }
+    };
+
+    await walk(sourceDir, 1);
+  }
+
   /** Helper to wrap a start command as a safe JSON-array Docker CMD instruction */
   public static cmdFrom(startCmd: string): string {
     const clean = this.sanitizeShellLine(startCmd);
@@ -1611,6 +1705,8 @@ ${this.cmdFrom(startCmd)}
       } else {
         await this.stripSymlinksRecursive(sourceDir);
       }
+
+      await this.scanSourceForProhibitedWorkloads(sourceDir, project.dockerfileOverride);
 
       emitLog('> Determining the best way to run your app...');
       await this.detectAndGenerateDockerfile(sourceDir, project);
