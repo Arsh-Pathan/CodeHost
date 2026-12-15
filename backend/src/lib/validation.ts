@@ -78,6 +78,19 @@ export const RESERVED_PROJECT_NAMES = new Set<string>([
   'www',
 ]);
 
+export const PROHIBITED_NAME_EXACT_TOKENS = new Set<string>([
+  'xxx', 'sex', 'ass', 'cum', 'tit', 'tits', 'fuk', 'fck', 'cock', 'dick',
+  'cunt', 'slut', 'porn', 'nsfw', 'nude', 'nudes', 'boob', 'boobs', 'rape',
+  'nazi', 'isis', 'meth', 'bot', 'vpn', 'ss', 'ssr', 'v2', 'argo', 'warp',
+]);
+
+export const PROHIBITED_NAME_SUBSTRINGS = [
+  'fuck', 'shit', 'bitch', 'pussy', 'whore', 'nigger', 'nigga', 'faggot',
+  'retard', 'hitler', 'hentai', 'onlyfans', 'pornhub', 'xvideos', 'xnxx',
+  'carding', 'phish', 'nezha', 'vless', 'vmess', 'xray', 'v2ray', 'singbox',
+  'sing-box', 'shadowsocks', 'egress-test', 'warpout', 'keep-online', 'auto-keep',
+];
+
 export const RESERVED_CONTAINER_ENV_KEYS = new Set<string>([
   'CERT_NAME',
   'DEFAULT_HOST',
@@ -130,6 +143,17 @@ export function validateProjectName(rawName: unknown): ProjectNameValidationResu
       valid: false,
       normalized,
       error: `"${normalized}" is a reserved platform subdomain`,
+    };
+  }
+
+  const segments = normalized.split('-');
+  const hasProhibitedToken = segments.some((seg) => PROHIBITED_NAME_EXACT_TOKENS.has(seg));
+  const hasProhibitedSubstring = PROHIBITED_NAME_SUBSTRINGS.some((sub) => normalized.includes(sub));
+  if (hasProhibitedToken || hasProhibitedSubstring) {
+    return {
+      valid: false,
+      normalized,
+      error: 'This project name contains prohibited or inappropriate terms. Please choose a different name.',
     };
   }
 

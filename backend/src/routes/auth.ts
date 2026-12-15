@@ -30,7 +30,9 @@ import {
   completePendingReferral,
   generateUniqueReferralCode,
   isConfiguredAdminEmail,
+  isEmailBanned,
   recordPendingReferral,
+  recordUserIp,
   REFEREE_REWARD_CREDITS,
 } from '../services/referral.js';
 
@@ -178,6 +180,14 @@ router.post('/register', authLimiter, registerLimiter, async (req, res) => {
       });
     }
 
+    // Block permanently banned email addresses from re-registering
+    if (await isEmailBanned(email)) {
+      logger.warn({ email, ip: req.ip }, 'Blocked banned email re-registration attempt');
+      return res.status(403).json({
+        error: 'This email address is permanently restricted from registering on CodeHost.',
+      });
+    }
+
     // Verify domain DNS/MX records and catch rotating burner domains routed to temp-mail MX hosts
     const deliverability = await verifyEmailDomainDeliverability(email);
     if (!deliverability.allowed) {
@@ -240,8 +250,9 @@ router.post('/register', authLimiter, registerLimiter, async (req, res) => {
 
     // Record referral as pending until referee verifies their email
     if (typeof referralCode === 'string' && referralCode.trim()) {
-      await recordPendingReferral(user.id, referralCode);
+      await recordPendingReferral(user.id, referralCode, req.ip);
     }
+    recordUserIp(user.id, req.ip).catch(() => {});
 
     // Send verification email (non-blocking)
     sendVerificationEmail(email, verificationToken).catch((err) => {
@@ -249,6 +260,7 @@ router.post('/register', authLimiter, registerLimiter, async (req, res) => {
     });
 
     const { accessToken, refreshToken } = generateTokens(user);
+    recordUserIp(user.id, req.ip).catch(() => {});
 
     // Store refresh token
     await prisma.session.create({
@@ -322,6 +334,7 @@ router.post('/login', authLimiter, async (req, res) => {
     }).catch(() => {});
 
     const { accessToken, refreshToken } = generateTokens(user);
+    recordUserIp(user.id, req.ip).catch(() => {});
 
     await prisma.session.create({
       data: {

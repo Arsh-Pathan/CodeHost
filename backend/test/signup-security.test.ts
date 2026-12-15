@@ -8,6 +8,7 @@ import {
   isDisposableEmail,
   verifyTurnstileToken,
 } from '../src/lib/disposable-email.js';
+import { areLikelyAltEmails } from '../src/services/referral.js';
 
 test('isDisposableEmail blocks temp-mail domains, parent subdomains, and env overrides', () => {
   const suspiciousEmails = [
@@ -27,6 +28,8 @@ test('isDisposableEmail blocks temp-mail domains, parent subdomains, and env ove
     'codehost4jp4jm8k@lelepro.my.id',
     'stellarsummit3389@dustmail.net',
     'pitsunmud@exdonuts.com',
+    'timesob463@gogoanim.com',
+    'jamiskyba@nolyhom.serv00.net',
   ];
 
   for (const email of suspiciousEmails) {
@@ -89,4 +92,14 @@ test('auth and admin routes enforce layered signup protection and safe bulk purg
   assert.match(adminSource, /getUserRiskFlags/);
   assert.match(adminSource, /\/users\/bulk-delete/);
   assert.match(adminSource, /target\.role === 'ADMIN'/);
+});
+
+test('areLikelyAltEmails detects same-local cross-domain alts, numeric suffixes, and Gmail aliases without false positives', () => {
+  assert.equal(areLikelyAltEmails('jackal12356@proton.me', 'jackal12356@gmail.com'), true);
+  assert.equal(areLikelyAltEmails('moazzamnasir3@gmail.com', 'moazzamnasir304@gmail.com'), true);
+  assert.equal(areLikelyAltEmails('8002052@gmail.com', '8002099@gmail.com'), true);
+  assert.equal(areLikelyAltEmails('user.name+ref@gmail.com', 'username@googlemail.com'), true);
+
+  assert.equal(areLikelyAltEmails('alice.dev@gmail.com', 'bob.builder@gmail.com'), false);
+  assert.equal(areLikelyAltEmails('student1@gmail.com', 'student2@outlook.com'), false);
 });

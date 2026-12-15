@@ -2,10 +2,13 @@ import crypto from 'crypto';
 import { prisma } from '@codehost/database';
 import { logger } from '@codehost/logger';
 import { env } from '@codehost/config';
+import { redis } from '@codehost/redis';
 import { sendReferralEarnedEmail } from '../lib/email.js';
 
 export const REFERRER_REWARD_CREDITS = 50;
 export const REFEREE_REWARD_CREDITS = 25;
+export const MAX_REFERRAL_PAYOUTS_PER_24H = 3;
+const BANNED_EMAILS_REDIS_KEY = 'security:banned-emails';
 
 /**
  * Normalize an email address for abuse checks (Gmail dot-insensitivity + subaddressing).
@@ -32,6 +35,75 @@ export function canonicalizeEmail(rawEmail: string): string {
   }
 
   return `${local}@${domain}`;
+}
+
+function normalizeClientIp(ip?: string | null): string {
+  if (!ip || typeof ip !== 'string') return '';
+  return ip.trim().toLowerCase().replace(/^::ffff:/, '').slice(0, 64);
+}
+
+/**
+ * Heuristic detector for obvious multi-account / alt-email pairs (same base across domains,
+ * trailing numeric increments like foo3@gmail.com vs foo304@gmail.com, or sequential numeric IDs).
+ */
+export function areLikelyAltEmails(rawEmailA: string, rawEmailB: string): boolean {
+  const canonA = canonicalizeEmail(rawEmailA);
+  const canonB = canonicalizeEmail(rawEmailB);
+  if (!canonA || !canonB) return false;
+  if (canonA === canonB) return true;
+
+  const [localA, domainA] = canonA.split('@');
+  const [localB, domainB] = canonB.split('@');
+  if (!localA || !localB || !domainA || !domainB) return false;
+
+  const stripSep = (s: string) => s.replace(/[._+-]/g, '');
+  const cleanA = stripSep(localA);
+  const cleanB = stripSep(localB);
+
+  if (cleanA.length >= 6 && cleanA === cleanB) {
+    return true;
+  }
+
+  if (domainA === domainB) {
+    const baseA = cleanA.replace(/\d+$/, '');
+    const baseB = cleanB.replace(/\d+$/, '');
+    if (baseA.length >= 6 && baseA === baseB) {
+      return true;
+    }
+    if (/^\d{6,}$/.test(cleanA) && /^\d{6,}$/.test(cleanB)) {
+      const diff = Math.abs(Number(cleanA) - Number(cleanB));
+      if (Number.isFinite(diff) && diff <= 100) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+export async function isEmailBanned(rawEmail: string): Promise<boolean> {
+  if (process.env.NODE_ENV === 'test') return false;
+  const canon = canonicalizeEmail(rawEmail);
+  if (!canon) return false;
+  try {
+    return (await redis.sismember(BANNED_EMAILS_REDIS_KEY, canon)) === 1;
+  } catch {
+    return false;
+  }
+}
+
+export async function markEmailBanned(rawEmail: string): Promise<void> {
+  if (process.env.NODE_ENV === 'test') return;
+  const canon = canonicalizeEmail(rawEmail);
+  if (!canon) return;
+  await redis.sadd(BANNED_EMAILS_REDIS_KEY, canon).catch(() => {});
+}
+
+export async function recordUserIp(userId: string, ip?: string | null): Promise<void> {
+  if (process.env.NODE_ENV === 'test') return;
+  const normIp = normalizeClientIp(ip);
+  if (!userId || !normIp) return;
+  await redis.set(`user:last-ip:${userId}`, normIp, 'EX', 30 * 86400).catch(() => {});
 }
 
 /**
@@ -110,7 +182,8 @@ export async function ensureUserReferralCode(userId: string): Promise<string> {
  */
 export async function recordPendingReferral(
   refereeId: string,
-  rawReferralCode: string | null | undefined
+  rawReferralCode: string | null | undefined,
+  clientIp?: string | null
 ): Promise<{ success: boolean; message?: string }> {
   if (!rawReferralCode) return { success: false, message: 'No code provided' };
 
@@ -134,9 +207,29 @@ export async function recordPendingReferral(
       return { success: false, message: 'Referral code does not exist' };
     }
 
-    if (referrer.id === refereeId || canonicalizeEmail(referrer.email) === canonicalizeEmail(referee.email)) {
-      logger.warn({ refereeId, referrerId: referrer.id }, 'Blocked self-referral attempt');
-      return { success: false, message: 'Self-referral is not permitted' };
+    if (referrer.id === refereeId || areLikelyAltEmails(referrer.email, referee.email)) {
+      logger.warn({ refereeId, referrerId: referrer.id }, 'Blocked self-referral or alt-email referral attempt');
+      return { success: false, message: 'Self-referral or alternate-account referral is not permitted' };
+    }
+
+    const normIp = normalizeClientIp(clientIp);
+    if (process.env.NODE_ENV !== 'test' && normIp) {
+      try {
+        const [referrerLastIp, claimedFromIp] = await Promise.all([
+          redis.get(`user:last-ip:${referrer.id}`),
+          redis.get(`ref:ip:${normIp}`),
+        ]);
+        if (referrerLastIp && normalizeClientIp(referrerLastIp) === normIp) {
+          logger.warn({ refereeId, referrerId: referrer.id, ip: normIp }, 'Blocked same-IP referral');
+          return { success: false, message: 'Self-referral or shared-network referral is not permitted' };
+        }
+        if (claimedFromIp) {
+          logger.warn({ refereeId, referrerId: referrer.id, ip: normIp }, 'Blocked duplicate IP referral claim');
+          return { success: false, message: 'A referral bonus has already been claimed from this network' };
+        }
+      } catch {
+        // Fail open on transient Redis error
+      }
     }
 
     if (existing) {
@@ -152,6 +245,10 @@ export async function recordPendingReferral(
         status: 'pending',
       },
     });
+
+    if (process.env.NODE_ENV !== 'test' && normIp) {
+      await redis.set(`ref:ip:${normIp}`, refereeId, 'EX', 30 * 86400).catch(() => {});
+    }
 
     if (referee.emailVerified) {
       return completePendingReferral(refereeId);
@@ -179,7 +276,7 @@ export async function completePendingReferral(
       },
     });
 
-    if (!referral || referral.status === 'completed') {
+    if (!referral || referral.status === 'completed' || referral.status === 'revoked') {
       return { success: false, message: 'No pending referral found' };
     }
 
@@ -189,10 +286,25 @@ export async function completePendingReferral(
 
     if (
       referral.referrer.id === referral.referee.id ||
-      canonicalizeEmail(referral.referrer.email) === canonicalizeEmail(referral.referee.email)
+      areLikelyAltEmails(referral.referrer.email, referral.referee.email)
     ) {
       await prisma.referral.delete({ where: { id: referral.id } }).catch(() => {});
-      return { success: false, message: 'Self-referral is not permitted' };
+      return { success: false, message: 'Self-referral or alternate-account referral is not permitted' };
+    }
+
+    const recentPayouts = await prisma.referral.count({
+      where: {
+        referrerId: referral.referrerId,
+        status: 'completed',
+        createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      },
+    });
+    if (recentPayouts >= MAX_REFERRAL_PAYOUTS_PER_24H) {
+      logger.warn(
+        { referrerId: referral.referrerId, refereeId, recentPayouts },
+        'Held referral auto-payout for manual review (24h cap reached)'
+      );
+      return { success: false, message: 'Referral queued for manual review' };
     }
 
     let claimedNow = false;
@@ -262,9 +374,10 @@ export async function completePendingReferral(
  */
 export async function processReferralReward(
   refereeId: string,
-  rawReferralCode: string | null | undefined
+  rawReferralCode: string | null | undefined,
+  clientIp?: string | null
 ): Promise<{ success: boolean; message?: string }> {
-  const rec = await recordPendingReferral(refereeId, rawReferralCode);
+  const rec = await recordPendingReferral(refereeId, rawReferralCode, clientIp);
   if (!rec.success) return rec;
   return completePendingReferral(refereeId);
 }

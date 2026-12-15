@@ -7,6 +7,8 @@ import { env } from '@codehost/config';
  */
 export const DISPOSABLE_EMAIL_DOMAINS = new Set<string>([
   // Observed abuse domains + direct aliases
+  'gogoanim.com',
+  'serv00.net',
   'euploading.com',
   'airmail.cc',
   'dpdns.org',

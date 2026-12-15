@@ -12,7 +12,7 @@ import { requireAdmin } from '../middleware/admin.js';
 import { logger } from '@codehost/logger';
 import { disconnectUserSockets } from '../lib/socket-registry.js';
 import { getUserRiskFlags } from '../lib/disposable-email.js';
-import { generateUniqueReferralCode } from '../services/referral.js';
+import { generateUniqueReferralCode, markEmailBanned } from '../services/referral.js';
 import { z } from 'zod';
 import { RunnerService } from '../services/runner.js';
 import { startAllEligibleServers } from '../services/lifecycle.js';
@@ -524,6 +524,7 @@ router.post('/users/bulk-delete', async (req: AuthRequest, res) => {
         await purgeUserAndAssets(target.id, req.user!.email);
         deleted.push(target.id);
         if (notifyBanned) {
+          await markEmailBanned(target.email);
           sendAccountBannedEmail(target.email, target.username, banReason).catch(() => {});
         }
       } catch (err: any) {
@@ -1177,7 +1178,12 @@ router.post('/system/flush-redis', async (req: AuthRequest, res) => {
       const [nextCursor, keys] = await redis.scan(cursor, 'MATCH', '*', 'COUNT', 200);
       cursor = nextCursor;
       const toDelete = keys.filter(
-        (key) => !key.startsWith('deploy-lock:') && key !== 'system:maintenance'
+        (key) =>
+          !key.startsWith('deploy-lock:') &&
+          !key.startsWith('security:') &&
+          !key.startsWith('ref:') &&
+          !key.startsWith('user:last-ip:') &&
+          key !== 'system:maintenance'
       );
       if (toDelete.length > 0) {
         await redis.del(...toDelete);

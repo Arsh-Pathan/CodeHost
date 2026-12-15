@@ -265,10 +265,35 @@ export class BuilderService {
    */
   public static async scanSourceForProhibitedWorkloads(
     sourceDir: string,
-    dockerfileOverride?: string | null
+    dockerfileOverride?: string | null,
+    envVars?: unknown
   ): Promise<void> {
     const buildPolicyMessage = (label: string) =>
       `Policy Violation [${label}]: Hosting proxy servers, VPNs, traffic tunneling services, or cryptocurrency miners is prohibited under CodeHost Terms of Service (Section 4).`;
+
+    if (envVars && typeof envVars === 'object' && !Array.isArray(envVars)) {
+      const envObj = envVars as Record<string, unknown>;
+      const prohibitedEnvKeys = [
+        'NEZHA_SERVER', 'NEZHA_KEY', 'NZ_SERVER', 'NZ_CLIENT_SECRET',
+        'ARGO_AUTH', 'ARGO_DOMAIN', 'YT_WARPOUT', 'DISABLE_ARGO',
+        'S5_PORT', 'HY2_PORT',
+      ];
+      for (const k of prohibitedEnvKeys) {
+        if (k in envObj && String(envObj[k] ?? '').trim() !== '') {
+          logger.warn({ key: k, rule: 'prohibited-env-var' }, 'Blocked prohibited workload during build scan');
+          throw new Error(buildPolicyMessage('Prohibited Tunnel / C2 Environment Config'));
+        }
+      }
+      if ('GH_HOST' in envObj && 'GH_TOKEN' in envObj) {
+        logger.warn({ rule: 'prohibited-ghost-env' }, 'Blocked prohibited workload during build scan');
+        throw new Error(buildPolicyMessage('Prohibited Tunnel / C2 Environment Config'));
+      }
+      const envSerialized = JSON.stringify(envObj);
+      if (/TkVaSEFfU0VSVkVS|TkVaSEFfS0VZ/i.test(envSerialized)) {
+        logger.warn({ rule: 'prohibited-env-b64' }, 'Blocked prohibited workload during build scan');
+        throw new Error(buildPolicyMessage('Nezha C2 Agent Config'));
+      }
+    }
 
     const rules: Array<{ name: string; label: string; pattern: RegExp }> = [
       {
@@ -276,6 +301,24 @@ export class BuilderService {
         label: 'Proxy / VPN Binary or Image',
         pattern:
           /(?:\b(?:XTLS\/Xray-core|v2fly\/v2ray-core|SagerNet\/sing-box|Xray-linux-(?:64|arm64)|raturaj\/)|(?:\/usr\/local\/bin\/xray|\/opt\/core\/xray|\/app\/xray)\b)/i,
+      },
+      {
+        name: 'nezha-c2-agent',
+        label: 'Nezha C2 / Remote-Command Agent',
+        pattern:
+          /(?:\bnezhahq\/agent\b|\bnezha-agent\b|\bnezha-config\.ya?ml\b|\bNEZHA_SERVER\b|\bNEZHA_KEY\b|\bNZ_CLIENT_SECRET\b|\bstartNezhaAgent\b|TkVaSEFfU0VSVkVS|TkVaSEFfS0VZ)/i,
+      },
+      {
+        name: 'argo-warp-keepalive',
+        label: 'Argo / WARP / Proxy Tunnel Bundle',
+        pattern:
+          /(?:\bARGO_AUTH\b|\bYT_WARPOUT\b|\bDISABLE_ARGO\b|\beooce\/Auto-keep-online\b|\bnzwsjs-bot\b|\btgWsUpgrade\b|\btunnel\s+--(?:edge-ip-version|no-autoupdate|protocol\s+http2\s+run\s+--token))/i,
+      },
+      {
+        name: 'obfuscated-dropper',
+        label: 'Obfuscated Payload Dropper (base64 + zlib)',
+        pattern:
+          /(?:(?:__import__\s*\(\s*['"]zlib['"]\s*\)|zlib)\.decompress\s*\(\s*(?:__import__\s*\(\s*['"]base64['"]\s*\)|base64)\.b64decode\([^\n]{0,400}\[::-1\]|eval\s*\(\s*require\s*\(\s*['"]zlib['"]\s*\)\.inflateSync\s*\(\s*Buffer\.from\s*\([^\n]{0,400}\.reverse\s*\(\s*\))/i,
       },
       {
         name: 'proxy-runner-cli',
@@ -311,9 +354,30 @@ export class BuilderService {
           throw new Error(buildPolicyMessage(rule.label));
         }
       }
+      if (
+        /(?:base64|['"]base64['"]\s*\))\.b64decode\([^\n]{0,400}\[::-1\]/.test(text) &&
+        /(?:zlib|['"]zlib['"]\s*\))\.decompress/.test(text) &&
+        /\bexec\s*\(/.test(text)
+      ) {
+        logger.warn({ file: fileLabel, rule: 'obfuscated-py-dropper' }, 'Blocked prohibited workload during build scan');
+        throw new Error(buildPolicyMessage('Obfuscated Payload Dropper (base64 + zlib)'));
+      }
+      if (/inflateSync/.test(text) && /Buffer\.from/.test(text) && /\.reverse\s*\(\s*\)/.test(text) && /\beval\s*\(/.test(text)) {
+        logger.warn({ file: fileLabel, rule: 'obfuscated-node-dropper' }, 'Blocked prohibited workload during build scan');
+        throw new Error(buildPolicyMessage('Obfuscated Payload Dropper (base64 + zlib)'));
+      }
       if (/websocket/i.test(text) && text.includes('.Dial("tcp"') && text.includes('.Dial("udp"')) {
         logger.warn({ file: fileLabel, rule: 'ws-raw-tcp-udp-relay' }, 'Blocked prohibited workload during build scan');
         throw new Error(buildPolicyMessage('Raw TCP/UDP WebSocket Relay'));
+      }
+      if (
+        fileLabel.toLowerCase().endsWith('.py') &&
+        text.includes('258EAFA5-E914-47DA-95CA-C5AB0DC85B11') &&
+        text.includes('SESSION_KEY') &&
+        /\bsocket\b/.test(text)
+      ) {
+        logger.warn({ file: fileLabel, rule: 'py-stdlib-ws-tunnel' }, 'Blocked prohibited workload during build scan');
+        throw new Error(buildPolicyMessage('Raw WebSocket Proxy Relay'));
       }
     };
 
@@ -1712,7 +1776,7 @@ ${this.cmdFrom(startCmd)}
         await this.stripSymlinksRecursive(sourceDir);
       }
 
-      await this.scanSourceForProhibitedWorkloads(sourceDir, project.dockerfileOverride);
+      await this.scanSourceForProhibitedWorkloads(sourceDir, project.dockerfileOverride, project.envVars);
 
       emitLog('> Determining the best way to run your app...');
       await this.detectAndGenerateDockerfile(sourceDir, project);

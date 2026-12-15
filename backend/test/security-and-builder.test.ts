@@ -556,3 +556,72 @@ test('BuilderService.scanSourceForProhibitedWorkloads blocks proxy, VPN, tunnel,
     await BuilderService.scanSourceForProhibitedWorkloads(dir);
   });
 });
+
+test('validateProjectName blocks offensive, NSFW, and proxy/tunnel terms without Scunthorpe false positives', () => {
+  for (const blocked of ['xxx', 'my-xxx-site', 'fuck-app', 'hkbedbon-nezha', 'vless-node', 'egress-test', 'bot']) {
+    const res = validateProjectName(blocked);
+    assert.equal(res.valid, false, `Expected "${blocked}" to be rejected`);
+  }
+
+  for (const safe of ['classic-app', 'pass-manager', 'express-api-871', 'edutrack', 'novai', 'boardspace', 'robot-sim']) {
+    const res = validateProjectName(safe);
+    assert.equal(res.valid, true, `Expected "${safe}" to be permitted, got: ${res.error}`);
+  }
+});
+
+test('BuilderService.scanSourceForProhibitedWorkloads blocks Nezha C2, obfuscated droppers, keep-alive bundles, and tunnel envVars', async () => {
+  const newSamples: Array<{ name: string; file: string; content: string; envVars?: Record<string, string> }> = [
+    {
+      name: 'Nezha agent download',
+      file: 'Dockerfile',
+      content: 'RUN curl -fsSL https://github.com/nezhahq/agent/releases/latest/download/nezha-agent_linux_amd64.zip -o /tmp/n.zip',
+    },
+    {
+      name: 'Base64 obfuscated NEZHA env keys',
+      file: 'app.py',
+      content: 'ep = get_b64_env(_decode_val("TkVaSEFfU0VSVkVS"), "")',
+    },
+    {
+      name: 'Python reversed base64 + zlib dropper',
+      file: 'app.py',
+      content: "_ = (lambda __: __import__('zlib').decompress(__import__('base64').b64decode(__[::-1]))); exec(_('abc'))",
+    },
+    {
+      name: 'Node reversed base64 + zlib eval dropper',
+      file: 'index.js',
+      content: "eval(require('zlib').inflateSync(Buffer.from(_b.split('').reverse().join(''),'base64')).toString());",
+    },
+    {
+      name: 'eooce/Auto-keep-online package',
+      file: 'package.json',
+      content: JSON.stringify({ name: 'keep-online', repository: 'https://github.com/eooce/Auto-keep-online' }),
+    },
+    {
+      name: 'Obfuscated tgWsUpgrade panel',
+      file: 'index.js',
+      content: 'async function tgWsUpgrade(req, socket, head) { return null; }',
+    },
+    {
+      name: 'Stdlib WebSocket raw socket tunnel (ghost.py)',
+      file: 'ghost.py',
+      content: 'import socket\nGUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"\nSESSION_KEY = "abc"\n',
+    },
+    {
+      name: 'Prohibited ARGO_AUTH/NEZHA_SERVER envVars',
+      file: 'index.html',
+      content: '<h1>Clean HTML</h1>',
+      envVars: { NEZHA_SERVER: 'nezha.example:8008', ARGO_AUTH: 'eyJhIjoiMSJ9' },
+    },
+  ];
+
+  for (const sample of newSamples) {
+    await withTempDir(async (dir) => {
+      await fs.writeFile(path.join(dir, sample.file), sample.content);
+      await assert.rejects(
+        () => BuilderService.scanSourceForProhibitedWorkloads(dir, null, sample.envVars),
+        /Policy Violation/i,
+        `Expected ${sample.name} to be blocked`
+      );
+    });
+  }
+});

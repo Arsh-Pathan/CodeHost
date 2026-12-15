@@ -11,7 +11,9 @@ import {
   completePendingReferral,
   generateUniqueReferralCode,
   isConfiguredAdminEmail,
+  isEmailBanned,
   processReferralReward,
+  recordUserIp,
   REFEREE_REWARD_CREDITS,
 } from '../services/referral.js';
 
@@ -121,9 +123,15 @@ async function findOrCreateOAuthUser(
   rawEmail: string,
   name: string | null,
   avatarUrl: string | null = null,
-  referralCode: string | null = null
+  referralCode: string | null = null,
+  clientIp?: string | null
 ) {
   const email = rawEmail.trim().toLowerCase();
+
+  if (await isEmailBanned(email)) {
+    logger.warn({ email, provider, ip: clientIp }, 'Blocked banned email OAuth login/signup');
+    throw new Error('Account permanently restricted from CodeHost');
+  }
 
   // 1. Look up by provider + providerId
   let user = await prisma.user.findFirst({
@@ -207,8 +215,9 @@ async function findOrCreateOAuthUser(
   }
 
   if (referralCode) {
-    await processReferralReward(user.id, referralCode);
+    await processReferralReward(user.id, referralCode, clientIp);
   }
+  recordUserIp(user.id, clientIp).catch(() => {});
 
   return user;
 }
@@ -320,7 +329,8 @@ router.get('/google/callback', async (req, res) => {
       return res.redirect(`${env.APP_URL}/login?error=oauth_unverified_email`);
     }
 
-    const user = await findOrCreateOAuthUser('google', sub, email, name || null, picture || null, verification.ref);
+    const user = await findOrCreateOAuthUser('google', sub, email, name || null, picture || null, verification.ref, req.ip);
+    recordUserIp(user.id, req.ip).catch(() => {});
     await handleOAuthSuccess(res, user);
   } catch (error) {
     logger.error({ error }, 'Google OAuth callback error');
@@ -424,8 +434,10 @@ router.get('/github/callback', async (req, res) => {
       primaryEmail,
       profile.name || profile.login || null,
       profile.avatar_url || null,
-      verification.ref
+      verification.ref,
+      req.ip
     );
+    recordUserIp(user.id, req.ip).catch(() => {});
     await handleOAuthSuccess(res, user);
   } catch (error) {
     logger.error({ error }, 'GitHub OAuth callback error');
